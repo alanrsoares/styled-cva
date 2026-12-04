@@ -19,7 +19,7 @@ Add to the workspace `.vscode/settings.json` (or user settings):
     "tw\\([^)]*\\)`([^`]*)`",
     ["tw\\.\\w+\\s*\\(([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"],
     ["tw\\.\\w+\\.cva\\s*\\(([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"],
-    ["tw\\([^)]+\\)\\s*\\(([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"],
+    ["tw\\(\\s*[^,()]+\\s*,([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"],
     ["cva\\(([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"],
     ["cn\\(([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"]
   ],
@@ -42,7 +42,7 @@ Reload the editor window after changing these settings.
 | `tw(Comp)\`…\`` | Polymorphic template | `tw(Link)\`text-primary\`` |
 | `tw.tag(…)` tuple | **0.7 CVA shorthand** | `tw.span("base", { variants })` |
 | `tw.tag.cva(…)` tuple | Deprecated alias | `tw.button.cva("base", { variants })` |
-| `tw(Comp)(…)` tuple | Custom component + CVA | `tw(Link)("base", { variants })` |
+| `tw(Comp, …)` tuple | Custom component + CVA | `tw(Link, "base", { variants })` |
 | `cva(…)` tuple | Standalone `class-variance-authority` | `cva("base", { variants })` |
 | `cn(…)` tuple | `cn()` merges (e.g. shadcn ui) | `cn(variants({ size }), className)` |
 

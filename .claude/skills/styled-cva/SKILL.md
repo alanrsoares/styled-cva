@@ -43,7 +43,7 @@ const Button = tw.button("px-4 py-2 rounded", {
 const Old = tw.button.cva("px-4 py-2 rounded", { variants: { … } });
 ```
 
-Custom components (anything that accepts `className`) still use the tagged-template form: `` tw(Component)`…` `` and `tw(Component)(base, config)`.
+Custom components (anything that accepts `className`) use the tagged-template form `` tw(Component)`…` `` or the CVA form `tw(Component, base, config)`. `tw(Component)` returns a template function only, so `tw(Component)(base, config)` does not compile.
 
 ### Transient props rule
 
@@ -114,7 +114,7 @@ For typed wrappers around router `Link` components (TanStack / Next / Remix), us
 import type { PolymorphicComponentProps } from "@styled-cva/react";
 import { Link } from "@tanstack/react-router";
 
-const StyledLink = tw(Link)("text-blue-500 hover:underline", {
+const StyledLink = tw(Link, "text-blue-500 hover:underline", {
   variants: {
     $tone: {
       brand: "text-brand-600",
@@ -238,7 +238,7 @@ Add to `.vscode/settings.json` for autocomplete inside tagged templates, `tw.tag
     "tw\\([^)]*\\)`([^`]*)`",
     ["tw\\.\\w+\\s*\\(([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"],
     ["tw\\.\\w+\\.cva\\s*\\(([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"],
-    ["tw\\([^)]+\\)\\s*\\(([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"],
+    ["tw\\(\\s*[^,()]+\\s*,([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"],
     ["cva\\(([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"],
     ["cn\\(([^;]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"]
   ],

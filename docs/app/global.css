@@ -3,6 +3,62 @@
 @import 'fumadocs-ui/css/preset.css';
 @import 'fumadocs-twoslash/twoslash.css';
 
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Light mode — cool crisp slate + indigo/sky accents matching the Variant Deck logo */
+  --color-fd-background: hsl(225, 30%, 99%);
+  --color-fd-foreground: hsl(232, 32%, 11%);
+  --color-fd-muted: hsl(225, 28%, 95%);
+  --color-fd-muted-foreground: hsl(228, 14%, 44%);
+  --color-fd-popover: hsl(0, 0%, 100%);
+  --color-fd-popover-foreground: hsl(232, 32%, 11%);
+  --color-fd-card: hsl(0, 0%, 100%);
+  --color-fd-card-foreground: hsl(232, 32%, 11%);
+  --color-fd-border: hsl(226, 22%, 89%);
+  --color-fd-primary: hsl(239, 80%, 56%);
+  --color-fd-primary-foreground: hsl(0, 0%, 100%);
+  --color-fd-secondary: hsl(226, 38%, 95%);
+  --color-fd-secondary-foreground: hsl(232, 32%, 14%);
+  --color-fd-accent: hsl(226, 45%, 93%);
+  --color-fd-accent-foreground: hsl(239, 65%, 42%);
+  --color-fd-ring: hsl(221, 90%, 60%);
+}
+
+.dark {
+  /* Dark mode — deep cool ink + luminous sky-indigo accents */
+  --color-fd-background: hsl(232, 26%, 6.5%);
+  --color-fd-foreground: hsl(220, 30%, 95%);
+  --color-fd-muted: hsl(232, 22%, 12%);
+  --color-fd-muted-foreground: hsl(225, 16%, 66%);
+  --color-fd-popover: hsl(232, 24%, 9.5%);
+  --color-fd-popover-foreground: hsl(220, 30%, 95%);
+  --color-fd-card: hsl(232, 22%, 9.5%);
+  --color-fd-card-foreground: hsl(220, 30%, 95%);
+  --color-fd-border: hsla(230, 32%, 68%, 0.14);
+  --color-fd-primary: hsl(204, 94%, 66%);
+  --color-fd-primary-foreground: hsl(232, 36%, 9%);
+  --color-fd-secondary: hsl(232, 24%, 14%);
+  --color-fd-secondary-foreground: hsl(220, 30%, 94%);
+  --color-fd-accent: hsl(234, 30%, 17%);
+  --color-fd-accent-foreground: hsl(204, 94%, 76%);
+  --color-fd-ring: hsl(204, 94%, 66%);
+}
+
+.dark #nd-sidebar {
+  --color-fd-muted: hsl(232, 22%, 12%);
+  --color-fd-secondary: hsl(232, 24%, 15%);
+  --color-fd-muted-foreground: hsl(225, 16%, 68%);
+}
+
+.dark body {
+  background-image:
+    radial-gradient(60% 24rem at 50% -4rem, rgba(99, 102, 241, 0.14), transparent 70%),
+    radial-gradient(40% 18rem at 25% -2rem, rgba(56, 189, 248, 0.1), transparent 70%);
+  background-repeat: no-repeat;
+}
+
 html {
   scrollbar-gutter: stable;
 }
@@ -16,4 +72,3 @@ html > body[data-scroll-locked] {
   flex-direction: column;
   align-items: stretch;
 }
-

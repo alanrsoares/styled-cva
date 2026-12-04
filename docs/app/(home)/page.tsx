@@ -109,15 +109,30 @@ const examples = [
   { id: "card", filename: "Card.tsx", code: templateSnippet },
 ] as const;
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export default function HomePage() {
   return (
-    <main className="flex flex-1 flex-col items-center px-4">
+    <main className="relative flex flex-1 flex-col items-center overflow-x-clip px-4">
+      {/* subtle brand aura behind hero */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -z-10 h-[28rem] w-[52rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-sky-400/15 via-indigo-500/15 to-purple-500/15 blur-3xl dark:from-sky-400/20 dark:via-indigo-500/20 dark:to-purple-500/20"
+      />
+
       {/* hero */}
-      <section className="flex w-full max-w-5xl flex-col items-center pt-20 pb-16 text-center sm:pt-28">
-        <span className="mb-5 rounded-full border border-fd-border bg-fd-secondary/60 px-3 py-1 text-xs font-medium tracking-wide text-fd-muted-foreground">
+      <section className="flex w-full max-w-5xl flex-col items-center pt-16 pb-16 text-center sm:pt-24">
+        <img
+          src={`${basePath}/styled-cva.svg`}
+          width="72"
+          height="72"
+          alt="styled-cva logo"
+          className="mb-6 size-16 drop-shadow-[0_8px_24px_rgba(99,102,241,0.28)] sm:size-[72px]"
+        />
+        <span className="mb-5 rounded-full border border-fd-border bg-fd-secondary/70 px-3.5 py-1 font-mono text-xs font-medium tracking-wide text-fd-muted-foreground backdrop-blur-sm">
           type-safe · class-variance-authority · tailwind-css
         </span>
-        <h1 className="bg-gradient-to-b from-fd-foreground to-fd-foreground/60 bg-clip-text text-5xl font-bold tracking-tight text-transparent sm:text-7xl">
+        <h1 className="bg-gradient-to-br from-fd-foreground via-fd-foreground to-indigo-500 bg-clip-text text-5xl font-bold tracking-tight text-transparent dark:to-sky-400 sm:text-7xl">
           styled-cva
         </h1>
         <p className="mt-5 max-w-2xl text-balance text-lg text-fd-muted-foreground sm:text-xl">
@@ -127,19 +142,19 @@ export default function HomePage() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/docs/getting-started"
-            className="inline-flex items-center gap-2 rounded-lg bg-fd-primary px-5 py-2.5 text-sm font-semibold text-fd-primary-foreground transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 transition-all hover:brightness-110"
           >
             Get started <ArrowRight className="size-4" />
           </Link>
           <Link
             href="/docs"
-            className="rounded-lg border border-fd-border px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-fd-accent"
+            className="rounded-lg border border-fd-border bg-fd-card/80 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-fd-primary/40 hover:bg-fd-accent"
           >
             Documentation
           </Link>
           <a
             href={`https://github.com/${gitConfig.user}/${gitConfig.repo}`}
-            className="rounded-lg border border-fd-border px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-fd-accent"
+            className="rounded-lg border border-fd-border bg-fd-card/80 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-fd-primary/40 hover:bg-fd-accent"
             target="_blank"
             rel="noreferrer"
           >
@@ -164,13 +179,15 @@ export default function HomePage() {
         {features.map(({ icon: Icon, title, body }) => (
           <div
             key={title}
-            className="rounded-xl border border-fd-border bg-fd-card p-5 transition-colors hover:border-fd-primary/40"
+            className="group rounded-xl border border-fd-border bg-fd-card/85 p-5 transition-all hover:border-fd-primary/45 hover:shadow-sm hover:shadow-indigo-500/5"
           >
-            <div className="mb-3 inline-flex rounded-lg bg-fd-primary/10 p-2 text-fd-primary">
+            <div className="mb-3 inline-flex rounded-lg border border-fd-primary/20 bg-fd-primary/10 p-2 text-fd-primary transition-colors group-hover:bg-fd-primary/15">
               <Icon className="size-5" />
             </div>
-            <h2 className="mb-1.5 font-semibold">{title}</h2>
-            <p className="text-sm text-fd-muted-foreground">{body}</p>
+            <h2 className="mb-1.5 font-semibold tracking-tight">{title}</h2>
+            <p className="text-sm leading-relaxed text-fd-muted-foreground">
+              {body}
+            </p>
           </div>
         ))}
       </section>

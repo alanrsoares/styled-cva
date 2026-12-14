@@ -182,7 +182,14 @@ type PolymorphicCustomCVAProps<
   $As extends ComponentType<any>,
 > = PropsWithoutRef<
   // With no `$as` to infer from, P is `any`; `never` fails the overload instead.
-  ($As extends ComponentType<infer P> ? (0 extends 1 & P ? never : P) : never) &
+  // A styled `$as` target has its own `$as`; drop it, ours wins.
+  ($As extends ComponentType<infer P>
+    ? 0 extends 1 & P
+      ? never
+      : P extends { $as?: unknown }
+        ? Omit<P, "$as">
+        : P
+    : never) &
     VariantProps<ReturnType<CVA<T>>> &
     StyledExtension & { $as: $As }
 > &
@@ -288,6 +295,8 @@ type CVACallProps<P, T> = PropsWithoutRef<CVAComponentProps<P, T>> &
 //   `$as`, so a polymorphic call skips it before the arrow is typed.
 // - The polymorphic overloads require `$as`, so a plain call skips them.
 // - A copy of the plain signature comes last: `ComponentProps` reads it.
+//   Its `$as` takes only a tag, so a custom `$as` call that fails its own
+//   overload does not fall back here with that component's props unchecked.
 // `Pick` drops forwardRef's own call signature, which accepts any `$as`.
 export type ComponentCVAWithPropsReturn<P, T> = Pick<
   CVAComponent<P, T>,
@@ -332,7 +341,7 @@ export type ComponentCVAWithPropsReturn<P, T> = Pick<
       [K in Exclude<keyof DefaultProps, keyof ValidWithProps<P, T>>]?: never;
     },
   ) => CVAComponent<P, T>;
-  (props: CVACallProps<P, T>): ReactElement;
+  (props: CVACallProps<P, T> & { $as?: ElementKey }): ReactElement;
 };
 
 export type CVAWithPropsReturn<
@@ -340,10 +349,11 @@ export type CVAWithPropsReturn<
   T,
 > = ComponentCVAWithPropsReturn<JSX.IntrinsicElements[K], T>;
 
-export interface ComponentTemplateFunction<
+// The CVA forms of `tw(C)`: `(base, config)` and `.cva(base, config)`.
+export interface ComponentCVAFunction<
   in out P extends object,
   in out O extends object = object,
-> extends TemplateFunction<P, O> {
+> {
   <T>(
     ...args: Parameters<CVA<T>>
   ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, T>;
@@ -351,6 +361,14 @@ export interface ComponentTemplateFunction<
     ...args: Parameters<CVA<T>>
   ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, T>;
 }
+
+// Template signatures first: a tagged template must not match the CVA call,
+// which also accepts a `TemplateStringsArray` as its base. An interface's own
+// signatures come before inherited ones, so this is an intersection.
+export type ComponentTemplateFunction<
+  P extends object,
+  O extends object = object,
+> = TemplateFunction<P, O> & ComponentCVAFunction<P, O>;
 
 /** Intrinsic CVA: `tw.button(base, config)` — preferred over `.cva(base, config)`. */
 type IntrinsicCVAShorthand<K extends ElementKey> = <T>(

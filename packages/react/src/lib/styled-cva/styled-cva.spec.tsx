@@ -1673,4 +1673,32 @@ describe("styled-cva", () => {
       >(true);
     });
   });
+
+  describe("tw(C) keeps the template overloads first", () => {
+    it("types a tagged template as a template component", () => {
+      const T = tw("button")<{ $tone: "a" | "b" }>`p-2`;
+      expectType<TypeEqual<VariantOf<typeof T, "$tone">, "a" | "b">>(true);
+      const S = tw("button")<{ $tone: "a" | "b" }>`p-2`.withStyle((p) => ({
+        color: p.$tone === "a" ? "red" : "blue",
+      }));
+      expect(S).toBeDefined();
+    });
+
+    it("checks the props of a custom $as component", () => {
+      const Link = (p: {
+        to: string;
+        className?: string;
+        children?: ReactNode;
+      }) => (
+        <a href={p.to} className={p.className}>
+          {p.children}
+        </a>
+      );
+      const Button = tw.button("p-1", { variants: { $on: { true: "x" } } });
+      // @ts-expect-error Link requires `to`
+      expectType(<Button $as={Link} />);
+      const { container } = render(<Button $as={Link} to="/a" $on />);
+      expect(container.firstElementChild).toHaveAttribute("href", "/a");
+    });
+  });
 });

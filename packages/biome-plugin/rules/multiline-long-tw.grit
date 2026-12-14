@@ -18,17 +18,27 @@
 engine biome(1.0)
 language js
 
-// Resolve the local styled-cva binding: an aliased default import from any
-// `@styled-cva/*` adapter, else the conventional bare `tw` — but only when the
-// file does not import `tw` from somewhere else.
-pattern styled_cva_binding($sc) {
-  or {
-    contains `import $sc from $src` where { $src <: r"\"@styled-cva/[a-z]+\"" },
-    and {
-      not contains `import tw from $other` where {
-        $other <: not r"\"@styled-cva/[a-z]+\""
-      },
-      $sc = `tw`
+// True when the node, the root of a call or a tag, is the file's styled-cva
+// binding: a default import from any `@styled-cva/*` adapter, else a bare
+// `tw` when the file imports no styled-cva default and no `tw` from elsewhere.
+// Checked at the match site, through `within`: Biome's GritQL does not carry
+// a variable bound at file level into a `bubble` scope, so a binding resolved
+// once would let any `obj.method(a, b)` or `String.raw` through.
+pattern styled_cva_root() {
+  $sc where {
+    $sc <: within JsModule() as $file where {
+      or {
+        $file <: contains `import $sc from $src` where {
+          $src <: r"\"@styled-cva/[a-z]+\""
+        },
+        and {
+          $sc <: `tw`,
+          $file <: not contains `import $_ from $styled` where {
+            $styled <: r"\"@styled-cva/[a-z]+\""
+          },
+          $file <: not contains `import tw from $_`
+        }
+      }
     }
   }
 }
@@ -38,35 +48,36 @@ pattern tw_template($sc, $chunk) {
   or {
     JsTemplateExpression(tag = `$sc.$_`, elements = [$chunk]),
     JsTemplateExpression(tag = `$sc($_)`, elements = [$chunk])
-  } where { $chunk <: JsTemplateChunkElement() }
+  } where {
+    $sc <: styled_cva_root(),
+    $chunk <: JsTemplateChunkElement()
+  }
 }
 
-file($body) where {
-  $body <: styled_cva_binding($sc),
-  $body <: contains bubble($sc) tw_template($sc, $chunk) as $t where {
-    // Some physical line still busts the budget. Anchored match, so the
-    // `[\s\S]*` bookends are what let this see past a newline.
-    $chunk <: r"[\s\S]*[^\n]{81,}[\s\S]*",
-    or {
-      // Still on one line — open a wrapped block.
-      $chunk <: r"([^\n]{1,74}) ([^\n]+)"($head, $rest) where {
-        $chunk => `
+JsTemplateExpression() as $t where {
+  $t <: tw_template($sc, $chunk),
+  // Some physical line still busts the budget. Anchored match, so the
+  // `[\s\S]*` bookends are what let this see past a newline.
+  $chunk <: r"[\s\S]*[^\n]{81,}[\s\S]*",
+  or {
+    // Still on one line — open a wrapped block.
+    $chunk <: r"([^\n]{1,74}) ([^\n]+)"($head, $rest) where {
+      $chunk => `
   $head
   $rest
 `
-      },
-      // Already wrapped, but the last line is still too long — split it.
-      $chunk <: r"([\s\S]*\n)  ([^\n]{1,74}) ([^\n]+)\n"($done, $head, $rest) where {
-        $chunk => `$done  $head
+    },
+    // Already wrapped, but the last line is still too long — split it.
+    $chunk <: r"([\s\S]*\n)  ([^\n]{1,74}) ([^\n]+)\n"($done, $head, $rest) where {
+      $chunk => `$done  $head
   $rest
 `
-      }
-    },
-    register_diagnostic(
-      span = $t,
-      message = "Inline tw class string exceeds 80 chars. Wrapped across lines.",
-      severity = "warn",
-      fix_kind = "safe"
-    )
-  }
+    }
+  },
+  register_diagnostic(
+    span = $t,
+    message = "Inline tw class string exceeds 80 chars. Wrapped across lines.",
+    severity = "warn",
+    fix_kind = "safe"
+  )
 }

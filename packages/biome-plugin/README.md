@@ -79,6 +79,8 @@ The rules resolve the local styled-cva binding rather than hard-coding `tw`:
 - otherwise a bare `tw` is assumed, so files that re-export `tw` from a local module still lint;
 - unless the file imports `tw` from somewhere else, in which case that library's `tw\`…\`` templates are left alone.
 
+The check runs at each call and tag, on its root identifier. `s.replace(" ", "T")`, ``String.raw`…` `` and `foo.bar(str, { … })` never match, with or without a styled-cva import. A bare `tw` is not followed when the file imports styled-cva under another name.
+
 ## Installation
 
 ```bash

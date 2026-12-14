@@ -436,6 +436,45 @@ describe("binding resolution", () => {
   test("ignores a tw imported from another library", () => {
     expect(diagnosticsFor("fixtures/valid/foreign-tw.ts")).toEqual([]);
   });
+
+  test("ignores method calls and tags that are not styled-cva", () => {
+    expect(diagnosticsFor("fixtures/valid/non-styled-cva.ts")).toEqual([]);
+  });
+
+  test("rewrites only the styled-cva call when the file imports tw", () => {
+    const others = [
+      'const a = s.replace(" ", "T");',
+      'const b = s.split("x  y", 2);',
+      'const c = s.concat("x", { variants: { $x: { true: "y" } } });',
+      "const d = String.raw`w-4 h-4  gap-2`;",
+      "const e = sc.div`w-4 h-4`;",
+    ];
+    const { text } = writeAndFix(
+      "temp-binding-scope.ts",
+      [
+        'import tw from "@styled-cva/react";',
+        ...others,
+        'const T = tw.div("flex   gap-2", {});',
+        "",
+      ].join("\n"),
+    );
+    expect(text).toBe(
+      [
+        'import tw from "@styled-cva/react";',
+        ...others,
+        'const T = tw.div("flex gap-2", {});',
+        "",
+      ].join("\n"),
+    );
+  });
+
+  test("ignores a bare tw call when an alias is the styled-cva import", () => {
+    const source =
+      'import sc from "@styled-cva/react";\nconst T = tw.div`w-4 h-4`;\nconst S = sc.div`w-4 h-4`;\n';
+    expect(writeAndFix("temp-binding-alias.ts", source).text).toBe(
+      'import sc from "@styled-cva/react";\nconst T = tw.div`w-4 h-4`;\nconst S = sc.div`size-4`;\n',
+    );
+  });
 });
 
 describe("exemptions", () => {

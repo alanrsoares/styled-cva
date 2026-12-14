@@ -1,5 +1,17 @@
 # @styled-cva/biome-plugin
 
+## 0.6.0
+
+### Minor Changes
+
+- 90b7f73: Add two report-only rules. `prefer-cva-variants` flags a JSX `className` that picks classes by state (a ternary, `&&`, `[…].join(" ")`, or a `${…}` with a condition, call or indexed lookup). `no-class-interpolation` flags a class string built by `${…}` or `+` from parts, in JSX, in a class-named `const`, or in a `cva()` `base` / `variants` slot.
+
+### Patch Changes
+
+- fc8b35b: Match only calls and tagged templates whose root is the styled-cva binding. Before, any `obj.method(a, b)` or `String.raw` tag matched, and the safe fixes rewrote ordinary strings: `s.replace(" ", "T")` became `s.replace("", "T")`.
+
+  The binding now also resolves a single-quoted adapter import and a default import combined with named imports, and a `tw` from a named or namespace import of another library no longer counts as styled-cva. The cva rules also visit a call that omits the optional config, `tw.div("flex   gap-2")`.
+
 ## 0.5.0
 
 ### Minor Changes

@@ -49,7 +49,7 @@ Lines are packed greedily to 74 characters, which leaves the 2-space indent insi
 
 ### `cva()` call forms
 
-`normalize-cva-classes` and `multiline-long-variant` visit all four shapes that forward `(base, config)` to `cva`: `tw.tag(base, config)`, `tw(Component, base, config)`, and the deprecated `tw.tag.cva(base, config)` / `tw(Component).cva(base, config)`. `base` is the first positional argument — the config object has no `base` key.
+`normalize-cva-classes` and `multiline-long-variant` visit all four shapes that forward `(base, config)` to `cva`, with or without the optional `config`: `tw.tag(base, config)`, `tw(Component, base, config)`, and the deprecated `tw.tag.cva(base, config)` / `tw(Component).cva(base, config)`. `base` is the first positional argument — the config object has no `base` key.
 
 ### `multiline-long-variant`
 

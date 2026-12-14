@@ -28,36 +28,53 @@ language js
 
 // True when the node, the root of a call or a tag, is the file's styled-cva
 // binding: a default import from any `@styled-cva/*` adapter, else a bare
-// `tw` when the file imports no styled-cva default and no `tw` from elsewhere.
+// `tw` when the file imports no styled-cva default and binds no `tw` by import.
 // Checked at the match site, through `within`: Biome's GritQL does not carry
 // a variable bound at file level into a `bubble` scope, so a binding resolved
 // once would let any `obj.method(a, b)` or `String.raw` through.
+pattern styled_cva_import() {
+  JsImport() as $imp where {
+    $imp <: contains JsModuleSource() as $src where {
+      $src <: r"[\"']@styled-cva/[a-z]+[\"']"
+    }
+  }
+}
+
 pattern styled_cva_root() {
   $sc where {
     $sc <: within JsModule() as $file where {
       or {
-        $file <: contains `import $sc from $src` where {
-          $src <: r"\"@styled-cva/[a-z]+\""
+        $file <: contains JsDefaultImportSpecifier(local_name = $sc) as $own where {
+          $own <: within styled_cva_import()
         },
         and {
           $sc <: `tw`,
-          $file <: not contains `import $_ from $styled` where {
-            $styled <: r"\"@styled-cva/[a-z]+\""
+          $file <: not contains JsDefaultImportSpecifier() as $other where {
+            $other <: within styled_cva_import()
           },
-          $file <: not contains `import tw from $_`
+          $file <: not contains JsIdentifierBinding() as $foreign where {
+            $foreign <: r"tw",
+            $foreign <: within JsImport()
+          }
         }
       }
     }
   }
 }
 
-// The four call shapes that forward `(base, config)` to `cva`.
+
+// The four call shapes that forward `(base, config)` to `cva`, with and
+// without the optional config.
 pattern cva_call($sc, $base, $config) {
   or {
     `$sc.$_($base, $config)` where { $sc <: styled_cva_root() },
     `$sc($_, $base, $config)` where { $sc <: styled_cva_root() },
     `$sc.$_.cva($base, $config)` where { $sc <: styled_cva_root() },
-    `$sc($_).cva($base, $config)` where { $sc <: styled_cva_root() }
+    `$sc($_).cva($base, $config)` where { $sc <: styled_cva_root() },
+    `$sc.$_($base)` where { $sc <: styled_cva_root() },
+    `$sc($_, $base)` where { $sc <: styled_cva_root() },
+    `$sc.$_.cva($base)` where { $sc <: styled_cva_root() },
+    `$sc($_).cva($base)` where { $sc <: styled_cva_root() }
   }
 }
 

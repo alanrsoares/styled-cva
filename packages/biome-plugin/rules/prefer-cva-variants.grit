@@ -28,21 +28,22 @@ pattern state_pick() {
     JsConditionalExpression(),
     JsLogicalExpression(),
     JsCallExpression(),
-    JsComputedMemberExpression(member = not JsStringLiteralExpression())
+    JsComputedMemberExpression(member = not JsStringLiteralExpression()),
+    JsParenthesizedExpression(expression = state_pick())
   }
 }
 
 pattern class_literal() {
-  or { JsStringLiteralExpression(), JsTemplateExpression() }
+  or {
+    JsStringLiteralExpression(),
+    JsTemplateExpression(),
+    JsParenthesizedExpression(expression = class_literal())
+  }
 }
 
-JsxAttribute(
-  name = or { `className`, `class` },
-  initializer = JsxAttributeInitializerClause(
-    value = JsxExpressionAttributeValue(expression = $e)
-  )
-) where {
-  $e <: or {
+// A class value that picks classes by state, inside any parentheses.
+pattern state_classes() {
+  or {
     JsTemplateExpression(
       tag = .,
       elements = some JsTemplateElement(expression = state_pick())
@@ -56,8 +57,18 @@ JsxAttribute(
     JsConditionalExpression(consequent = $yes, alternate = $no) where {
       or { $yes <: class_literal(), $no <: class_literal() }
     },
-    JsLogicalExpression(right = class_literal())
-  },
+    JsLogicalExpression(right = class_literal()),
+    JsParenthesizedExpression(expression = state_classes())
+  }
+}
+
+JsxAttribute(
+  name = or { `className`, `class` },
+  initializer = JsxAttributeInitializerClause(
+    value = JsxExpressionAttributeValue(expression = $e)
+  )
+) where {
+  $e <: state_classes(),
   register_diagnostic(
     span = $e,
     message = "Class list picks classes by state. Make the flag a $ variant on a tw component, or a cva call when the element is not yours to wrap.",

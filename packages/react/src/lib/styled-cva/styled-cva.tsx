@@ -172,7 +172,7 @@ type CVAComponent<P, T> = ForwardRefExoticComponent<
 type PolymorphicCVAProps<T, $As extends ElementKey> = PropsWithoutRef<
   JSX.IntrinsicElements[$As] &
     VariantProps<ReturnType<CVA<T>>> &
-    StyledExtension & { $as?: $As }
+    StyledExtension & { $as: $As }
 > &
   RefAttributes<HTMLElement>;
 
@@ -181,9 +181,10 @@ type PolymorphicCustomCVAProps<
   T,
   $As extends ComponentType<any>,
 > = PropsWithoutRef<
-  ($As extends ComponentType<infer P> ? P : never) &
+  // With no `$as` to infer from, P is `any`; `never` fails the overload instead.
+  ($As extends ComponentType<infer P> ? (0 extends 1 & P ? never : P) : never) &
     VariantProps<ReturnType<CVA<T>>> &
-    StyledExtension & { $as?: $As }
+    StyledExtension & { $as: $As }
 > &
   RefAttributes<HTMLElement>;
 
@@ -277,7 +278,22 @@ export type PolymorphicComponentProps<
 > &
   RefAttributes<HTMLElement>;
 
-export type ComponentCVAWithPropsReturn<P, T> = CVAComponent<P, T> & {
+// Props of the plain (no `$as`) call signature.
+type CVACallProps<P, T> = PropsWithoutRef<CVAComponentProps<P, T>> &
+  RefAttributes<HTMLElement>;
+
+// Overload order matters for inline handlers (issue #29). TS types an inline
+// arrow against the first signature that gets that far, and keeps that type.
+// - The plain signature comes first, as the cheap common path. It rejects
+//   `$as`, so a polymorphic call skips it before the arrow is typed.
+// - The polymorphic overloads require `$as`, so a plain call skips them.
+// - A copy of the plain signature comes last: `ComponentProps` reads it.
+// `Pick` drops forwardRef's own call signature, which accepts any `$as`.
+export type ComponentCVAWithPropsReturn<P, T> = Pick<
+  CVAComponent<P, T>,
+  keyof CVAComponent<P, T>
+> & {
+  (props: CVACallProps<P, T> & { $as?: undefined }): ReactElement;
   // Polymorphic overload for intrinsic HTML elements (e.g., $as="a", $as="button")
   <$As extends ElementKey>(props: PolymorphicCVAProps<T, $As>): ReactElement;
   // Polymorphic overload for custom React components (e.g., $as={Link})
@@ -316,6 +332,7 @@ export type ComponentCVAWithPropsReturn<P, T> = CVAComponent<P, T> & {
       [K in Exclude<keyof DefaultProps, keyof ValidWithProps<P, T>>]?: never;
     },
   ) => CVAComponent<P, T>;
+  (props: CVACallProps<P, T>): ReactElement;
 };
 
 export type CVAWithPropsReturn<
@@ -362,55 +379,54 @@ type StyledCVAElements = {
   } & IntrinsicCVAShorthand<K>;
 };
 
-export type StyledCVA = TailwindInterface &
-  StyledCVAElements & {
-    <C extends TailwindComponent<any, any>>(
-      component: C,
-    ): ComponentTemplateFunction<
-      TailwindComponentInnerProps<C>,
-      TailwindComponentInnerOtherProps<C>
-    >;
+export type StyledCVA = StyledCVAElements & {
+  <C extends TailwindComponent<any, any>>(
+    component: C,
+  ): ComponentTemplateFunction<
+    TailwindComponentInnerProps<C>,
+    TailwindComponentInnerOtherProps<C>
+  >;
 
-    <C extends TailwindComponent<any, any>, T>(
-      component: C,
-      ...args: Parameters<CVA<T>>
-    ): ComponentCVAWithPropsReturn<TailwindComponentAllInnerProps<C>, T>;
+  <C extends TailwindComponent<any, any>, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<TailwindComponentAllInnerProps<C>, T>;
 
-    <C extends React.ComponentType<any>>(
-      component: C,
-    ): ComponentTemplateFunction<
-      C extends (P?: never) => any
-        ? object
-        : React.ComponentPropsWithoutRef<C> extends { className?: unknown }
-          ? Omit<React.ComponentPropsWithoutRef<C>, "className"> & {
-              className?: string;
-            }
-          : React.ComponentPropsWithoutRef<C>
-    >;
+  <C extends React.ComponentType<any>>(
+    component: C,
+  ): ComponentTemplateFunction<
+    C extends (P?: never) => any
+      ? object
+      : React.ComponentPropsWithoutRef<C> extends { className?: unknown }
+        ? Omit<React.ComponentPropsWithoutRef<C>, "className"> & {
+            className?: string;
+          }
+        : React.ComponentPropsWithoutRef<C>
+  >;
 
-    <C extends React.ComponentType<any>, T>(
-      component: C,
-      ...args: Parameters<CVA<T>>
-    ): ComponentCVAWithPropsReturn<
-      C extends (P?: never) => any
-        ? object
-        : React.ComponentPropsWithoutRef<C> extends { className?: unknown }
-          ? Omit<React.ComponentPropsWithoutRef<C>, "className"> & {
-              className?: string;
-            }
-          : React.ComponentPropsWithoutRef<C>,
-      T
-    >;
+  <C extends React.ComponentType<any>, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<
+    C extends (P?: never) => any
+      ? object
+      : React.ComponentPropsWithoutRef<C> extends { className?: unknown }
+        ? Omit<React.ComponentPropsWithoutRef<C>, "className"> & {
+            className?: string;
+          }
+        : React.ComponentPropsWithoutRef<C>,
+    T
+  >;
 
-    <C extends keyof JSX.IntrinsicElements>(
-      component: C,
-    ): ComponentTemplateFunction<JSX.IntrinsicElements[C]>;
+  <C extends keyof JSX.IntrinsicElements>(
+    component: C,
+  ): ComponentTemplateFunction<JSX.IntrinsicElements[C]>;
 
-    <C extends keyof JSX.IntrinsicElements, T>(
-      component: C,
-      ...args: Parameters<CVA<T>>
-    ): ComponentCVAWithPropsReturn<JSX.IntrinsicElements[C], T>;
-  };
+  <C extends keyof JSX.IntrinsicElements, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<JSX.IntrinsicElements[C], T>;
+};
 
 const createCvaImpl =
   (styledFn: any, Element: any, key?: string) =>

@@ -6,9 +6,9 @@
     "moduleResolution": "Bundler",
     "allowJs": false,
     "useDefineForClassFields": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "types": ["vitest/globals", "@testing-library/jest-dom/vitest"]
   },
   "include": ["src"],
-  "types": ["vitest/globals"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

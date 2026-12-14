@@ -1358,7 +1358,9 @@ describe("styled-cva", () => {
       });
 
       type Props = ComponentProps<typeof VariantAlert>;
-      expectType<TypeEqual<"tip" | "danger" | undefined, Props["$tone"]>>(true);
+      expectType<
+        TypeEqual<"tip" | "danger" | null | undefined, Props["$tone"]>
+      >(true);
 
       const { getByTestId, rerender } = render(
         <VariantAlert $tone="danger">Danger alert</VariantAlert>,
@@ -1589,6 +1591,86 @@ describe("styled-cva", () => {
     ])("renders $active=%s", (active, expected) => {
       const { container } = render(<Frame $active={active} $tone="info" />);
       expect(container.firstElementChild?.className).toBe(expected);
+    });
+  });
+
+  describe("tw(Component) CVA forms (issue #27)", () => {
+    const Box = ({ className, ...props }: ComponentProps<"div">) => (
+      <div className={className} {...props} />
+    );
+    const Template = tw.div`p-1`;
+    const config = { variants: { $on: { true: "bg-muted" } } } as const;
+
+    it.each([
+      ["function component, .cva", () => tw(Box).cva("p-2", config)],
+      ["function component, call", () => tw(Box)("p-2", config)],
+      ["function component, args", () => tw(Box, "p-2", config)],
+      ["tw component, .cva", () => tw(Template).cva("p-2", config)],
+      ["tw component, call", () => tw(Template)("p-2", config)],
+      ["intrinsic, .cva", () => tw("div").cva("p-2", config)],
+      ["intrinsic, call", () => tw("div")("p-2", config)],
+    ])("types and renders %s", (_, make) => {
+      const C = make();
+      expectType<TypeEqual<VariantOf<typeof C, "$on">, boolean>>(true);
+      const { container } = render(<C $on>x</C>);
+      expect(container.firstElementChild).toHaveClass("p-2", "bg-muted");
+    });
+
+    it("keeps the template form on tw(Component)", () => {
+      const C = tw(Box)`p-2`;
+      const { container } = render(<C />);
+      expect(container.firstElementChild).toHaveClass("p-2");
+    });
+  });
+
+  describe("inline handlers on CVA components with children (issue #29)", () => {
+    const Form = tw.form("p-1", { variants: { $on: { true: "mt-1" } } });
+    const FormCva = tw.form.cva("p-1", { variants: { $on: { true: "mt-1" } } });
+    const Zone = tw(
+      ({ className, ...props }: ComponentProps<"div">) => (
+        <div className={className} {...props} />
+      ),
+      "p-1",
+      { variants: { $on: { true: "mt-1" } } },
+    );
+
+    it("types the event of an inline handler", () => {
+      // TS7006 (implicit any) fails the spec typecheck if `event` is untyped.
+      const onSubmit = vi.fn();
+      const { container } = render(
+        <>
+          <Form
+            onSubmit={(event) => {
+              event.preventDefault();
+              onSubmit(event.currentTarget.tagName);
+            }}
+          >
+            <button type="submit">go</button>
+          </Form>
+          <FormCva onSubmit={(event) => event.preventDefault()}>
+            <span />
+          </FormCva>
+          <Zone onDragOver={(event) => event.preventDefault()}>
+            <span />
+          </Zone>
+          <Form $as="a" href="/" onClick={(event) => event.preventDefault()}>
+            <span />
+          </Form>
+        </>,
+      );
+      container.querySelector("button")?.click();
+      expect(onSubmit).toHaveBeenCalledWith("FORM");
+    });
+
+    it("rejects props that the element does not take", () => {
+      // @ts-expect-error a form has no href
+      expectType(<Form href="/" />);
+    });
+
+    it("reads the variant props through ComponentProps", () => {
+      expectType<
+        TypeEqual<NonNullable<ComponentProps<typeof Form>["$on"]>, boolean>
+      >(true);
     });
   });
 });

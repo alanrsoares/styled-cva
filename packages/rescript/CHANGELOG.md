@@ -1,5 +1,13 @@
 # @styled-cva/rescript
 
+## 0.8.6
+
+### Patch Changes
+
+- Updated dependencies [17139f8]
+- Updated dependencies [6a1a58d]
+  - @styled-cva/react@0.9.0
+
 ## 0.8.5
 
 ### Patch Changes

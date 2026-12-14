@@ -1,6 +1,6 @@
 {
   "name": "@styled-cva/prettier-plugin",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "publishConfig": {
     "access": "public"
@@ -27,7 +27,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@styled-cva/core": "^0.8.0"
+    "@styled-cva/core": "^0.9.0"
   },
   "peerDependencies": {
     "prettier": "^3"

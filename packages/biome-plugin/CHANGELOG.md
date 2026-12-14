@@ -1,5 +1,12 @@
 # @styled-cva/biome-plugin
 
+## 0.5.0
+
+### Minor Changes
+
+- 17139f8: A variant can be an array of class values as a boolean shorthand: `$stuck: ["sticky top-0", shared]` is `{ true: [...], false: "" }`, and the prop types as `boolean`. `prefer-boolean-shorthand` also rewrites a true-only array arm.
+- 8bd3936: Add `prefer-boolean-shorthand`: a safe fix that rewrites a `cva()` variant with only a string `true` arm (`$x: { true: "ring-2" }`) to the shorthand `$x: "ring-2"`.
+
 ## 0.4.0
 
 ### Minor Changes

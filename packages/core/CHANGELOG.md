@@ -1,5 +1,11 @@
 # @styled-cva/core
 
+## 0.9.0
+
+### Minor Changes
+
+- 17139f8: A variant can be an array of class values as a boolean shorthand: `$stuck: ["sticky top-0", shared]` is `{ true: [...], false: "" }`, and the prop types as `boolean`. `prefer-boolean-shorthand` also rewrites a true-only array arm.
+
 ## 0.8.1
 
 ### Patch Changes

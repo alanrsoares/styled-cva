@@ -35,6 +35,7 @@ import {
   type TailwindInterface,
   type TailwindPropHelper,
   type TemplateFunction,
+  type WrappedComponentProps,
 } from "./types";
 
 const isTw = (c: any): c is AnyTailwindComponent => c[isTwElement] === true;
@@ -100,6 +101,9 @@ const templateFunctionFactory: TailwindInterface = (<C extends ElementType>(
                 Object.entries(props).filter(removeTransientProps),
               ) as any);
 
+          const getProps = () => ({ ...props, $as });
+          const { className } = props;
+
           return (
             <FinalElement
               // forward props
@@ -107,11 +111,14 @@ const templateFunctionFactory: TailwindInterface = (<C extends ElementType>(
               style={{ ...withStyles, ...style }}
               // forward ref
               ref={ref}
-              // set class names
-              className={resolveClassName(
-                () => ({ ...props, $as }),
-                props.className,
-              )}
+              // set class names; a function `className` (Base UI) gets the
+              // state from the wrapped component, so wrap it, do not call it
+              className={
+                typeof className === "function"
+                  ? (state: unknown) =>
+                      resolveClassName(getProps, className(state))
+                  : resolveClassName(getProps, className)
+              }
               // forward $as prop when styling a tailwind-styled-component
               {...(isTw(Element) && $as ? { $as } : {})}
             />
@@ -168,33 +175,6 @@ type CVAComponent<P, T> = ForwardRefExoticComponent<
   PropsWithoutRef<CVAComponentProps<P, T>> & RefAttributes<HTMLElement>
 >;
 
-// Polymorphic props when $as is used with an intrinsic element (e.g. $as="a")
-type PolymorphicCVAProps<T, $As extends ElementKey> = PropsWithoutRef<
-  JSX.IntrinsicElements[$As] &
-    VariantProps<ReturnType<CVA<T>>> &
-    StyledExtension & { $as: $As }
-> &
-  RefAttributes<HTMLElement>;
-
-// Polymorphic props when $as is used with a custom React component (e.g. $as={Link})
-type PolymorphicCustomCVAProps<
-  T,
-  $As extends ComponentType<any>,
-> = PropsWithoutRef<
-  // With no `$as` to infer from, P is `any`; `never` fails the overload instead.
-  // A styled `$as` target has its own `$as`; drop it, ours wins.
-  ($As extends ComponentType<infer P>
-    ? 0 extends 1 & P
-      ? never
-      : P extends { $as?: unknown }
-        ? Omit<P, "$as">
-        : P
-    : never) &
-    VariantProps<ReturnType<CVA<T>>> &
-    StyledExtension & { $as: $As }
-> &
-  RefAttributes<HTMLElement>;
-
 // Capture all transient ($-prefixed) props from the source component, regardless
 // of the variant key name ($variant, $size, $tone, …). This preserves variant
 // typing when rendering polymorphically as a custom React component.
@@ -202,8 +182,8 @@ type ExtractTransientProps<P> = {
   [K in keyof P as K extends `$${string}` ? K : never]?: P[K];
 };
 
-// The CVA component type has overloaded call signatures, so `infer` on it
-// gives `any`. `.withProps()` returns the plain forwardRef type, so infer the
+// The CVA component type has a generic call signature, so `infer` on it does
+// not give its props. `.withProps()` returns the plain forwardRef type, so infer the
 // props from that return type. The last branch is for that `.withProps()` result.
 type StyledPropsOf<C> = C extends AnyTailwindComponent
   ? TailwindComponentAllInnerProps<C>
@@ -285,29 +265,61 @@ export type PolymorphicComponentProps<
 > &
   RefAttributes<HTMLElement>;
 
-// Props of the plain (no `$as`) call signature.
-type CVACallProps<P, T> = PropsWithoutRef<CVAComponentProps<P, T>> &
-  RefAttributes<HTMLElement>;
+type CVAAs = ElementKey | ComponentType<any> | undefined;
 
-// Overload order matters for inline handlers (issue #29). TS types an inline
-// arrow against the first signature that gets that far, and keeps that type.
-// - The plain signature comes first, as the cheap common path. It rejects
-//   `$as`, so a polymorphic call skips it before the arrow is typed.
-// - The polymorphic overloads require `$as`, so a plain call skips them.
-// - A copy of the plain signature comes last: `ComponentProps` reads it.
-//   Its `$as` takes only a tag, so a custom `$as` call that fails its own
-//   overload does not fall back here with that component's props unchecked.
+// True when the call renders the component's own element. The checks are not
+// on a naked `$As`, so they do not distribute.
+// - No `$as`: `$As` is its default, `undefined`.
+// - `ComponentProps` and `Parameters` read `$As` at its constraint. To check
+//   that result, TS infers `$As` again from it, and drops `undefined` from
+//   the optional `$as`. That leaves every tag.
+type IsOwnAs<$As> = undefined extends $As
+  ? true
+  : ElementKey extends $As
+    ? true
+    : false;
+
+// The element's own props, for an own-element call.
+type CVAOwnProps<P, $As> =
+  IsOwnAs<$As> extends true ? PropsWithoutRef<P> : unknown;
+
+// The props of the `$as` target. This part does not depend on `P` or `T`, so
+// two components in a union share one copy of it.
+// - Own element: `$as` takes only a tag.
+// - A custom component: with no `$as` to infer from, its props are `any`;
+//   `never` fails the call instead. A styled target has its own `$as`; drop
+//   it, ours wins.
+type CVAAsProps<$As> =
+  IsOwnAs<$As> extends true
+    ? { $as?: Extract<$As, ElementKey> | undefined }
+    : $As extends ElementKey
+      ? PropsWithoutRef<JSX.IntrinsicElements[$As]> & { $as: $As }
+      : $As extends ComponentType<infer AP>
+        ? 0 extends 1 & AP
+          ? never
+          : PropsWithoutRef<
+              AP extends { $as?: unknown } ? Omit<AP, "$as"> : AP
+            > & { $as: $As }
+        : never;
+
+// One generic call signature, not overloads (issue #33). TS calls a union of
+// components through one signature that takes the props of both. It does
+// that only when each member has one signature: with overloads it keeps only
+// the signatures that are the same in each member.
+// - `$As` comes only from `$as`. `NoInfer` keeps inference out of the rest.
+// - Inline handlers (issue #29): TS types the arrow with `$As` at its
+//   inferred value, or at its default when there is no `$as`.
+// - The tag props hang off one shared, `P`-free type. Two copies of it in a
+//   union would make TS cross every tag of one with every tag of the other.
 // `Pick` drops forwardRef's own call signature, which accepts any `$as`.
 export type ComponentCVAWithPropsReturn<P, T> = Pick<
   CVAComponent<P, T>,
   keyof CVAComponent<P, T>
 > & {
-  (props: CVACallProps<P, T> & { $as?: undefined }): ReactElement;
-  // Polymorphic overload for intrinsic HTML elements (e.g., $as="a", $as="button")
-  <$As extends ElementKey>(props: PolymorphicCVAProps<T, $As>): ReactElement;
-  // Polymorphic overload for custom React components (e.g., $as={Link})
-  <$As extends ComponentType<any>>(
-    props: PolymorphicCustomCVAProps<T, $As>,
+  <$As extends CVAAs = undefined>(
+    props: { $as?: $As } & NoInfer<CVAOwnProps<P, $As> & CVAAsProps<$As>> &
+      VariantProps<ReturnType<CVA<T>>> &
+      RefAttributes<HTMLElement>,
   ): ReactElement;
   /**
    * Sets default props for the component. User-provided props will override these defaults.
@@ -341,7 +353,6 @@ export type ComponentCVAWithPropsReturn<P, T> = Pick<
       [K in Exclude<keyof DefaultProps, keyof ValidWithProps<P, T>>]?: never;
     },
   ) => CVAComponent<P, T>;
-  (props: CVACallProps<P, T> & { $as?: ElementKey }): ReactElement;
 };
 
 export type CVAWithPropsReturn<
@@ -412,29 +423,12 @@ export type StyledCVA = StyledCVAElements & {
 
   <C extends React.ComponentType<any>>(
     component: C,
-  ): ComponentTemplateFunction<
-    C extends (P?: never) => any
-      ? object
-      : React.ComponentPropsWithoutRef<C> extends { className?: unknown }
-        ? Omit<React.ComponentPropsWithoutRef<C>, "className"> & {
-            className?: string;
-          }
-        : React.ComponentPropsWithoutRef<C>
-  >;
+  ): ComponentTemplateFunction<WrappedComponentProps<C>>;
 
   <C extends React.ComponentType<any>, T>(
     component: C,
     ...args: Parameters<CVA<T>>
-  ): ComponentCVAWithPropsReturn<
-    C extends (P?: never) => any
-      ? object
-      : React.ComponentPropsWithoutRef<C> extends { className?: unknown }
-        ? Omit<React.ComponentPropsWithoutRef<C>, "className"> & {
-            className?: string;
-          }
-        : React.ComponentPropsWithoutRef<C>,
-    T
-  >;
+  ): ComponentCVAWithPropsReturn<WrappedComponentProps<C>, T>;
 
   <C extends keyof JSX.IntrinsicElements>(
     component: C,
@@ -460,7 +454,11 @@ const createCvaImpl =
 
     const WithRef = forwardRef<HTMLElement, Props>(
       ({ className, $as, ...props }: any, ref) => {
-        const classNames = cn(variance(props), className);
+        const variantClasses = variance(props);
+        const classNames =
+          typeof className === "function"
+            ? (state: unknown) => cn(variantClasses, className(state))
+            : cn(variantClasses, className);
         const forwardedProps = isTw(Element)
           ? props
           : (Object.fromEntries(

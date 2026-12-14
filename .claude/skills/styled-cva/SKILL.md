@@ -45,6 +45,8 @@ const Old = tw.button.cva("px-4 py-2 rounded", { variants: { … } });
 
 Custom components (anything that accepts `className`) use the tagged-template form `` tw(Component)`…` `` or the CVA form `tw(Component, base, config)`. `tw(Component)` returns a template function only, so `tw(Component)(base, config)` does not compile.
 
+In React, a component whose `className` can be a function (Base UI: `(state) => string | undefined`) keeps that type when styled. The styled component passes a function on, and that function adds the styled classes to the result for each state.
+
 ### Transient props rule
 
 **Variant prop names start with `$`** (e.g. `$variant`, `$size`, `$tone`). The `$` prefix marks them as transient: they drive variant resolution but are stripped before the underlying DOM element receives props, preventing the "unknown prop" warning. This is a hard convention — variants without `$` will leak to the DOM.

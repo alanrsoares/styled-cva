@@ -168,7 +168,7 @@ describe("prefer-boolean-shorthand", () => {
     ).toBe(3);
   });
 
-  test("rewrites a true-only arm to its string, in every cva call shape", () => {
+  test("rewrites a true-only arm to its value, in every cva call shape", () => {
     const { exitCode, text } = writeAndFix(
       "temp-bool.ts",
       [
@@ -176,6 +176,7 @@ describe("prefer-boolean-shorthand", () => {
         'const B = tw(Box, "x", { variants: { $b: { true: `p-${n}` } } });',
         'const C = tw.div.cva("x", { variants: { $c: { true: "c" } } });',
         'const D = tw(Box).cva("x", { variants: { $d: { true: "d" } } });',
+        'const E = tw.div("x", { variants: { $e: { true: ["a", shared] } } });',
         "",
       ].join("\n"),
     );
@@ -186,6 +187,7 @@ describe("prefer-boolean-shorthand", () => {
         'const B = tw(Box, "x", { variants: { $b: `p-${n}` } });',
         'const C = tw.div.cva("x", { variants: { $c: "c" } });',
         'const D = tw(Box).cva("x", { variants: { $d: "d" } });',
+        'const E = tw.div("x", { variants: { $e: ["a", shared] } });',
         "",
       ].join("\n"),
     );
@@ -201,13 +203,12 @@ describe("prefer-boolean-shorthand", () => {
     );
   });
 
-  test("leaves a false arm, other options, non-strings and non-cva objects alone", () => {
+  test("leaves a false arm, other options, variables and non-cva objects alone", () => {
     const source = [
       'const A = tw.div("x", {',
       "  variants: {",
       '    $both: { true: "a", false: "b" },',
       '    $tone: { info: "i", tip: "t" },',
-      '    $list: { true: ["a", "b"] },',
       "    $ref: { true: someVar },",
       "    $tag: { true: css`x` },",
       '    $short: "s",',

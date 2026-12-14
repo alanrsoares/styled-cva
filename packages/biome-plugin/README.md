@@ -13,7 +13,7 @@ Part of the [styled-cva](https://github.com/alanrsoares/styled-cva) monorepo.
 | `multiline-long-tw`        | Wraps a class string with a line over 80 characters across lines                                 | safe |
 | `multiline-long-variant`   | Wraps a long `base` or `variants.*.*` string in a `cva()` call into an array, one chunk per line | safe |
 | `prefer-size-class`        | Rewrites identical width/height (`w-4 h-4`, `md:w-8 md:h-8`) to `size-n`                         | safe |
-| `prefer-boolean-shorthand` | Rewrites a `cva()` variant with only a string `true` arm (`$x: { true: "…" }`) to `$x: "…"`      | safe |
+| `prefer-boolean-shorthand` | Rewrites a `cva()` variant with only a `true` arm (`$x: { true: "…" }`) to `$x: "…"`             | safe |
 
 All six register a **safe** fix, so `biome check --write` / `biome lint --write` applies them.
 

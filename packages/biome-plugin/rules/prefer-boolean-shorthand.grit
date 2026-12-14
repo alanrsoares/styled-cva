@@ -1,12 +1,13 @@
 // @styled-cva/biome-plugin: prefer-boolean-shorthand
 //
 // Rewrite a boolean variant that has only a `true` arm to the shorthand:
-// `$x: { true: "ring-2" }` → `$x: "ring-2"`. styled-cva reads a string
-// variant value as `{ true: value, false: "" }`, so types and classes match.
+// `$x: { true: "ring-2" }` → `$x: "ring-2"`, and `{ true: ["a", b] }` →
+// `["a", b]`. styled-cva reads a string or array variant value as
+// `{ true: value, false: "" }`, so types and classes match.
 //
 // Visited are `variants` objects of the four `cva(base, config)` call shapes.
 // An object with any other key (a `false` arm, or any other option) is left
-// alone, as is a `true` arm that is not a string (an array, a variable).
+// alone, as is a `true` arm held in a variable, which may be an object.
 
 engine biome(1.0)
 language js
@@ -43,11 +44,10 @@ file($body) where {
       $v <: JsObjectExpression(members = $variants) where {
         $variants <: some bubble `$name: $arms` where {
           $arms <: `{ true: $value }`,
-          // Core reads only a string as the shorthand; an array would become
-          // an object keyed "0", "1", … so it is left alone.
           $value <: or {
             JsStringLiteralExpression(),
-            JsTemplateExpression(tag = .)
+            JsTemplateExpression(tag = .),
+            JsArrayExpression()
           },
           $arms => $value,
           register_diagnostic(

@@ -1780,6 +1780,29 @@ describe("styled-cva", () => {
       expect(getByLabelText("tag")).toHaveClass("p-1", "off");
     });
 
+    it("forwards every argument of a function className", () => {
+      type ToggleProps = {
+        label: string;
+        className?: (state: ActionState, details: { tone: string }) => string;
+      };
+      const Toggle = ({ label, className }: ToggleProps) => (
+        <button
+          aria-label={label}
+          className={className?.({ pressed: true }, { tone: "tone-on" })}
+        />
+      );
+      const Tag = tw(Toggle)`p-1`;
+      const Cva = tw(Toggle, "p-2", { variants: { $on: { true: "x" } } });
+      const { getByLabelText } = render(
+        <>
+          <Tag label="tag" className={(_, details) => details.tone} />
+          <Cva label="cva" className={(_, details) => details.tone} />
+        </>,
+      );
+      expect(getByLabelText("tag")).toHaveClass("p-1", "tone-on");
+      expect(getByLabelText("cva")).toHaveClass("p-2", "tone-on");
+    });
+
     it("rejects a function className on an intrinsic element", () => {
       const Box = tw.div("p-1", { variants: { $on: { true: "mt-1" } } });
       // @ts-expect-error a div takes only a string className

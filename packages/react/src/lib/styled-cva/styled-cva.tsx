@@ -112,11 +112,12 @@ const templateFunctionFactory: TailwindInterface = (<C extends ElementType>(
               // forward ref
               ref={ref}
               // set class names; a function `className` (Base UI) gets the
-              // state from the wrapped component, so wrap it, do not call it
+              // state and any other arguments from the wrapped component, so wrap
+              // it, do not call it
               className={
                 typeof className === "function"
-                  ? (state: unknown) =>
-                      resolveClassName(getProps, className(state))
+                  ? (...args: unknown[]) =>
+                      resolveClassName(getProps, className(...args))
                   : resolveClassName(getProps, className)
               }
               // forward $as prop when styling a tailwind-styled-component
@@ -457,7 +458,7 @@ const createCvaImpl =
         const variantClasses = variance(props);
         const classNames =
           typeof className === "function"
-            ? (state: unknown) => cn(variantClasses, className(state))
+            ? (...args: unknown[]) => cn(variantClasses, className(...args))
             : cn(variantClasses, className);
         const forwardedProps = isTw(Element)
           ? props

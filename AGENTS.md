@@ -160,7 +160,13 @@ the wrapper.
   loop into repeated arms, it converges anyway. And **`<: r"…"` is a full
   match, not a search**, so seeing past a newline needs explicit
   `[\s\S]*` bookends; `(?m)` is not honoured. Both are load-bearing and
-  covered by `src/rules.spec.ts`.
+  covered by `src/rules.spec.ts`. Three more traps: **`bubble($x)` does
+  not carry `$x`'s binding**, so it is a fresh variable inside (check the
+  styled-cva root at the match site with `within JsModule()`, as
+  `styled_cva_root` does); **a named pattern as the rule root matches
+  nothing**, so root on a node type and test the named pattern
+  in its `where`; and **`or` does not backtrack** into a later arm when
+  a following `where` fails, so put arm-specific checks inside the arm.
 - Bun is the package manager (`packageManager` field). Don't switch to
   npm/pnpm/yarn.
 

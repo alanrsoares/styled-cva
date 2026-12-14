@@ -6,16 +6,18 @@ Part of the [styled-cva](https://github.com/alanrsoares/styled-cva) monorepo.
 
 ## Rules
 
-| Rule                       | What it does                                                                                     | Fix  |
-| -------------------------- | ------------------------------------------------------------------------------------------------ | ---- |
-| `normalize-tw-classes`     | Collapses whitespace runs and trims a single-line `tw` template's class string                   | safe |
-| `normalize-cva-classes`    | Same normalization for `base`, `variants.*.*` and `compoundVariants[].class` in a `cva()` call   | safe |
-| `multiline-long-tw`        | Wraps a class string with a line over 80 characters across lines                                 | safe |
-| `multiline-long-variant`   | Wraps a long `base` or `variants.*.*` string in a `cva()` call into an array, one chunk per line | safe |
-| `prefer-size-class`        | Rewrites identical width/height (`w-4 h-4`, `md:w-8 md:h-8`) to `size-n`                         | safe |
-| `prefer-boolean-shorthand` | Rewrites a `cva()` variant with only a `true` arm (`$x: { true: "…" }`) to `$x: "…"`             | safe |
+| Rule                       | What it does                                                                                      | Fix  |
+| -------------------------- | ------------------------------------------------------------------------------------------------- | ---- |
+| `normalize-tw-classes`     | Collapses whitespace runs and trims a single-line `tw` template's class string                    | safe |
+| `normalize-cva-classes`    | Same normalization for `base`, `variants.*.*` and `compoundVariants[].class` in a `cva()` call    | safe |
+| `multiline-long-tw`        | Wraps a class string with a line over 80 characters across lines                                  | safe |
+| `multiline-long-variant`   | Wraps a long `base` or `variants.*.*` string in a `cva()` call into an array, one chunk per line  | safe |
+| `prefer-size-class`        | Rewrites identical width/height (`w-4 h-4`, `md:w-8 md:h-8`) to `size-n`                          | safe |
+| `prefer-boolean-shorthand` | Rewrites a `cva()` variant with only a `true` arm (`$x: { true: "…" }`) to `$x: "…"`              | safe |
+| `prefer-cva-variants`      | Flags a JSX `className` that picks classes by state (ternary, `&&`, `.join(" ")`, `${…}` lookup)  | none |
+| `no-class-interpolation`   | Flags a class string built by `${…}` or `+` from parts, in JSX, a class `const` or a `cva()` slot | none |
 
-All six register a **safe** fix, so `biome check --write` / `biome lint --write` applies them.
+The first six register a **safe** fix, so `biome check --write` / `biome lint --write` applies them. The last two report only: the fix is a variant or a component, and its name and boundary are the author's choice.
 
 ### Fixes converge, they do not just fire once
 
@@ -47,7 +49,7 @@ Lines are packed greedily to 74 characters, which leaves the 2-space indent insi
 
 ### `cva()` call forms
 
-`normalize-cva-classes` and `multiline-long-variant` visit all four shapes that forward `(base, config)` to `cva`: `tw.tag(base, config)`, `tw(Component, base, config)`, and the deprecated `tw.tag.cva(base, config)` / `tw(Component).cva(base, config)`. `base` is the first positional argument — the config object has no `base` key.
+`normalize-cva-classes` and `multiline-long-variant` visit all four shapes that forward `(base, config)` to `cva`, with or without the optional `config`: `tw.tag(base, config)`, `tw(Component, base, config)`, and the deprecated `tw.tag.cva(base, config)` / `tw(Component).cva(base, config)`. `base` is the first positional argument — the config object has no `base` key.
 
 ### `multiline-long-variant`
 
@@ -71,6 +73,43 @@ const Rail = tw(Sidebar, "group absolute inset-y-0", {
 
 `ClassValue` accepts an array of strings, so types and runtime output do not change, and each chunk stays a separate class group in a diff. A string over 68 characters is split at its last space inside that budget; a long element of an array you wrote yourself is split the same way. A string with no space to split at is left alone, and so is a string nested in an element expression such as `active && "…"`. Both quote styles are matched and the source quote is kept. The indent is fixed (8 spaces for a variant option, 2 for `base`) — run the Biome formatter afterwards, or use the Prettier plugin, when it has to follow the source.
 
+### `prefer-cva-variants`
+
+```tsx
+// flagged
+<header className={`flex gap-3 ${stuck ? "sticky top-0" : ""}`} />
+<div className={["flex", open ? "border-b" : "px-4"].join(" ")} />
+<p className={quiet ? "sr-only" : undefined} />
+<p className={`px-2 ${toneOf(selected)} ${SIZE[depth]}`} />
+
+// prefer
+const Header = tw.header("flex gap-3", { variants: { $stuck: "sticky top-0" } });
+<Header $stuck={stuck} />
+```
+
+A `${…}` with a condition, a call or an indexed lookup counts as a pick by state. `cn(…)` / `clsx(…)` calls, a ternary between two variables and a static `styles["root"]` are left alone.
+
+### `no-class-interpolation`
+
+```tsx
+// flagged
+<TableHead className={`${MENU_COLUMN} text-end`} />
+<div className={`flex gap-2 ${className}`} />
+const STUCK_HEADER = `sticky z-10 bg-card ${belowCompactBar}`;
+const rowCls = "px-3 py-2 " + tone;
+tw.div("flex", { variants: { $stuck: `sticky ${belowCompactBar}` } });
+
+// prefer
+tw.div("flex", { variants: { $stuck: ["sticky z-10", belowCompactBar] } });
+```
+
+Tailwind's scanner sees only the literal parts, so a class that exists only in a variable is not generated. No normalization rule sees the string, and a hand-appended `${className}` loses a conflicting base class that a `tw` component would merge. A `const` is flagged only when its name marks it as classes (`SCREAMING_CASE`, or a name with `class` / `cls`) and its literal parts are class-like, with at least one Tailwind utility. Suppress a site that a third-party API forces:
+
+```tsx
+// biome-ignore lint/plugin/no-class-interpolation: Chart takes one string
+<Chart className={`h-64 ${theme}`} />
+```
+
 ### Binding resolution
 
 The rules resolve the local styled-cva binding rather than hard-coding `tw`:
@@ -78,6 +117,8 @@ The rules resolve the local styled-cva binding rather than hard-coding `tw`:
 - an aliased default import from any `@styled-cva/*` adapter is followed — `import sc from "@styled-cva/solid"` makes `sc.div\`…\`` match;
 - otherwise a bare `tw` is assumed, so files that re-export `tw` from a local module still lint;
 - unless the file imports `tw` from somewhere else, in which case that library's `tw\`…\`` templates are left alone.
+
+The check runs at each call and tag, on its root identifier. `s.replace(" ", "T")`, ``String.raw`…` `` and `foo.bar(str, { … })` never match, with or without a styled-cva import. A bare `tw` is not followed when the file imports styled-cva under another name.
 
 ## Installation
 
@@ -100,7 +141,9 @@ In `biome.json` reference the `.grit` files directly by path:
     "./node_modules/@styled-cva/biome-plugin/rules/multiline-long-tw.grit",
     "./node_modules/@styled-cva/biome-plugin/rules/multiline-long-variant.grit",
     "./node_modules/@styled-cva/biome-plugin/rules/prefer-size-class.grit",
-    "./node_modules/@styled-cva/biome-plugin/rules/prefer-boolean-shorthand.grit"
+    "./node_modules/@styled-cva/biome-plugin/rules/prefer-boolean-shorthand.grit",
+    "./node_modules/@styled-cva/biome-plugin/rules/prefer-cva-variants.grit",
+    "./node_modules/@styled-cva/biome-plugin/rules/no-class-interpolation.grit"
   ]
 }
 ```
@@ -124,7 +167,7 @@ Use both if you format with Prettier and lint with Biome. If Biome is your only 
 
 ## Tests
 
-Fixtures live under `fixtures/{valid,invalid}/`; the package's own `biome.json` enables all five rules and scopes linting to that directory. `src/rules.spec.ts` shells out to `biome lint --reporter=json` for diagnostics and to `biome lint --write` on throwaway fixtures for fixpoint output.
+Fixtures live under `fixtures/{valid,invalid}/`; the package's own `biome.json` enables every rule and scopes linting to that directory. `src/rules.spec.ts` shells out to `biome lint --reporter=json` for diagnostics and to `biome lint --write` on throwaway fixtures for fixpoint output.
 
 ```bash
 bun test

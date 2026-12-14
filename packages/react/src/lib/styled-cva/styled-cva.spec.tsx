@@ -1,7 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { expectType, type TypeEqual } from "ts-expect";
 import { vi } from "vitest";
 
@@ -1708,6 +1713,192 @@ describe("styled-cva", () => {
       expectType(<Button $as={Link} />);
       const { container } = render(<Button $as={Link} to="/a" $on />);
       expect(container.firstElementChild).toHaveAttribute("href", "/a");
+    });
+  });
+
+  describe("tw(Component, base, config) types (issue #33)", () => {
+    // A Base UI style component: `className` may be a function of its state.
+    type ActionState = { pressed: boolean };
+    type ActionProps = {
+      label: string;
+      pressed?: boolean;
+      className?: string | ((state: ActionState) => string | undefined);
+    };
+    const Action = ({ label, pressed = false, className }: ActionProps) => (
+      <button
+        aria-label={label}
+        className={
+          typeof className === "function" ? className({ pressed }) : className
+        }
+      />
+    );
+    const Pill = tw(Action, "rounded-full", {
+      variants: { $axis: { row: "flex-row", col: "flex-col" } },
+    });
+
+    it("keeps a function className on a wrapped component", () => {
+      type Props = Parameters<typeof Pill>[0];
+      expectType<
+        TypeEqual<
+          NonNullable<Props["className"]>,
+          string | ((state: ActionState) => string | undefined)
+        >
+      >(true);
+      const ownProps: ActionProps = { label: "own", className: "own" };
+      const { getByLabelText } = render(
+        <>
+          <Pill
+            $axis="row"
+            label="fn"
+            pressed
+            // TS7006 (implicit any) fails the spec typecheck if `state` is untyped.
+            className={(state) => (state.pressed ? "on" : "off")}
+          />
+          <Pill $axis="col" {...ownProps} />
+        </>,
+      );
+      expect(getByLabelText("fn")).toHaveClass(
+        "rounded-full",
+        "flex-row",
+        "on",
+      );
+      expect(getByLabelText("own")).toHaveClass(
+        "rounded-full",
+        "flex-col",
+        "own",
+      );
+    });
+
+    it("keeps a function className on a wrapped template component", () => {
+      const Tag = tw(Action)`p-1`;
+      const { getByLabelText } = render(
+        <Tag
+          label="tag"
+          className={(state) => (state.pressed ? "on" : "off")}
+        />,
+      );
+      expect(getByLabelText("tag")).toHaveClass("p-1", "off");
+    });
+
+    it("forwards every argument of a function className", () => {
+      type ToggleProps = {
+        label: string;
+        className?: (state: ActionState, details: { tone: string }) => string;
+      };
+      const Toggle = ({ label, className }: ToggleProps) => (
+        <button
+          aria-label={label}
+          className={className?.({ pressed: true }, { tone: "tone-on" })}
+        />
+      );
+      const Tag = tw(Toggle)`p-1`;
+      const Cva = tw(Toggle, "p-2", { variants: { $on: { true: "x" } } });
+      const { getByLabelText } = render(
+        <>
+          <Tag label="tag" className={(_, details) => details.tone} />
+          <Cva label="cva" className={(_, details) => details.tone} />
+        </>,
+      );
+      expect(getByLabelText("tag")).toHaveClass("p-1", "tone-on");
+      expect(getByLabelText("cva")).toHaveClass("p-2", "tone-on");
+    });
+
+    it("rejects a function className on an intrinsic element", () => {
+      const Box = tw.div("p-1", { variants: { $on: { true: "mt-1" } } });
+      // @ts-expect-error a div takes only a string className
+      expectType(<Box className={() => "x"} />);
+    });
+
+    it("accepts children and shared props on a union of two components", () => {
+      type ItemProps = {
+        isActive?: boolean;
+        children?: ReactNode;
+        className?: string;
+      };
+      // Sizes differ (shadcn sidebar), so neither component is a subtype of
+      // the other and TS keeps both in the union.
+      const SubItem = ({
+        isActive,
+        children,
+        className,
+      }: ItemProps & { size?: "sm" | "md" }) => (
+        <li className={className} data-active={isActive}>
+          {children}
+        </li>
+      );
+      const RootItem = ({
+        isActive,
+        children,
+        className,
+      }: ItemProps & { size?: "default" | "lg" }) => (
+        <li className={className} data-active={isActive}>
+          {children}
+        </li>
+      );
+      const TreeItem = tw(SubItem, "pl-4");
+      const TreeRoot = tw(RootItem, "pl-0");
+
+      const Item = ({ root }: { root: boolean }) => {
+        const Button = root ? TreeRoot : TreeItem;
+        return <Button isActive>content</Button>;
+      };
+      const Checked = ({ root }: { root: boolean }) => {
+        const Button = root ? TreeRoot : TreeItem;
+        return (
+          <>
+            {/* @ts-expect-error neither member takes `href` */}
+            <Button href="/">content</Button>
+            {/* @ts-expect-error `isActive` is a boolean */}
+            <Button isActive="yes">content</Button>
+          </>
+        );
+      };
+      expect(Checked).toBeDefined();
+
+      const { container } = render(
+        <ul>
+          <Item root />
+          <Item root={false} />
+        </ul>,
+      );
+      const [root, sub] = Array.from(container.querySelectorAll("li"));
+      expect(root).toHaveClass("pl-0");
+      expect(sub).toHaveClass("pl-4");
+      expect(sub).toHaveAttribute("data-active", "true");
+      expect(sub).toHaveTextContent("content");
+    });
+
+    it("types an inline handler on a union of two components", () => {
+      const onClick = vi.fn();
+      const Pick = ({ link }: { link: boolean }) => {
+        const Target = link ? tw.a("p-1") : tw.button("p-2");
+        return (
+          <Target onClick={(event) => onClick(event.currentTarget.tagName)}>
+            go
+          </Target>
+        );
+      };
+      const { getByText } = render(<Pick link={false} />);
+      getByText("go").click();
+      expect(onClick).toHaveBeenCalledWith("BUTTON");
+    });
+
+    it("checks style as strictly as a plain element", () => {
+      const Dock = tw.div("relative", {
+        variants: { $expanded: { true: "w-64", false: "w-16" } },
+      });
+      // A CSS custom property needs a cast or a `CSSProperties` augmentation,
+      // as it does on a plain <div>.
+      // @ts-expect-error `--rail-width` is not in CSSProperties
+      expectType(<Dock $expanded style={{ "--rail-width": "4rem" }} />);
+      const { container } = render(
+        <Dock $expanded style={{ "--rail-width": "4rem" } as CSSProperties} />,
+      );
+      expect(
+        (container.firstElementChild as HTMLElement).style.getPropertyValue(
+          "--rail-width",
+        ),
+      ).toBe("4rem");
     });
   });
 });

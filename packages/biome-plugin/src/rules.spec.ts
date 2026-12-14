@@ -35,6 +35,23 @@ const messageOf = (d: Diagnostic) => d.message ?? "";
 const countMatching = (target: string, substring: string) =>
   diagnosticsFor(target).filter((d) => messageOf(d).includes(substring)).length;
 
+/** Lint `source` as a throwaway fixture and return its diagnostic messages. */
+function messagesFor(name: string, source: string): string[] {
+  const relative = `fixtures/invalid/${name}`;
+  const absolute = resolve(PKG_DIR, relative);
+  try {
+    writeFileSync(absolute, source);
+    return diagnosticsFor(relative).map(messageOf);
+  } finally {
+    try {
+      unlinkSync(absolute);
+    } catch {}
+  }
+}
+
+const countIn = (name: string, source: string, substring: string) =>
+  messagesFor(name, source).filter((m) => m.includes(substring)).length;
+
 /**
  * Write `source` to a throwaway fixture, run `biome lint --write` over it and
  * return the result. Fixes are re-applied by Biome until no rule rewrites, so
@@ -222,6 +239,16 @@ describe("prefer-boolean-shorthand", () => {
 });
 
 describe("normalize-cva-classes", () => {
+  test("normalizes a cva base when the config is omitted", () => {
+    const { text } = writeAndFix(
+      "temp-cva-no-config.ts",
+      'import tw from "@styled-cva/react";\nconst A = tw.div("flex   gap-2");\n',
+    );
+    expect(text).toBe(
+      'import tw from "@styled-cva/react";\nconst A = tw.div("flex gap-2");\n',
+    );
+  });
+
   test("flags class strings in a cva config", () => {
     expect(
       countMatching("fixtures/invalid/cva-classes.ts", "irregular whitespace"),
@@ -422,6 +449,120 @@ describe("multiline-long-variant", () => {
   });
 });
 
+describe("prefer-cva-variants", () => {
+  test("flags every state-picking className shape", () => {
+    expect(
+      countMatching(
+        "fixtures/invalid/cva-variants.tsx",
+        "picks classes by state",
+      ),
+    ).toBe(9);
+  });
+
+  test("flags a state pick inside parentheses", () => {
+    const source = [
+      'const A = <p className={(on && "font-bold")} />;',
+      'const B = <p className={on ? ("a") : ""} />;',
+      'const C = <p className={`flex ${(on && "x")}`} />;',
+      'const D = <p className={((on ? "a" : "b"))} />;',
+      "",
+    ].join("\n");
+    expect(countIn("temp-parens.tsx", source, "picks classes by state")).toBe(
+      4,
+    );
+  });
+
+  test("leaves the site to no-class-interpolation when nothing branches", () => {
+    expect(
+      countMatching(
+        "fixtures/invalid/class-interpolation.tsx",
+        "picks classes by state",
+      ),
+    ).toBe(0);
+  });
+});
+
+describe("no-class-interpolation", () => {
+  const FIXTURE = "fixtures/invalid/class-interpolation.tsx";
+
+  test("flags interpolated and concatenated className values", () => {
+    expect(countMatching(FIXTURE, "Class string built by")).toBe(5);
+  });
+
+  test("flags class constants by name and Tailwind-like literal parts", () => {
+    expect(countMatching(FIXTURE, "Class constant built by")).toBe(2);
+  });
+
+  test("flags each interpolated template in a cva base or variant", () => {
+    expect(
+      countMatching(
+        FIXTURE,
+        "Interpolated or concatenated class string in a cva slot",
+      ),
+    ).toBe(3);
+  });
+
+  test("gives a state-picking template one diagnostic, not two", () => {
+    expect(
+      countMatching(
+        "fixtures/invalid/cva-variants.tsx",
+        "Class string built by",
+      ),
+    ).toBe(0);
+  });
+
+  test("honours a biome-ignore comment for the rule", () => {
+    expect(
+      messagesFor(
+        "temp-ignore.tsx",
+        "// biome-ignore lint/plugin/no-class-interpolation: API needs one string\nconst A = <p className={`flex ${x}`} />;\n",
+      ),
+    ).toEqual([]);
+  });
+
+  test("flags a cva base when the config is omitted", () => {
+    const source = [
+      'import tw from "@styled-cva/react";',
+      "const A = tw.div(`flex ${x}`);",
+      "const B = tw(Card).cva(`flex ${x}`);",
+      "",
+    ].join("\n");
+    expect(countIn("temp-no-config.tsx", source, "in a cva slot")).toBe(2);
+  });
+
+  test("flags each concatenation chain in a cva slot once", () => {
+    const source = [
+      'import tw from "@styled-cva/react";',
+      'const A = tw.div("flex " + x, {',
+      '  variants: { $tone: { primary: "bg-" + color + " px-2" } },',
+      "});",
+      'const B = tw.div(["flex", "p-" + n], {});',
+      "",
+    ].join("\n");
+    expect(countIn("temp-concat-slot.tsx", source, "in a cva slot")).toBe(3);
+  });
+
+  test("flags each const declarator and a leading utility", () => {
+    const source = [
+      'const unused = 0, rowCls = "px-3 " + tone;',
+      'let letCls = "px-3 " + tone;',
+      'const f = () => { let innerCls = "px-3 " + tone; };',
+      "",
+    ].join("\n");
+    expect(countIn("temp-declarators.tsx", source, "Class constant")).toBe(1);
+  });
+
+  test("flags a parenthesized className value", () => {
+    const source = [
+      "const A = <p className={(`flex ${x}`)} />;",
+      'const B = <p className={("px-3 " + tone)} />;',
+      'const C = <p className={`flex ${(on && "x")}`} />;',
+      "",
+    ].join("\n");
+    expect(countIn("temp-parens.tsx", source, "Class string built by")).toBe(2);
+  });
+});
+
 describe("binding resolution", () => {
   test("matches an aliased default import from a @styled-cva adapter", () => {
     const diags = diagnosticsFor("fixtures/invalid/aliased-import.ts");
@@ -436,11 +577,85 @@ describe("binding resolution", () => {
   test("ignores a tw imported from another library", () => {
     expect(diagnosticsFor("fixtures/valid/foreign-tw.ts")).toEqual([]);
   });
+
+  test("ignores method calls and tags that are not styled-cva", () => {
+    expect(diagnosticsFor("fixtures/valid/non-styled-cva.ts")).toEqual([]);
+  });
+
+  test("rewrites only the styled-cva call when the file imports tw", () => {
+    const others = [
+      'const a = s.replace(" ", "T");',
+      'const b = s.split("x  y", 2);',
+      'const c = s.concat("x", { variants: { $x: { true: "y" } } });',
+      "const d = String.raw`w-4 h-4  gap-2`;",
+      "const e = sc.div`w-4 h-4`;",
+    ];
+    const { text } = writeAndFix(
+      "temp-binding-scope.ts",
+      [
+        'import tw from "@styled-cva/react";',
+        ...others,
+        'const T = tw.div("flex   gap-2", {});',
+        "",
+      ].join("\n"),
+    );
+    expect(text).toBe(
+      [
+        'import tw from "@styled-cva/react";',
+        ...others,
+        'const T = tw.div("flex gap-2", {});',
+        "",
+      ].join("\n"),
+    );
+  });
+
+  test("matches a single-quoted or combined adapter import", () => {
+    const fix = (name: string, importLine: string, root: string) =>
+      writeAndFix(name, `${importLine}\nconst S = ${root}.div\`w-4 h-4\`;\n`)
+        .text;
+    expect(
+      fix("temp-quote.ts", "import tw from '@styled-cva/react';", "tw"),
+    ).toBe("import tw from '@styled-cva/react';\nconst S = tw.div`size-4`;\n");
+    expect(
+      fix(
+        "temp-combined.ts",
+        'import sc, { cn } from "@styled-cva/react";',
+        "sc",
+      ),
+    ).toBe(
+      'import sc, { cn } from "@styled-cva/react";\nconst S = sc.div`size-4`;\n',
+    );
+  });
+
+  test.each([
+    'import { tw } from "other";',
+    'import * as tw from "other";',
+    'import { other as tw } from "other";',
+  ])("ignores a tw bound by %s", (importLine) => {
+    expect(
+      messagesFor(
+        "temp-foreign-tw.tsx",
+        `${importLine}\nconst A = tw.div(\`flex \${x}\`, {});\nconst B = tw.div\`w-4 h-4\`;\n`,
+      ),
+    ).toEqual([]);
+  });
+
+  test("ignores a bare tw call when an alias is the styled-cva import", () => {
+    const source =
+      'import sc from "@styled-cva/react";\nconst T = tw.div`w-4 h-4`;\nconst S = sc.div`w-4 h-4`;\n';
+    expect(writeAndFix("temp-binding-alias.ts", source).text).toBe(
+      'import sc from "@styled-cva/react";\nconst T = tw.div`w-4 h-4`;\nconst S = sc.div`size-4`;\n',
+    );
+  });
 });
 
 describe("exemptions", () => {
   test("normalized templates produce no diagnostics", () => {
     expect(diagnosticsFor("fixtures/valid/normalized.ts")).toEqual([]);
+  });
+
+  test("static, pass-through and non-class strings produce no diagnostics", () => {
+    expect(diagnosticsFor("fixtures/valid/class-composition.tsx")).toEqual([]);
   });
 
   test("aliased but already-normalized templates produce no diagnostics", () => {

@@ -26,28 +26,55 @@
 engine biome(1.0)
 language js
 
-// Resolve the local styled-cva binding: an aliased default import from any
-// `@styled-cva/*` adapter, else the conventional bare `tw` — but only when the
-// file does not import `tw` from somewhere else.
-pattern styled_cva_binding($sc) {
-  or {
-    contains `import $sc from $src` where { $src <: r"\"@styled-cva/[a-z]+\"" },
-    and {
-      not contains `import tw from $other` where {
-        $other <: not r"\"@styled-cva/[a-z]+\""
-      },
-      $sc = `tw`
+// True when the node, the root of a call or a tag, is the file's styled-cva
+// binding: a default import from any `@styled-cva/*` adapter, else a bare
+// `tw` when the file imports no styled-cva default and binds no `tw` by import.
+// Checked at the match site, through `within`: Biome's GritQL does not carry
+// a variable bound at file level into a `bubble` scope, so a binding resolved
+// once would let any `obj.method(a, b)` or `String.raw` through.
+pattern styled_cva_import() {
+  JsImport() as $imp where {
+    $imp <: contains JsModuleSource() as $src where {
+      $src <: r"[\"']@styled-cva/[a-z]+[\"']"
     }
   }
 }
 
-// The four call shapes that forward `(base, config)` to `cva`.
+pattern styled_cva_root() {
+  $sc where {
+    $sc <: within JsModule() as $file where {
+      or {
+        $file <: contains JsDefaultImportSpecifier(local_name = $sc) as $own where {
+          $own <: within styled_cva_import()
+        },
+        and {
+          $sc <: `tw`,
+          $file <: not contains JsDefaultImportSpecifier() as $other where {
+            $other <: within styled_cva_import()
+          },
+          $file <: not contains JsIdentifierBinding() as $foreign where {
+            $foreign <: r"tw",
+            $foreign <: within JsImport()
+          }
+        }
+      }
+    }
+  }
+}
+
+
+// The four call shapes that forward `(base, config)` to `cva`, with and
+// without the optional config.
 pattern cva_call($sc, $base, $config) {
   or {
-    `$sc.$_($base, $config)`,
-    `$sc($_, $base, $config)`,
-    `$sc.$_.cva($base, $config)`,
-    `$sc($_).cva($base, $config)`
+    `$sc.$_($base, $config)` where { $sc <: styled_cva_root() },
+    `$sc($_, $base, $config)` where { $sc <: styled_cva_root() },
+    `$sc.$_.cva($base, $config)` where { $sc <: styled_cva_root() },
+    `$sc($_).cva($base, $config)` where { $sc <: styled_cva_root() },
+    `$sc.$_($base)` where { $sc <: styled_cva_root() },
+    `$sc($_, $base)` where { $sc <: styled_cva_root() },
+    `$sc.$_.cva($base)` where { $sc <: styled_cva_root() },
+    `$sc($_).cva($base)` where { $sc <: styled_cva_root() }
   }
 }
 
@@ -72,53 +99,51 @@ pattern array_string($s, $q, $head, $rest) {
   )
 }
 
-file($body) where {
-  $body <: styled_cva_binding($sc),
-  $body <: contains bubble($sc) cva_call($sc, $base, $config) where {
-    or {
-      // The `base` argument: a lone string opens an array...
-      $base <: long_string($q, $head, $rest) as $s where {
-        $s => `[\n  $q$head$q,\n  $q$rest$q,\n]`,
-        register_diagnostic(
-          span = $s,
-          message = "Class string exceeds 80 chars. Wrapped into an array.",
-          severity = "warn",
-          fix_kind = "safe"
-        )
-      },
-      // ...and a string directly in an array gains a sibling.
-      $base <: array_string($s, $q, $head, $rest) where {
-        $s => `$q$head$q,\n  $q$rest$q`,
-        register_diagnostic(
-          span = $s,
-          message = "Class string exceeds 80 chars. Wrapped into an array.",
-          severity = "warn",
-          fix_kind = "safe"
-        )
-      },
-      // A `variants.*.*` option, the same two ways.
-      $config <: contains `variants: $v` where {
-        $v <: contains bubble or {
-          JsPropertyObjectMember(
-            value = long_string($q, $head, $rest) as $s
-          ) where {
-            $s => `[\n        $q$head$q,\n        $q$rest$q,\n      ]`,
-            register_diagnostic(
-          span = $s,
-          message = "Class string exceeds 80 chars. Wrapped into an array.",
-          severity = "warn",
-          fix_kind = "safe"
-        )
-          },
-          array_string($s, $q, $head, $rest) where {
-            $s => `$q$head$q,\n        $q$rest$q`,
-            register_diagnostic(
-          span = $s,
-          message = "Class string exceeds 80 chars. Wrapped into an array.",
-          severity = "warn",
-          fix_kind = "safe"
-        )
-          }
+JsCallExpression() as $call where {
+  $call <: cva_call($sc, $base, $config),
+  or {
+    // The `base` argument: a lone string opens an array...
+    $base <: long_string($q, $head, $rest) as $s where {
+      $s => `[\n  $q$head$q,\n  $q$rest$q,\n]`,
+      register_diagnostic(
+        span = $s,
+        message = "Class string exceeds 80 chars. Wrapped into an array.",
+        severity = "warn",
+        fix_kind = "safe"
+      )
+    },
+    // ...and a string directly in an array gains a sibling.
+    $base <: array_string($s, $q, $head, $rest) where {
+      $s => `$q$head$q,\n  $q$rest$q`,
+      register_diagnostic(
+        span = $s,
+        message = "Class string exceeds 80 chars. Wrapped into an array.",
+        severity = "warn",
+        fix_kind = "safe"
+      )
+    },
+    // A `variants.*.*` option, the same two ways.
+    $config <: contains `variants: $v` where {
+      $v <: contains bubble or {
+        JsPropertyObjectMember(
+          value = long_string($q, $head, $rest) as $s
+        ) where {
+          $s => `[\n        $q$head$q,\n        $q$rest$q,\n      ]`,
+          register_diagnostic(
+        span = $s,
+        message = "Class string exceeds 80 chars. Wrapped into an array.",
+        severity = "warn",
+        fix_kind = "safe"
+      )
+        },
+        array_string($s, $q, $head, $rest) where {
+          $s => `$q$head$q,\n        $q$rest$q`,
+          register_diagnostic(
+        span = $s,
+        message = "Class string exceeds 80 chars. Wrapped into an array.",
+        severity = "warn",
+        fix_kind = "safe"
+      )
         }
       }
     }

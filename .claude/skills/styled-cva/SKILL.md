@@ -45,6 +45,8 @@ const Old = tw.button.cva("px-4 py-2 rounded", { variants: { … } });
 
 Custom components (anything that accepts `className`) use the tagged-template form `` tw(Component)`…` `` or the CVA form `tw(Component, base, config)`. `tw(Component)` returns a template function only, so `tw(Component)(base, config)` does not compile.
 
+In React, a component whose `className` can be a function (Base UI: `(state) => string | undefined`) keeps that type when styled. The styled component passes a function on, and that function adds the styled classes to the result for each state.
+
 ### Transient props rule
 
 **Variant prop names start with `$`** (e.g. `$variant`, `$size`, `$tone`). The `$` prefix marks them as transient: they drive variant resolution but are stripped before the underlying DOM element receives props, preventing the "unknown prop" warning. This is a hard convention — variants without `$` will leak to the DOM.
@@ -227,7 +229,7 @@ Three first-party plugins ship in the same monorepo. They are independent — in
 
 - **`@styled-cva/eslint-plugin`** — rule `prefer-styled-cva` (fixable) flags JSX elements whose `className` has more than `threshold` classes and offers to extract them into a styled component.
 - **`@styled-cva/prettier-plugin`** — Prettier preprocess that normalizes whitespace inside `tw.tag\`…\``, `tw(Component)\`…\``, and `tw.tag.cva({ base, variants })` constructs, and rewrites overflowing inline templates into multi-line form. Load **before** `prettier-plugin-tailwindcss` if both are present.
-- **`@styled-cva/biome-plugin`** — Biome 2.x GritQL rules (`normalize-tw-classes`, `normalize-cva-classes`, `multiline-long-tw`, `multiline-long-variant`, `prefer-size-class`, `prefer-boolean-shorthand`) that flag and safe-fix class strings in templates and in `cva(base, config)` calls, including `tw.tag(base, config)` and `tw(Component, base, config)`.
+- **`@styled-cva/biome-plugin`** — Biome 2.x GritQL rules (`normalize-tw-classes`, `normalize-cva-classes`, `multiline-long-tw`, `multiline-long-variant`, `prefer-size-class`, `prefer-boolean-shorthand`) that flag and safe-fix class strings in templates and in `cva(base, config)` calls, including `tw.tag(base, config)` and `tw(Component, base, config)`; plus two report-only rules: `prefer-cva-variants` (a JSX `className` that picks classes by state → a `$` variant) and `no-class-interpolation` (a class string built by `${…}` or `+` → a `tw` component or a cva class array).
 
 ## VSCode Tailwind IntelliSense
 

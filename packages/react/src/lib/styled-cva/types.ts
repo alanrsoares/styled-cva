@@ -180,6 +180,21 @@ export type TailwindComponentInnerOtherProps<C extends AnyTailwindComponent> =
 export type TailwindComponentAllInnerProps<C extends AnyTailwindComponent> =
   TailwindComponentInnerProps<C> & TailwindComponentInnerOtherProps<C>;
 
+/**
+ * The props of a wrapped component, with `className` optional. A function
+ * `className` (Base UI: `(state) => string | undefined`) is kept: the styled
+ * component calls it with the state and adds its own classes.
+ */
+export type WrappedComponentProps<C extends React.ComponentType<any>> =
+  // Prevent functional components without props infering props as `unknown`
+  C extends (P?: never) => any
+    ? {}
+    : React.ComponentPropsWithoutRef<C> extends { className?: infer CN }
+      ? Omit<React.ComponentPropsWithoutRef<C>, "className"> & {
+          className?: string | Extract<CN, (...args: any[]) => unknown>;
+        }
+      : React.ComponentPropsWithoutRef<C>;
+
 export type IntrinsicElementsTemplateFunctionsMap = {
   [RTag in keyof JSX.IntrinsicElements]: TemplateFunction<
     JSX.IntrinsicElements[RTag]
@@ -218,16 +233,7 @@ export interface TailwindInterface extends IntrinsicElementsTemplateFunctionsMap
    */
   <C extends React.ComponentType<any>>(
     component: C,
-  ): TemplateFunction<
-    // Prevent functional components without props infering props as `unknown`
-    C extends (P?: never) => any
-      ? {}
-      : React.ComponentPropsWithoutRef<C> extends { className?: unknown }
-        ? Omit<React.ComponentPropsWithoutRef<C>, "className"> & {
-            className?: string;
-          }
-        : React.ComponentPropsWithoutRef<C>
-  >;
+  ): TemplateFunction<WrappedComponentProps<C>>;
   /**
    * @example
    * ```tsx

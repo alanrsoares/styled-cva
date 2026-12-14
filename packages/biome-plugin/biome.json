@@ -6,7 +6,9 @@
     "./rules/multiline-long-tw.grit",
     "./rules/multiline-long-variant.grit",
     "./rules/prefer-size-class.grit",
-    "./rules/prefer-boolean-shorthand.grit"
+    "./rules/prefer-boolean-shorthand.grit",
+    "./rules/prefer-cva-variants.grit",
+    "./rules/no-class-interpolation.grit"
   ],
   "linter": {
     "enabled": true,

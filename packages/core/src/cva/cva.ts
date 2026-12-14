@@ -29,14 +29,20 @@ export const cx = clsx;
   ============================================ */
 
 /**
- * A variant is an object that maps each value to its classes, or a string.
- * A string is a boolean shorthand: `"ring-2"` is `{ true: "ring-2", false: "" }`.
+ * A variant is an object that maps each value to its classes, or a boolean
+ * shorthand: a string or an array of class values is its `true` arm.
+ * `"ring-2"` is `{ true: "ring-2", false: "" }`; `["a", b]` is
+ * `{ true: ["a", b], false: "" }`.
  */
-type VariantShape = Record<string, ClassValue> | string;
+type BooleanShorthand = string | readonly ClassValue[];
+
+type VariantShape = Record<string, ClassValue> | BooleanShorthand;
 
 type ConfigSchema = Record<string, VariantShape>;
 
-type VariantValue<V> = V extends string ? boolean : StringToBoolean<keyof V>;
+type VariantValue<V> = V extends BooleanShorthand
+  ? boolean
+  : StringToBoolean<keyof V>;
 
 type ConfigVariants<T extends ConfigSchema> = {
   [Variant in keyof T]?: VariantValue<T[Variant]> | null | undefined;
@@ -48,11 +54,15 @@ type ConfigVariantsMulti<T extends ConfigSchema> = {
 
 type NormalizedVariants = Record<string, Record<string, ClassValue>>;
 
+// `Array.isArray` does not narrow a readonly array, so this guard does.
+const isBooleanShorthand = (shape: VariantShape): shape is BooleanShorthand =>
+  typeof shape === "string" || Array.isArray(shape);
+
 const normalizeVariants = (variants: ConfigSchema): NormalizedVariants =>
   Object.fromEntries(
     Object.entries(variants).map(([name, shape]) => [
       name,
-      typeof shape === "string" ? { true: shape, false: "" } : shape,
+      isBooleanShorthand(shape) ? { true: shape, false: "" } : shape,
     ]),
   );
 

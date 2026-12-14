@@ -3,7 +3,7 @@ title: Biome Plugin
 description: Biome GritQL rules and safe auto-fixes for styled-cva class strings.
 ---
 
-The `@styled-cva/biome-plugin` package ships Biome GritQL rules that lint `tw.tag\`…\`` / `tw(Component)\`…\`` tagged templates for abnormal whitespace and excessive single-line length, including safe auto-fixes for whitespace normalization.
+The `@styled-cva/biome-plugin` package ships Biome GritQL rules that lint `tw.tag\`…\``/`tw(Component)\`…\`` tagged templates for abnormal whitespace and excessive single-line length, including safe auto-fixes for whitespace normalization.
 
 Part of the styled-cva monorepo. Published to npm as `@styled-cva/biome-plugin`.
 
@@ -13,6 +13,7 @@ Biome 2.x supports GritQL rewrites with safe fixes. `@styled-cva/biome-plugin` p
 
 - **`normalize-tw-classes`**: registers a **safe auto-fix** (`fix_kind = "safe"`). Running `biome lint --write` (or `biome check --write`) automatically normalizes irregular horizontal whitespace inside single-line `tw` templates.
 - **`prefer-size-class`**: registers a **safe auto-fix** (`fix_kind = "safe"`). Automatically converts identical width and height utilities (e.g. `w-4 h-4`, `h-8 w-8`, or `md:w-12 md:h-12`) into shorthand `size-n` (`size-4`, `size-8`, `md:size-12`).
+- **`prefer-boolean-shorthand`**: registers a **safe auto-fix**. Rewrites a `cva()` variant whose only arm is a string `true` arm to the [boolean shorthand](#prefer-boolean-shorthand).
 - **`multiline-long-tw`**: provides **diagnostics only**. Multi-line template formatting (indentation, line wrapping) is handled by [`@styled-cva/prettier-plugin`](/docs/prettier-plugin).
 
 The two plugins complement each other:
@@ -37,6 +38,21 @@ Multi-line templates (whose chunk contains a `\n`) are **exempt** so that pretti
 Flags inline `tw.tag` / `tw(Component)` tagged templates containing identical width and height classes (e.g. `w-4 h-4`, `h-4 w-4`, `md:w-8 md:h-8`).
 
 **Auto-fix:** Rewrites pairs of identical width and height classes to `size-n` (`md:size-8`, etc.) preserving any variant modifiers.
+
+### `prefer-boolean-shorthand`
+
+Flags a variant in a `cva(base, config)` call (any of `tw.tag(base, config)`, `tw(Component, base, config)`, `.cva(base, config)`) whose value is an object with a single `true` key holding a string.
+
+**Auto-fix:** Rewrites it to the shorthand, which styled-cva reads as `{ true: value, false: "" }`:
+
+```ts
+// before
+tw.span("text-xs", { variants: { $alert: { true: "text-destructive" } } });
+// after
+tw.span("text-xs", { variants: { $alert: "text-destructive" } });
+```
+
+A variant with a `false` arm or any other option is left alone. So is a `true` arm that is not a string literal or untagged template: an array is not a valid shorthand, and a variable may not hold a string.
 
 ### `multiline-long-tw`
 

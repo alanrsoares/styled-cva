@@ -139,9 +139,12 @@ const Wrapper = tw.div("border rounded", {
 });
 <Wrapper $active={isActive}>…</Wrapper>
 
-// Boolean shorthand — a string adds classes only when the prop is true
+// Boolean shorthand — a string or array adds classes only when the prop is true
 const Row = tw.li("p-2", {
-  variants: { $selected: "bg-blue-50 font-medium" }, // = { true: "…", false: "" }
+  variants: {
+    $selected: "bg-blue-50 font-medium", // = { true: "…", false: "" }
+    $pinned: ["sticky top-0", shadowClass], // arrays compose shared fragments
+  },
 });
 <Row $selected={isSelected}>…</Row>
 

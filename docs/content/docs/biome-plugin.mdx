@@ -13,7 +13,7 @@ Biome 2.x supports GritQL rewrites with safe fixes. `@styled-cva/biome-plugin` p
 
 - **`normalize-tw-classes`**: registers a **safe auto-fix** (`fix_kind = "safe"`). Running `biome lint --write` (or `biome check --write`) automatically normalizes irregular horizontal whitespace inside single-line `tw` templates.
 - **`prefer-size-class`**: registers a **safe auto-fix** (`fix_kind = "safe"`). Automatically converts identical width and height utilities (e.g. `w-4 h-4`, `h-8 w-8`, or `md:w-12 md:h-12`) into shorthand `size-n` (`size-4`, `size-8`, `md:size-12`).
-- **`prefer-boolean-shorthand`**: registers a **safe auto-fix**. Rewrites a `cva()` variant whose only arm is a string `true` arm to the [boolean shorthand](#prefer-boolean-shorthand).
+- **`prefer-boolean-shorthand`**: registers a **safe auto-fix**. Rewrites a `cva()` variant whose only arm is a `true` arm to the [boolean shorthand](#prefer-boolean-shorthand).
 - **`multiline-long-tw`**: provides **diagnostics only**. Multi-line template formatting (indentation, line wrapping) is handled by [`@styled-cva/prettier-plugin`](/docs/prettier-plugin).
 
 The two plugins complement each other:
@@ -41,7 +41,7 @@ Flags inline `tw.tag` / `tw(Component)` tagged templates containing identical wi
 
 ### `prefer-boolean-shorthand`
 
-Flags a variant in a `cva(base, config)` call (any of `tw.tag(base, config)`, `tw(Component, base, config)`, `.cva(base, config)`) whose value is an object with a single `true` key holding a string.
+Flags a variant in a `cva(base, config)` call (any of `tw.tag(base, config)`, `tw(Component, base, config)`, `.cva(base, config)`) whose value is an object with a single `true` key holding a string or an array.
 
 **Auto-fix:** Rewrites it to the shorthand, which styled-cva reads as `{ true: value, false: "" }`:
 
@@ -52,7 +52,7 @@ tw.span("text-xs", { variants: { $alert: { true: "text-destructive" } } });
 tw.span("text-xs", { variants: { $alert: "text-destructive" } });
 ```
 
-A variant with a `false` arm or any other option is left alone. So is a `true` arm that is not a string literal or untagged template: an array is not a valid shorthand, and a variable may not hold a string.
+A variant with a `false` arm or any other option is left alone. So is a `true` arm held in a variable or a tagged template, which may not be a class value.
 
 ### `multiline-long-tw`
 

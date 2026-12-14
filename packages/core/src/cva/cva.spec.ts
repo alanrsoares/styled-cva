@@ -43,4 +43,40 @@ describe("cva boolean shorthand (issue #18)", () => {
       expect(short({ $on })).toBe(long({ $on }));
     }
   });
+
+  describe("array shorthand", () => {
+    const shared = "pt-3";
+    const head = cva("base", {
+      variants: {
+        $stuck: ["sticky z-10", shared, { "pb-2": true }],
+        $edge: "shadow",
+      },
+      compoundVariants: [{ $stuck: true, $edge: true, class: "both" }],
+      defaultVariants: { $edge: false },
+    });
+
+    it.each([
+      [{ $stuck: true }, "base sticky z-10 pt-3 pb-2"],
+      [{ $stuck: false }, "base"],
+      [{}, "base"],
+      [{ $stuck: true, $edge: true }, "base sticky z-10 pt-3 pb-2 shadow both"],
+    ])("resolves %o", (props, expected) => {
+      expect(head(props)).toBe(expected);
+    });
+
+    it("types the prop as a boolean", () => {
+      type Props = NonNullable<Parameters<typeof head>[0]>;
+      const ok: Props = { $stuck: true };
+      // @ts-expect-error an array shorthand is a boolean variant
+      const bad: Props = { $stuck: "0" };
+      expect([ok, bad]).toHaveLength(2);
+    });
+
+    it("accepts a readonly array", () => {
+      const ro = cva("base", {
+        variants: { $on: ["a", "b"] as const },
+      });
+      expect(ro({ $on: true })).toBe("base a b");
+    });
+  });
 });

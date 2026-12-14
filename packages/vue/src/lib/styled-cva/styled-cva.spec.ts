@@ -1321,6 +1321,15 @@ describe("styled-cva", () => {
       expectType<Props>({ $active: "ring-2" });
     });
 
+    it("types and renders an array shorthand", () => {
+      const Head = tw.header("p-2", {
+        variants: { $stuck: ["sticky", { "top-0": true }] },
+      });
+      expectType<TypeEqual<VariantOf<typeof Head, "$stuck">, boolean>>(true);
+      const { container } = render(Head, { props: { $stuck: true } });
+      expect(container.firstElementChild?.className).toBe("p-2 sticky top-0");
+    });
+
     it.each([
       [true, "p-2 ring-2 bg-blue-100 font-bold"],
       [false, "p-2 bg-blue-100"],

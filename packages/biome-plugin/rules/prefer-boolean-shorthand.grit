@@ -1,0 +1,63 @@
+// @styled-cva/biome-plugin: prefer-boolean-shorthand
+//
+// Rewrite a boolean variant that has only a `true` arm to the shorthand:
+// `$x: { true: "ring-2" }` → `$x: "ring-2"`, and `{ true: ["a", b] }` →
+// `["a", b]`. styled-cva reads a string or array variant value as
+// `{ true: value, false: "" }`, so types and classes match.
+//
+// Visited are `variants` objects of the four `cva(base, config)` call shapes.
+// An object with any other key (a `false` arm, or any other option) is left
+// alone, as is a `true` arm held in a variable, which may be an object.
+
+engine biome(1.0)
+language js
+
+// Resolve the local styled-cva binding: an aliased default import from any
+// `@styled-cva/*` adapter, else the conventional bare `tw` — but only when the
+// file does not import `tw` from somewhere else.
+pattern styled_cva_binding($sc) {
+  or {
+    contains `import $sc from $src` where { $src <: r"\"@styled-cva/[a-z]+\"" },
+    and {
+      not contains `import tw from $other` where {
+        $other <: not r"\"@styled-cva/[a-z]+\""
+      },
+      $sc = `tw`
+    }
+  }
+}
+
+// The four call shapes that forward `(base, config)` to `cva`.
+pattern cva_call($sc, $base, $config) {
+  or {
+    `$sc.$_($base, $config)`,
+    `$sc($_, $base, $config)`,
+    `$sc.$_.cva($base, $config)`,
+    `$sc($_).cva($base, $config)`
+  }
+}
+
+file($body) where {
+  $body <: styled_cva_binding($sc),
+  $body <: contains bubble($sc) cva_call($sc, $base, $config) where {
+    $config <: contains `variants: $v` where {
+      $v <: JsObjectExpression(members = $variants) where {
+        $variants <: some bubble `$name: $arms` where {
+          $arms <: `{ true: $value }`,
+          $value <: or {
+            JsStringLiteralExpression(),
+            JsTemplateExpression(tag = .),
+            JsArrayExpression()
+          },
+          $arms => $value,
+          register_diagnostic(
+            span = $arms,
+            message = "Boolean variant with only a true arm: use the shorthand value.",
+            severity = "warn",
+            fix_kind = "safe"
+          )
+        }
+      }
+    }
+  }
+}

@@ -6,15 +6,16 @@ Part of the [styled-cva](https://github.com/alanrsoares/styled-cva) monorepo.
 
 ## Rules
 
-| Rule                     | What it does                                                                                     | Fix  |
-| ------------------------ | ------------------------------------------------------------------------------------------------ | ---- |
-| `normalize-tw-classes`   | Collapses whitespace runs and trims a single-line `tw` template's class string                   | safe |
-| `normalize-cva-classes`  | Same normalization for `base`, `variants.*.*` and `compoundVariants[].class` in a `cva()` call   | safe |
-| `multiline-long-tw`      | Wraps a class string with a line over 80 characters across lines                                 | safe |
-| `multiline-long-variant` | Wraps a long `base` or `variants.*.*` string in a `cva()` call into an array, one chunk per line | safe |
-| `prefer-size-class`      | Rewrites identical width/height (`w-4 h-4`, `md:w-8 md:h-8`) to `size-n`                         | safe |
+| Rule                       | What it does                                                                                     | Fix  |
+| -------------------------- | ------------------------------------------------------------------------------------------------ | ---- |
+| `normalize-tw-classes`     | Collapses whitespace runs and trims a single-line `tw` template's class string                   | safe |
+| `normalize-cva-classes`    | Same normalization for `base`, `variants.*.*` and `compoundVariants[].class` in a `cva()` call   | safe |
+| `multiline-long-tw`        | Wraps a class string with a line over 80 characters across lines                                 | safe |
+| `multiline-long-variant`   | Wraps a long `base` or `variants.*.*` string in a `cva()` call into an array, one chunk per line | safe |
+| `prefer-size-class`        | Rewrites identical width/height (`w-4 h-4`, `md:w-8 md:h-8`) to `size-n`                         | safe |
+| `prefer-boolean-shorthand` | Rewrites a `cva()` variant with only a `true` arm (`$x: { true: "…" }`) to `$x: "…"`             | safe |
 
-All five register a **safe** fix, so `biome check --write` / `biome lint --write` applies them.
+All six register a **safe** fix, so `biome check --write` / `biome lint --write` applies them.
 
 ### Fixes converge, they do not just fire once
 
@@ -98,7 +99,8 @@ In `biome.json` reference the `.grit` files directly by path:
     "./node_modules/@styled-cva/biome-plugin/rules/normalize-cva-classes.grit",
     "./node_modules/@styled-cva/biome-plugin/rules/multiline-long-tw.grit",
     "./node_modules/@styled-cva/biome-plugin/rules/multiline-long-variant.grit",
-    "./node_modules/@styled-cva/biome-plugin/rules/prefer-size-class.grit"
+    "./node_modules/@styled-cva/biome-plugin/rules/prefer-size-class.grit",
+    "./node_modules/@styled-cva/biome-plugin/rules/prefer-boolean-shorthand.grit"
   ]
 }
 ```

@@ -422,6 +422,67 @@ describe("multiline-long-variant", () => {
   });
 });
 
+describe("prefer-cva-variants", () => {
+  test("flags every state-picking className shape", () => {
+    expect(
+      countMatching(
+        "fixtures/invalid/cva-variants.tsx",
+        "picks classes by state",
+      ),
+    ).toBe(9);
+  });
+
+  test("leaves the site to no-class-interpolation when nothing branches", () => {
+    expect(
+      countMatching(
+        "fixtures/invalid/class-interpolation.tsx",
+        "picks classes by state",
+      ),
+    ).toBe(0);
+  });
+});
+
+describe("no-class-interpolation", () => {
+  const FIXTURE = "fixtures/invalid/class-interpolation.tsx";
+
+  test("flags interpolated and concatenated className values", () => {
+    expect(countMatching(FIXTURE, "Class string built by")).toBe(5);
+  });
+
+  test("flags class constants by name and Tailwind-like literal parts", () => {
+    expect(countMatching(FIXTURE, "Class constant built by")).toBe(2);
+  });
+
+  test("flags each interpolated template in a cva base or variant", () => {
+    expect(
+      countMatching(FIXTURE, "Interpolated class string in a cva slot"),
+    ).toBe(3);
+  });
+
+  test("gives a state-picking template one diagnostic, not two", () => {
+    expect(
+      countMatching(
+        "fixtures/invalid/cva-variants.tsx",
+        "Class string built by",
+      ),
+    ).toBe(0);
+  });
+
+  test("honours a biome-ignore comment for the rule", () => {
+    const relative = "fixtures/invalid/temp-ignore.tsx";
+    const absolute = resolve(PKG_DIR, relative);
+    try {
+      writeFileSync(
+        absolute,
+        "// biome-ignore lint/plugin/no-class-interpolation: API needs one string\nconst A = <p className={`flex ${x}`} />;\n",
+      );
+      expect(diagnosticsFor(relative)).toEqual([]);
+    } finally {
+      unlinkSync(absolute);
+    }
+  });
+});
+
 describe("binding resolution", () => {
   test("matches an aliased default import from a @styled-cva adapter", () => {
     const diags = diagnosticsFor("fixtures/invalid/aliased-import.ts");
@@ -480,6 +541,10 @@ describe("binding resolution", () => {
 describe("exemptions", () => {
   test("normalized templates produce no diagnostics", () => {
     expect(diagnosticsFor("fixtures/valid/normalized.ts")).toEqual([]);
+  });
+
+  test("static, pass-through and non-class strings produce no diagnostics", () => {
+    expect(diagnosticsFor("fixtures/valid/class-composition.tsx")).toEqual([]);
   });
 
   test("aliased but already-normalized templates produce no diagnostics", () => {

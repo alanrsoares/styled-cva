@@ -16,7 +16,9 @@
     "./rules/multiline-long-tw.grit": "./rules/multiline-long-tw.grit",
     "./rules/multiline-long-variant.grit": "./rules/multiline-long-variant.grit",
     "./rules/prefer-size-class.grit": "./rules/prefer-size-class.grit",
-    "./rules/prefer-boolean-shorthand.grit": "./rules/prefer-boolean-shorthand.grit"
+    "./rules/prefer-boolean-shorthand.grit": "./rules/prefer-boolean-shorthand.grit",
+    "./rules/prefer-cva-variants.grit": "./rules/prefer-cva-variants.grit",
+    "./rules/no-class-interpolation.grit": "./rules/no-class-interpolation.grit"
   },
   "scripts": {
     "test": "bun test",

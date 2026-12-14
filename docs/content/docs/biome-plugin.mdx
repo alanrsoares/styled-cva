@@ -14,6 +14,8 @@ Biome 2.x supports GritQL rewrites with safe fixes. `@styled-cva/biome-plugin` p
 - **`normalize-tw-classes`**: registers a **safe auto-fix** (`fix_kind = "safe"`). Running `biome lint --write` (or `biome check --write`) automatically normalizes irregular horizontal whitespace inside single-line `tw` templates.
 - **`prefer-size-class`**: registers a **safe auto-fix** (`fix_kind = "safe"`). Automatically converts identical width and height utilities (e.g. `w-4 h-4`, `h-8 w-8`, or `md:w-12 md:h-12`) into shorthand `size-n` (`size-4`, `size-8`, `md:size-12`).
 - **`prefer-boolean-shorthand`**: registers a **safe auto-fix**. Rewrites a `cva()` variant whose only arm is a `true` arm to the [boolean shorthand](#prefer-boolean-shorthand).
+- **`prefer-cva-variants`**: **diagnostics only**. Flags a JSX `className` that picks classes by state. See [below](#prefer-cva-variants).
+- **`no-class-interpolation`**: **diagnostics only**. Flags a class string built by `${…}` or `+` from parts. See [below](#no-class-interpolation).
 - **`multiline-long-tw`**: provides **diagnostics only**. Multi-line template formatting (indentation, line wrapping) is handled by [`@styled-cva/prettier-plugin`](/docs/prettier-plugin).
 
 The two plugins complement each other:
@@ -53,6 +55,28 @@ tw.span("text-xs", { variants: { $alert: "text-destructive" } });
 ```
 
 A variant with a `false` arm or any other option is left alone. So is a `true` arm held in a variable or a tagged template, which may not be a class value.
+
+### `prefer-cva-variants`
+
+Flags a JSX `className` / `class` value that picks classes by state: a template literal whose `${…}` holds a condition, a call or an indexed lookup; an array joined with `.join(" ")` (with or without `.filter(Boolean)`); or a ternary / `&&` with a string branch.
+
+```tsx
+// flagged
+<header className={`flex gap-3 ${stuck ? "sticky top-0" : ""}`} />
+<p className={quiet ? "sr-only" : undefined} />
+
+// prefer
+const Header = tw.header("flex gap-3", { variants: { $stuck: "sticky top-0" } });
+<Header $stuck={stuck} />
+```
+
+`cn(…)` / `clsx(…)` calls and a ternary between two variables are left alone. There is no fix: the variant name and the component boundary are your choice.
+
+### `no-class-interpolation`
+
+Flags a class string composed from parts with no condition: a JSX `className` built with `${…}` or `+`; a `const` built the same way whose name marks it as classes (`SCREAMING_CASE`, or a name with `class` / `cls`) and whose literal parts are Tailwind-like; and an interpolated template literal in a `cva()` `base` or `variants.*.*` slot.
+
+Tailwind's scanner sees only the literal parts, and no normalization rule sees the string. Compose with a `tw` component, which merges the caller's `className`, or a class array in a cva slot: `$stuck: ["sticky z-10", belowCompactBar]`. Suppress a site that a third-party API forces with `// biome-ignore lint/plugin/no-class-interpolation: <why>`.
 
 ### `multiline-long-tw`
 

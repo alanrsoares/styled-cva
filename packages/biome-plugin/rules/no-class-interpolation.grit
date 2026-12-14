@@ -1,0 +1,150 @@
+// @styled-cva/biome-plugin: no-class-interpolation
+//
+// Flag a class string composed from parts with no condition:
+//
+// - a JSX `className` / `class` value that is a template literal with a
+//   `${…}` (`${MENU_COLUMN} text-end`, `flex ${className}`), or a `+`
+//   concatenation;
+// - a `const` initialized the same way, when its name marks it as classes
+//   (SCREAMING_CASE, or a name that contains `class` / `cls`) and every
+//   literal part is class-like, with at least one known Tailwind utility;
+// - an interpolated template literal in the `base` or a `variants.*.*`
+//   option of a styled-cva `cva(base, config)` call.
+//
+// Tailwind's scanner sees only the literal parts, no class rule normalizes
+// the string, and a hand-appended `${className}` merges by accident. Compose
+// with a `tw` component (it merges the caller's `className`), or a class
+// array in a cva slot: `$stuck: ["sticky z-10", belowCompactBar]`.
+//
+// A template that picks by state is left to `prefer-cva-variants`. There is
+// no fix. Suppress a site that a third-party API forces with
+// `// biome-ignore lint/plugin/no-class-interpolation: <why>`.
+//
+// shortcut: Biome's GritQL cannot carry a file-level variable into a `bubble`
+// scope, so a `const` is not matched by its use as a `className`; only its
+// name marks it. Revisit when Biome supports that lookup.
+
+engine biome(1.0)
+language js
+
+// True when the node, the root of a call or a tag, is the file's styled-cva
+// binding: a default import from any `@styled-cva/*` adapter, else a bare
+// `tw` when the file imports no styled-cva default and no `tw` from elsewhere.
+// Checked at the match site, through `within`: Biome's GritQL does not carry
+// a variable bound at file level into a `bubble` scope, so a binding resolved
+// once would let any `obj.method(a, b)` or `String.raw` through.
+pattern styled_cva_root() {
+  $sc where {
+    $sc <: within JsModule() as $file where {
+      or {
+        $file <: contains `import $sc from $src` where {
+          $src <: r"\"@styled-cva/[a-z]+\""
+        },
+        and {
+          $sc <: `tw`,
+          $file <: not contains `import $_ from $styled` where {
+            $styled <: r"\"@styled-cva/[a-z]+\""
+          },
+          $file <: not contains `import tw from $_`
+        }
+      }
+    }
+  }
+}
+
+// The four call shapes that forward `(base, config)` to `cva`.
+pattern cva_call($sc, $base, $config) {
+  or {
+    `$sc.$_($base, $config)` where { $sc <: styled_cva_root() },
+    `$sc($_, $base, $config)` where { $sc <: styled_cva_root() },
+    `$sc.$_.cva($base, $config)` where { $sc <: styled_cva_root() },
+    `$sc($_).cva($base, $config)` where { $sc <: styled_cva_root() }
+  }
+}
+
+// Mirrors `prefer-cva-variants`, so one site gets one diagnostic.
+pattern state_pick() {
+  or {
+    JsConditionalExpression(),
+    JsLogicalExpression(),
+    JsCallExpression(),
+    JsComputedMemberExpression(member = not JsStringLiteralExpression())
+  }
+}
+
+pattern interpolated() {
+  JsTemplateExpression(tag = ., elements = some JsTemplateElement())
+}
+
+pattern concatenated() { `$_ + $_` }
+
+// A literal part made only of class-token characters.
+pattern class_charset() {
+  r"[\"'`]?[\s!a-z0-9@\[\]()_:/.%&>*=,#'-]*[\"'`]?"
+}
+
+// Text with at least one whitespace-delimited token that starts with a known
+// Tailwind utility, after optional `md:` style modifiers, `!` and `-`.
+pattern tailwind_text() {
+  r"(?:[\s\S]*\s)?(?:[a-z0-9@\[\]_-]+:)*!?-?(?:flex|grid|block|inline|hidden|sticky|fixed|absolute|relative|truncate|sr-only|p[xytrblse]?|m[xytrblse]?|gap|space|w|h|size|min|max|text|font|leading|tracking|bg|border|divide|rounded|shadow|ring|outline|opacity|items|justify|self|place|basis|grow|shrink|top|right|bottom|left|inset|z|overflow|whitespace|underline|cursor|transition|duration|animate|translate|scale|rotate|fill|stroke|object|aspect)(?:[-\s][\s\S]*)?"
+}
+
+pattern literal_part() {
+  or { JsTemplateChunkElement(), JsStringLiteralExpression() }
+}
+
+or {
+  JsxAttribute(
+    name = or { `className`, `class` },
+    initializer = JsxAttributeInitializerClause(
+      value = JsxExpressionAttributeValue(expression = $e)
+    )
+  ) where {
+    $e <: or {
+      and {
+        interpolated(),
+        not JsTemplateExpression(
+          elements = some JsTemplateElement(expression = state_pick())
+        )
+      },
+      concatenated()
+    },
+    register_diagnostic(
+      span = $e,
+      message = "Class string built by interpolation or concatenation. Tailwind does not scan the variable part and no rule normalizes it. Use a tw component, which merges className.",
+      severity = "warn"
+    )
+  },
+  `const $name = $init` where {
+    $init <: or { interpolated(), concatenated() },
+    $name <: or { r"[A-Z][A-Z0-9_]*", r"(?i)[\s\S]*(?:class|cls)[\s\S]*" },
+    $init <: not contains and { literal_part(), not class_charset() },
+    $init <: contains and { literal_part(), tailwind_text() },
+    register_diagnostic(
+      span = $init,
+      message = "Class constant built by interpolation or concatenation. Tailwind does not scan the variable part. Use a tw component, or a class array in a cva slot.",
+      severity = "warn"
+    )
+  },
+  JsCallExpression() as $call where {
+    $call <: cva_call($sc, $base, $config),
+    $base <: maybe contains bubble interpolated() as $t where {
+      register_diagnostic(
+        span = $t,
+        message = "Interpolated class string in a cva slot. Use a class array, [\"sticky z-10\", shared], and never build a class name from a variable.",
+        severity = "warn"
+      )
+    },
+    $config <: maybe JsObjectExpression(
+      members = some JsPropertyObjectMember(name = `variants`, value = $v)
+    ) where {
+      $v <: contains bubble interpolated() as $t where {
+        register_diagnostic(
+          span = $t,
+          message = "Interpolated class string in a cva slot. Use a class array, [\"sticky z-10\", shared], and never build a class name from a variable.",
+          severity = "warn"
+        )
+      }
+    }
+  }
+}

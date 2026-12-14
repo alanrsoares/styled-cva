@@ -1,0 +1,66 @@
+// @styled-cva/biome-plugin: prefer-cva-variants
+//
+// Flag a JSX `className` / `class` value that picks classes by state:
+//
+// - a template literal with a `${…}` that holds a condition (`?:`, `&&`,
+//   `||`, `??`), a call (`${toneOf(selected)}`) or an indexed lookup
+//   (`${SIZE[depth]}`);
+// - an array literal joined into one string, `[…].join(" ")` or
+//   `[…].filter(Boolean).join(" ")`;
+// - a ternary or `&&` / `||` with a string or template branch
+//   (`on ? "bg-muted" : ""`, `quiet ? "sr-only" : undefined`).
+//
+// Each is a variant: `tw.tag(base, { variants: { $flag: … } })`, or a
+// `cva` call when the element is not yours to wrap. There is no fix, as the
+// variant name and the component boundary are the author's choice.
+//
+// A template with no condition (`${MENU_COLUMN} text-end`) is left to
+// `no-class-interpolation`. `cn(…)` / `clsx(…)` calls and ternaries between
+// two variables are left alone. A lookup keyed by a string literal
+// (`styles["root"]`) is static, so it does not count as a condition.
+
+engine biome(1.0)
+language js
+
+// An interpolated expression that picks classes by state.
+pattern state_pick() {
+  or {
+    JsConditionalExpression(),
+    JsLogicalExpression(),
+    JsCallExpression(),
+    JsComputedMemberExpression(member = not JsStringLiteralExpression())
+  }
+}
+
+pattern class_literal() {
+  or { JsStringLiteralExpression(), JsTemplateExpression() }
+}
+
+JsxAttribute(
+  name = or { `className`, `class` },
+  initializer = JsxAttributeInitializerClause(
+    value = JsxExpressionAttributeValue(expression = $e)
+  )
+) where {
+  $e <: or {
+    JsTemplateExpression(
+      tag = .,
+      elements = some JsTemplateElement(expression = state_pick())
+    ),
+    `$list.join($_)` where {
+      $list <: or {
+        JsArrayExpression(),
+        `$array.filter($_)` where { $array <: JsArrayExpression() }
+      }
+    },
+    JsConditionalExpression(consequent = $yes, alternate = $no) where {
+      or { $yes <: class_literal(), $no <: class_literal() }
+    },
+    JsLogicalExpression(right = class_literal())
+  },
+  register_diagnostic(
+    span = $e,
+    message = "Class list picks classes by state. Make the flag a $ variant on a tw component, or a cva call when the element is not yours to wrap.",
+    severity = "warn"
+  )
+}

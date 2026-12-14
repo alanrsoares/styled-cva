@@ -309,55 +309,57 @@ type StyledCVAElements = {
   } & IntrinsicCVAShorthand<K>;
 };
 
-export type StyledCVA = TailwindInterface &
-  StyledCVAElements & {
-    <C extends TailwindComponent<any, any>>(
-      component: C,
-    ): ComponentTemplateFunction<
-      TailwindComponentInnerProps<C>,
-      TailwindComponentInnerOtherProps<C>
-    >;
+// These overloads must come before any that return a plain `TemplateFunction`:
+// the first match wins, and `tw(C)` needs `.cva` and the `(base, config)`
+// call form (issue #27). `ComponentTemplateFunction` covers the template form.
+export type StyledCVA = StyledCVAElements & {
+  <C extends TailwindComponent<any, any>>(
+    component: C,
+  ): ComponentTemplateFunction<
+    TailwindComponentInnerProps<C>,
+    TailwindComponentInnerOtherProps<C>
+  >;
 
-    <C extends TailwindComponent<any, any>, T>(
-      component: C,
-      ...args: Parameters<CVA<T>>
-    ): ComponentCVAWithPropsReturn<TailwindComponentAllInnerProps<C>, T>;
+  <C extends TailwindComponent<any, any>, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<TailwindComponentAllInnerProps<C>, T>;
 
-    <C extends Component<any>>(
-      component: C,
-    ): ComponentTemplateFunction<
-      C extends (props?: never) => any
-        ? object
-        : C extends Component<infer P>
-          ? P extends { class?: unknown }
-            ? Omit<P, "class"> & { class?: string }
-            : P
-          : never
-    >;
+  <C extends Component<any>>(
+    component: C,
+  ): ComponentTemplateFunction<
+    C extends (props?: never) => any
+      ? object
+      : C extends Component<infer P>
+        ? P extends { class?: unknown }
+          ? Omit<P, "class"> & { class?: string }
+          : P
+        : never
+  >;
 
-    <C extends Component<any>, T>(
-      component: C,
-      ...args: Parameters<CVA<T>>
-    ): ComponentCVAWithPropsReturn<
-      C extends (props?: never) => any
-        ? object
-        : C extends Component<infer P>
-          ? P extends { class?: unknown }
-            ? Omit<P, "class"> & { class?: string }
-            : P
-          : never,
-      T
-    >;
+  <C extends Component<any>, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<
+    C extends (props?: never) => any
+      ? object
+      : C extends Component<infer P>
+        ? P extends { class?: unknown }
+          ? Omit<P, "class"> & { class?: string }
+          : P
+        : never,
+    T
+  >;
 
-    <C extends keyof JSX.IntrinsicElements>(
-      component: C,
-    ): ComponentTemplateFunction<JSX.IntrinsicElements[C]>;
+  <C extends keyof JSX.IntrinsicElements>(
+    component: C,
+  ): ComponentTemplateFunction<JSX.IntrinsicElements[C]>;
 
-    <C extends keyof JSX.IntrinsicElements, T>(
-      component: C,
-      ...args: Parameters<CVA<T>>
-    ): ComponentCVAWithPropsReturn<JSX.IntrinsicElements[C], T>;
-  };
+  <C extends keyof JSX.IntrinsicElements, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<JSX.IntrinsicElements[C], T>;
+};
 
 const createCvaImpl =
   (styledFn: any, Element: any, key?: string) =>

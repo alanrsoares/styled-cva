@@ -161,6 +161,65 @@ describe("prefer-size-class", () => {
   });
 });
 
+describe("prefer-boolean-shorthand", () => {
+  test("flags a variant with only a true arm", () => {
+    expect(
+      countMatching("fixtures/invalid/boolean-shorthand.ts", "only a true arm"),
+    ).toBe(3);
+  });
+
+  test("rewrites a true-only arm to its string, in every cva call shape", () => {
+    const { exitCode, text } = writeAndFix(
+      "temp-bool.ts",
+      [
+        'const A = tw.span("x", { variants: { $a: { true: "ring-2" } } });',
+        'const B = tw(Box, "x", { variants: { $b: { true: `p-${n}` } } });',
+        'const C = tw.div.cva("x", { variants: { $c: { true: "c" } } });',
+        'const D = tw(Box).cva("x", { variants: { $d: { true: "d" } } });',
+        "",
+      ].join("\n"),
+    );
+    expect(exitCode).toBe(0);
+    expect(text).toBe(
+      [
+        'const A = tw.span("x", { variants: { $a: "ring-2" } });',
+        'const B = tw(Box, "x", { variants: { $b: `p-${n}` } });',
+        'const C = tw.div.cva("x", { variants: { $c: "c" } });',
+        'const D = tw(Box).cva("x", { variants: { $d: "d" } });',
+        "",
+      ].join("\n"),
+    );
+  });
+
+  test("rewrites a multi-line arm", () => {
+    const { text } = writeAndFix(
+      "temp-bool-multiline.ts",
+      'const A = tw.div("p-2", {\n  variants: {\n    $on: {\n      true: "bg-muted",\n    },\n  },\n});\n',
+    );
+    expect(text).toBe(
+      'const A = tw.div("p-2", {\n  variants: {\n    $on: "bg-muted",\n  },\n});\n',
+    );
+  });
+
+  test("leaves a false arm, other options, non-strings and non-cva objects alone", () => {
+    const source = [
+      'const A = tw.div("x", {',
+      "  variants: {",
+      '    $both: { true: "a", false: "b" },',
+      '    $tone: { info: "i", tip: "t" },',
+      '    $list: { true: ["a", "b"] },',
+      "    $ref: { true: someVar },",
+      "    $tag: { true: css`x` },",
+      '    $short: "s",',
+      "  },",
+      "});",
+      'const plain = { variants: { $on: { true: "keep" } } };',
+      "",
+    ].join("\n");
+    expect(writeAndFix("temp-bool-keep.ts", source).text).toBe(source);
+  });
+});
+
 describe("normalize-cva-classes", () => {
   test("flags class strings in a cva config", () => {
     expect(

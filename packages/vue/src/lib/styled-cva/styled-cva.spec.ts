@@ -1331,4 +1331,15 @@ describe("styled-cva", () => {
       expect(container.firstElementChild?.className).toBe(expected);
     });
   });
+
+  describe("tw(C) keeps the template overloads first", () => {
+    it("types a tagged template as a template component", () => {
+      const T = tw("button")<{ $tone: "a" | "b" }>`p-2`;
+      expectType<TypeEqual<VariantOf<typeof T, "$tone">, "a" | "b">>(true);
+      const S = tw("button")<{ $tone: "a" | "b" }>`p-2`.withStyle((p) => ({
+        color: p.$tone === "a" ? "red" : "blue",
+      }));
+      expect(S).toBeDefined();
+    });
+  });
 });

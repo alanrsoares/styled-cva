@@ -270,10 +270,11 @@ export type VariantOf<C, K extends keyof VariantsOf<C>> = NonNullable<
   VariantsOf<C>[K]
 >;
 
-export interface ComponentTemplateFunction<
+// The CVA forms of `tw(C)`: `(base, config)` and `.cva(base, config)`.
+export interface ComponentCVAFunction<
   in out P extends object,
   in out O extends object = object,
-> extends TemplateFunction<P, O> {
+> {
   <T>(
     ...args: Parameters<CVA<T>>
   ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, T>;
@@ -281,6 +282,14 @@ export interface ComponentTemplateFunction<
     ...args: Parameters<CVA<T>>
   ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, T>;
 }
+
+// Template signatures first: a tagged template must not match the CVA call,
+// which also accepts a `TemplateStringsArray` as its base. An interface's own
+// signatures come before inherited ones, so this is an intersection.
+export type ComponentTemplateFunction<
+  P extends object,
+  O extends object = object,
+> = TemplateFunction<P, O> & ComponentCVAFunction<P, O>;
 
 /** Intrinsic CVA: `tw.button(base, config)` — preferred over `.cva(base, config)`. */
 type IntrinsicCVAShorthand<K extends ElementKey> = <T>(
@@ -309,55 +318,57 @@ type StyledCVAElements = {
   } & IntrinsicCVAShorthand<K>;
 };
 
-export type StyledCVA = TailwindInterface &
-  StyledCVAElements & {
-    <C extends TailwindComponent<any, any>>(
-      component: C,
-    ): ComponentTemplateFunction<
-      TailwindComponentInnerProps<C>,
-      TailwindComponentInnerOtherProps<C>
-    >;
+// These overloads must come before any that return a plain `TemplateFunction`:
+// the first match wins, and `tw(C)` needs `.cva` and the `(base, config)`
+// call form (issue #27). `ComponentTemplateFunction` covers the template form.
+export type StyledCVA = StyledCVAElements & {
+  <C extends TailwindComponent<any, any>>(
+    component: C,
+  ): ComponentTemplateFunction<
+    TailwindComponentInnerProps<C>,
+    TailwindComponentInnerOtherProps<C>
+  >;
 
-    <C extends TailwindComponent<any, any>, T>(
-      component: C,
-      ...args: Parameters<CVA<T>>
-    ): ComponentCVAWithPropsReturn<TailwindComponentAllInnerProps<C>, T>;
+  <C extends TailwindComponent<any, any>, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<TailwindComponentAllInnerProps<C>, T>;
 
-    <C extends Component<any>>(
-      component: C,
-    ): ComponentTemplateFunction<
-      C extends (props?: never) => any
-        ? object
-        : C extends Component<infer P>
-          ? P extends { class?: unknown }
-            ? Omit<P, "class"> & { class?: string }
-            : P
-          : never
-    >;
+  <C extends Component<any>>(
+    component: C,
+  ): ComponentTemplateFunction<
+    C extends (props?: never) => any
+      ? object
+      : C extends Component<infer P>
+        ? P extends { class?: unknown }
+          ? Omit<P, "class"> & { class?: string }
+          : P
+        : never
+  >;
 
-    <C extends Component<any>, T>(
-      component: C,
-      ...args: Parameters<CVA<T>>
-    ): ComponentCVAWithPropsReturn<
-      C extends (props?: never) => any
-        ? object
-        : C extends Component<infer P>
-          ? P extends { class?: unknown }
-            ? Omit<P, "class"> & { class?: string }
-            : P
-          : never,
-      T
-    >;
+  <C extends Component<any>, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<
+    C extends (props?: never) => any
+      ? object
+      : C extends Component<infer P>
+        ? P extends { class?: unknown }
+          ? Omit<P, "class"> & { class?: string }
+          : P
+        : never,
+    T
+  >;
 
-    <C extends keyof JSX.IntrinsicElements>(
-      component: C,
-    ): ComponentTemplateFunction<JSX.IntrinsicElements[C]>;
+  <C extends keyof JSX.IntrinsicElements>(
+    component: C,
+  ): ComponentTemplateFunction<JSX.IntrinsicElements[C]>;
 
-    <C extends keyof JSX.IntrinsicElements, T>(
-      component: C,
-      ...args: Parameters<CVA<T>>
-    ): ComponentCVAWithPropsReturn<JSX.IntrinsicElements[C], T>;
-  };
+  <C extends keyof JSX.IntrinsicElements, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<JSX.IntrinsicElements[C], T>;
+};
 
 const createCvaImpl =
   (styledFn: any, Element: any, key?: string) =>

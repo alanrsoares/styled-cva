@@ -63,8 +63,10 @@ Per-package (run from the package directory):
 | `bun run bundle`  | tsup → `dist/`                                               |
 | `bun run build`   | `compile && bundle`                                          |
 
-`compile` is the fast path used by CI/build. Specs are typechecked by
-vitest at test time and by the IDE via `tsconfig.json`.
+`compile` is the fast path used by CI/build; it skips specs. Vitest does
+not typecheck. In `react`, `test` runs `typecheck` (`tsconfig.json`, with
+specs) first, so type tests fail CI. `solid` and `vue` specs are
+typechecked only in the IDE.
 
 ## Type-system landmines
 

@@ -1,0 +1,12 @@
+{
+  "name": "styled-cva",
+  "owner": { "name": "alanrsoares" },
+  "plugins": [
+    {
+      "name": "styled-cva",
+      "source": "./",
+      "description": "Author type-safe styled components with CVA variants for React, Solid, Vue and ReScript, and set up the styled-cva lint and format tooling.",
+      "skills": ["./.claude/skills/styled-cva"]
+    }
+  ]
+}

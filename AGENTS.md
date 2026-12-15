@@ -34,10 +34,8 @@ goes in `core/formatting`.
 
 A Claude Code skill lives at `.claude/skills/styled-cva/` — committed and
 versioned with the library. It loads automatically when working in this
-repo. To publish an updated artifact for downstream users, run
-`bun run skill:build`; the resulting `dist/skill/styled-cva.skill` can be
-distributed via Claude Code plugin marketplaces or attached to GitHub
-releases. Keep SKILL.md in sync when consumer-facing API changes — that
+repo. `.claude-plugin/marketplace.json` publishes it as the `styled-cva`
+plugin straight from `main`, so there is no build or release step. Keep SKILL.md in sync when consumer-facing API changes — that
 includes the intrinsic CVA shorthand surface, plugin recipes, and Preact
 compat instructions.
 

@@ -15,6 +15,10 @@
   <a href="https://www.npmjs.com/package/@styled-cva/react" rel="nofollow"><img src="https://img.shields.io/npm/v/@styled-cva/react.svg?sanitize=true"></a>
 </p>
 
+<p align="center">
+  <img src="docs/public/illustrations/variant-flow.svg" alt="A tangled className string flows through tw.button and fans out into primary, secondary and ghost variants" width="720" />
+</p>
+
 > ⚠️ styled-cva 0.5.x only supports React ≥19.x. If you're on React 18, use the latest 0.3.x ⚠️
 
 ## Installation
@@ -54,24 +58,22 @@ const Button = tw.button`bg-blue-500 text-white font-bold py-2 px-4 rounded`;
 
 `@styled-cva/react` runs on [Preact](https://preactjs.com/) via the standard `preact/compat` bundler alias — no styled-cva code changes required. See [Getting Started → Preact](docs/app/getting-started/page.mdx#preact) for Vite, Webpack, and Next.js snippets.
 
-### Agent skill (Claude Code + `.agents`-compatible)
+### Agent skill (Claude Code)
 
-A consumer-facing skill ships with the repo at [.claude/skills/styled-cva/](.claude/skills/styled-cva/). It loads automatically when working inside this repo, and is published as a `.skill` artifact attached to each GitHub release.
+A consumer-facing skill ships with the repo at [.claude/skills/styled-cva/](.claude/skills/styled-cva/). It loads automatically when you work inside this repo. The repo is also a Claude Code plugin marketplace, so you can install the skill in any project:
 
-**Install for an end user:**
-
-1. Grab `styled-cva.skill` from the latest [GitHub release](https://github.com/alanrsoares/styled-cva/releases).
-2. Drop it into either `~/.agents/skills/` (multi-agent registry) or `~/.claude/skills/` (Claude Code only) — the file is a standard zip with `.skill` extension and most installers extract it in place.
-
-**Build locally:**
-
-```bash
-bun run skill:build   # writes dist/skill/styled-cva.skill
+```text
+/plugin marketplace add alanrsoares/styled-cva
+/plugin install styled-cva@styled-cva
 ```
 
-The same script is used by the release flow to produce the artifact attached to each tag.
+The skill updates when you run `/plugin marketplace update styled-cva`.
 
 ## Monorepo
+
+<p align="center">
+  <img src="docs/public/illustrations/tooling-flow.svg" alt="A file with ragged class strings passes through prettier and biome check and comes out tidy" width="720" />
+</p>
 
 | Package                                          | Description                                                                                     |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |

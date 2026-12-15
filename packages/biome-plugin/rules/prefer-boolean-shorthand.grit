@@ -21,7 +21,8 @@ language js
 // This check runs once per candidate, so it must not walk the whole tree: a
 // full-file `contains` made a lint quadratic (#35). A regex over the file text
 // reads the first styled-cva default import name, so most calls fail on one
-// text compare; the AST scan of the top-level items then confirms the import.
+// text compare; an import form it does not know, or a second `@styled-cva/`
+// mention, falls back to the AST scan, which always confirms the import.
 // shortcut: a file with two `@styled-cva/` mentions scans the items for every
 // candidate; resolve the binding once per file if Biome ever allows it.
 pattern styled_cva_import() {
@@ -51,9 +52,14 @@ pattern styled_cva_root() {
     $sc <: within JsModule(items = $items) as $file,
     or {
       and {
-        $file <: r"[\s\S]*?import\s+([A-Za-z_\x24][\w\x24]*)\s*(?:,\s*\{[^}]*\}\s*)?from\s*[\"']@styled-cva/[a-z]+[\"'][\s\S]*"($name),
+        $file <: r"[\s\S]*@styled-cva/[\s\S]*",
         or {
-          $sc <: $name,
+          and {
+            $file <: r"[\s\S]*?import\s+([A-Za-z_\x24][\w\x24]*)\s*(?:,\s*(?:\{[^}]*\}|\*\s*as\s+[A-Za-z_\x24][\w\x24]*)\s*)?from\s*[\"']@styled-cva/[a-z]+[\"'][\s\S]*"($name),
+            $sc <: $name
+          },
+          // An import form the regex does not know: let the AST decide.
+          $file <: not r"[\s\S]*?import\s+(?:[A-Za-z_\x24][\w\x24]*)\s*(?:,\s*(?:\{[^}]*\}|\*\s*as\s+[A-Za-z_\x24][\w\x24]*)\s*)?from\s*[\"']@styled-cva/[a-z]+[\"'][\s\S]*",
           $file <: r"[\s\S]*@styled-cva/[\s\S]*@styled-cva/[\s\S]*"
         },
         $items <: some styled_cva_default_import($sc)
@@ -70,7 +76,12 @@ pattern styled_cva_root() {
 
 // A node that can hold a class string: every rule reads one of these.
 pattern class_text() {
-  or { JsStringLiteralExpression(), JsTemplateExpression(), `$_ + $_` }
+  or {
+    JsStringLiteralExpression(),
+    JsTemplateExpression(),
+    JsArrayExpression(),
+    `$_ + $_`
+  }
 }
 
 // The four call shapes that forward `(base, config)` to `cva`, with and

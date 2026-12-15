@@ -167,6 +167,11 @@ the wrapper.
   nothing**, so root on a node type and test the named pattern
   in its `where`; and **`or` does not backtrack** into a later arm when
   a following `where` fails, so put arm-specific checks inside the arm.
+  Two more: **a helper that runs per candidate must not walk the whole
+  file** (`within JsModule() … contains …` made every rule quadratic, #35;
+  use a regex over the file text or scan `JsModule(items = …)`), and
+  **`register_diagnostic` is not rolled back** when a later condition fails,
+  so put all pure filters before any rewrite or diagnostic.
 - Bun is the package manager (`packageManager` field). Don't switch to
   npm/pnpm/yarn.
 

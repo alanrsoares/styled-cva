@@ -647,6 +647,58 @@ describe("binding resolution", () => {
       'import sc from "@styled-cva/react";\nconst T = tw.div`w-4 h-4`;\nconst S = sc.div`size-4`;\n',
     );
   });
+
+  // The root check reads the first default import name from the file text;
+  // a second adapter import or a commented-out one must not hide the real root.
+  test("matches every adapter import, not only the first in the text", () => {
+    const source = [
+      '// import old from "@styled-cva/react";',
+      "import tw, {",
+      "  cn,",
+      '} from "@styled-cva/react";',
+      'import sc from "@styled-cva/solid";',
+      "const A = tw.div`w-4 h-4`;",
+      "const B = sc.div`w-4 h-4`;",
+      "const C = old.div`w-4 h-4`;",
+      "",
+    ].join("\n");
+    expect(writeAndFix("temp-binding-many.ts", source).text).toBe(
+      source
+        .replace("A = tw.div`w-4 h-4`", "A = tw.div`size-4`")
+        .replace("B = sc.div`w-4 h-4`", "B = sc.div`size-4`"),
+    );
+  });
+});
+
+// #35: the root check runs once per candidate call, so a scan of the whole
+// file there made the lint time quadratic in the file size.
+describe("performance", () => {
+  const calls = (count: number, line: (i: number) => string) =>
+    Array.from({ length: count }, (_, i) => line(i)).join("\n");
+
+  test.each([
+    [
+      "without styled-cva",
+      "const a = 1;\nconst b = 2;",
+      calls(1000, (i) => `export const v${i} = Math.max(a, b);`) +
+        "\n" +
+        calls(1000, (i) => `export const w${i} = i18n.t("key.${i}", a);`),
+    ],
+    [
+      "with a styled-cva import",
+      'import tw from "@styled-cva/react";',
+      calls(300, (i) => `export const w${i} = i18n.t("key.${i}", opts);`),
+    ],
+  ])(
+    "lints a large file %s in linear time",
+    (_, head, body) => {
+      const started = performance.now();
+      expect(messagesFor("temp-perf.ts", `${head}\n${body}\n`)).toEqual([]);
+      // The quadratic rules took minutes here; the fixed ones take about 2 s.
+      expect(performance.now() - started).toBeLessThan(15_000);
+    },
+    30_000,
+  );
 });
 
 describe("exemptions", () => {

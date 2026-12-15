@@ -647,6 +647,92 @@ describe("binding resolution", () => {
       'import sc from "@styled-cva/react";\nconst T = tw.div`w-4 h-4`;\nconst S = sc.div`size-4`;\n',
     );
   });
+
+  // The root check reads the first default import name from the file text;
+  // a second adapter import or a commented-out one must not hide the real root.
+  test("matches every adapter import, not only the first in the text", () => {
+    const source = [
+      '// import old from "@styled-cva/react";',
+      "import tw, {",
+      "  cn,",
+      '} from "@styled-cva/react";',
+      'import sc from "@styled-cva/solid";',
+      "const A = tw.div`w-4 h-4`;",
+      "const B = sc.div`w-4 h-4`;",
+      "const C = old.div`w-4 h-4`;",
+      "",
+    ].join("\n");
+    expect(writeAndFix("temp-binding-many.ts", source).text).toBe(
+      source
+        .replace("A = tw.div`w-4 h-4`", "A = tw.div`size-4`")
+        .replace("B = sc.div`w-4 h-4`", "B = sc.div`size-4`"),
+    );
+  });
+
+  test.each([
+    'import sc, * as all from "@styled-cva/react";',
+    'import /* root */ sc from "@styled-cva/react";',
+  ])("matches the default import in %s", (importLine) => {
+    expect(
+      writeAndFix(
+        "temp-binding-form.ts",
+        `${importLine}\nconst S = sc.div\`w-4 h-4\`;\n`,
+      ).text,
+    ).toBe(`${importLine}\nconst S = sc.div\`size-4\`;\n`);
+  });
+
+  test("rewrites a true-only array arm when no argument is a string", () => {
+    const head =
+      'import sc from "@styled-cva/react";\nconst base = "a";\nconst shared = "b";\n';
+    expect(
+      writeAndFix(
+        "temp-binding-array.ts",
+        `${head}const B = sc.div(base, { variants: { $on: { true: [shared] } } });\n`,
+      ).text,
+    ).toBe(`${head}const B = sc.div(base, { variants: { $on: [shared] } });\n`);
+  });
+});
+
+// #35: the root check runs once per candidate call, so a scan of the whole
+// file there made the lint time quadratic in the file size.
+describe("performance", () => {
+  const calls = (count: number, line: (i: number) => string) =>
+    Array.from({ length: count }, (_, i) => line(i)).join("\n");
+
+  test.each([
+    [
+      "without styled-cva",
+      "const a = 1;\nconst b = 2;",
+      calls(1000, (i) => `export const v${i} = Math.max(a, b);`) +
+        "\n" +
+        calls(1000, (i) => `export const w${i} = i18n.t("key.${i}", a);`),
+    ],
+    [
+      "with a styled-cva import",
+      'import tw from "@styled-cva/react";',
+      calls(300, (i) => `export const w${i} = i18n.t("key.${i}", opts);`),
+    ],
+  ])(
+    "lints a large file %s in linear time",
+    (_, head, body) => {
+      const relative = "fixtures/invalid/temp-perf.ts";
+      writeFileSync(resolve(PKG_DIR, relative), `${head}\n${body}\n`);
+      const started = performance.now();
+      try {
+        // A plugin that fails to load also prints no diagnostics: require a run.
+        const { status, stdout } = biome("lint", "--reporter=json", relative);
+        expect(status).toBe(0);
+        expect(JSON.parse(stdout.slice(stdout.indexOf("{")))).toMatchObject({
+          diagnostics: [],
+        });
+      } finally {
+        unlinkSync(resolve(PKG_DIR, relative));
+      }
+      // The quadratic rules took minutes here; the fixed ones take about 2 s.
+      expect(performance.now() - started).toBeLessThan(15_000);
+    },
+    30_000,
+  );
 });
 
 describe("exemptions", () => {

@@ -24,6 +24,13 @@ language js
 // Checked at the match site, through `within`: Biome's GritQL does not carry
 // a variable bound at file level into a `bubble` scope, so a binding resolved
 // once would let any `obj.method(a, b)` or `String.raw` through.
+// This check runs once per candidate, so it must not walk the whole tree: a
+// full-file `contains` made a lint quadratic (#35). A regex over the file text
+// reads the first styled-cva default import name, so most calls fail on one
+// text compare; an import form it does not know, or a second `@styled-cva/`
+// mention, falls back to the AST scan, which always confirms the import.
+// shortcut: a file with two `@styled-cva/` mentions scans the items for every
+// candidate; resolve the binding once per file if Biome ever allows it.
 pattern styled_cva_import() {
   JsImport() as $imp where {
     $imp <: contains JsModuleSource() as $src where {
@@ -32,23 +39,41 @@ pattern styled_cva_import() {
   }
 }
 
+pattern styled_cva_default_import($name) {
+  styled_cva_import() as $imp where {
+    $imp <: contains JsDefaultImportSpecifier(local_name = $name)
+  }
+}
+
+pattern tw_import() {
+  JsImport() as $imp where {
+    $imp <: contains JsIdentifierBinding() as $binding where {
+      $binding <: r"tw"
+    }
+  }
+}
+
 pattern styled_cva_root() {
   $sc where {
-    $sc <: within JsModule() as $file where {
-      or {
-        $file <: contains JsDefaultImportSpecifier(local_name = $sc) as $own where {
-          $own <: within styled_cva_import()
-        },
-        and {
-          $sc <: `tw`,
-          $file <: not contains JsDefaultImportSpecifier() as $other where {
-            $other <: within styled_cva_import()
+    $sc <: within JsModule(items = $items) as $file,
+    or {
+      and {
+        $file <: r"[\s\S]*@styled-cva/[\s\S]*",
+        or {
+          and {
+            $file <: r"[\s\S]*?import\s+([A-Za-z_\x24][\w\x24]*)\s*(?:,\s*(?:\{[^}]*\}|\*\s*as\s+[A-Za-z_\x24][\w\x24]*)\s*)?from\s*[\"']@styled-cva/[a-z]+[\"'][\s\S]*"($name),
+            $sc <: $name
           },
-          $file <: not contains JsIdentifierBinding() as $foreign where {
-            $foreign <: r"tw",
-            $foreign <: within JsImport()
-          }
-        }
+          // An import form the regex does not know: let the AST decide.
+          $file <: not r"[\s\S]*?import\s+(?:[A-Za-z_\x24][\w\x24]*)\s*(?:,\s*(?:\{[^}]*\}|\*\s*as\s+[A-Za-z_\x24][\w\x24]*)\s*)?from\s*[\"']@styled-cva/[a-z]+[\"'][\s\S]*",
+          $file <: r"[\s\S]*@styled-cva/[\s\S]*@styled-cva/[\s\S]*"
+        },
+        $items <: some styled_cva_default_import($sc)
+      },
+      and {
+        $sc <: `tw`,
+        $items <: not some styled_cva_default_import($_),
+        $items <: not some tw_import()
       }
     }
   }

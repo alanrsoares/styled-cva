@@ -2,11 +2,11 @@
 
 Three first-party plugins ship in the same monorepo. They are independent — install only what your toolchain uses.
 
-| Package | Role | Fixable? |
-|---|---|---|
-| `@styled-cva/eslint-plugin` | Suggest extracting JSX with many classes into a styled component | Yes (ESLint auto-fix) |
-| `@styled-cva/prettier-plugin` | Normalize whitespace + multiline long inline `tw\`…\`` and `cva()` strings | Yes (Prettier rewrite) |
-| `@styled-cva/biome-plugin` | Flag the same issues during `biome lint` / `biome check` | **No** — Biome GritQL plugins are diagnostics-only in 2.x |
+| Package                       | Role                                                                       | Fixable?                                     |
+| ----------------------------- | -------------------------------------------------------------------------- | -------------------------------------------- |
+| `@styled-cva/eslint-plugin`   | Suggest extracting JSX with many classes into a styled component           | Yes (ESLint auto-fix)                        |
+| `@styled-cva/prettier-plugin` | Normalize whitespace + multiline long inline `tw\`…\``and`cva()` strings   | Yes (Prettier rewrite)                       |
+| `@styled-cva/biome-plugin`    | Normalize, wrap and lint class strings during `biome lint` / `biome check` | Yes for 6 of 8 rules (`biome check --write`) |
 
 ## `@styled-cva/eslint-plugin`
 
@@ -37,20 +37,19 @@ bun add -D @styled-cva/prettier-plugin
 ```json
 // .prettierrc
 {
-  "plugins": [
-    "@styled-cva/prettier-plugin",
-    "prettier-plugin-tailwindcss"
-  ]
+  "plugins": ["@styled-cva/prettier-plugin", "prettier-plugin-tailwindcss"]
 }
 ```
 
 **Order matters.** Load `@styled-cva/prettier-plugin` **before** `prettier-plugin-tailwindcss` so class sorting runs on the already-normalized output.
 
 What it rewrites:
-- `tw.tag\`…\`` and `tw(Component)\`…\`` tagged templates — whitespace normalized; multi-lined when the single-line form would overflow `printWidth`
+
+- `tw.tag\`…\``and`tw(Component)\`…\``tagged templates — whitespace normalized; multi-lined when the single-line form would overflow`printWidth`
 - `tw.tag.cva({ base: "…", variants: { …: { …: "…" } } })` — `base` string and each variant option string whitespace-normalized (single-line strings stay strings)
 
 Skipped:
+
 - Templates containing `${…}` interpolations
 - Renamed/aliased `tw` imports
 
@@ -75,11 +74,20 @@ bun add -D @styled-cva/biome-plugin @biomejs/biome
 
 Biome plugins are referenced by relative path (no package-name shorthand in Biome 2.x).
 
-Rules:
-- `normalize-tw-classes` — warns on inline `tw\`…\`` with whitespace runs / leading / trailing whitespace
-- `multiline-long-tw` — warns when inline `tw\`…\`` quasi exceeds 80 characters
+Enable each rule you want by its path. All rules live in `rules/`:
 
-Multi-line templates are exempt from both rules, so prettier-formatted multi-line output does not trip the lint.
+| Rule                       | Checks                                            | Safe fix                                  |
+| -------------------------- | ------------------------------------------------- | ----------------------------------------- |
+| `normalize-tw-classes`     | Whitespace runs in a `tw\`…\`` template           | Yes                                       |
+| `normalize-cva-classes`    | Whitespace in `cva(base, config)` class strings   | Yes                                       |
+| `multiline-long-tw`        | A `tw\`…\`` line over 80 characters               | Yes, wraps the template                   |
+| `multiline-long-variant`   | A `cva` base or variant string over 80 characters | Yes, wraps it into an array               |
+| `prefer-size-class`        | Identical `w-n h-n`                               | Yes, `size-n`                             |
+| `prefer-boolean-shorthand` | A variant with only a `true` arm                  | Yes, the shorthand value                  |
+| `prefer-cva-variants`      | A JSX `className` that picks classes by state     | No, use a `$` variant                     |
+| `no-class-interpolation`   | A class string built by `${…}` or `+`             | No, use a `tw` component or a class array |
+
+Rules match only the file's styled-cva root: a default import from `@styled-cva/*`, or a bare `tw` when nothing else binds it. Biome re-applies safe fixes until no rule rewrites, so one `--write` converges. To run a rule on some files only, use the object form: `{ "path": "…/rule.grit", "includes": ["src/**/*.tsx"] }`.
 
 ## Recommended composition
 

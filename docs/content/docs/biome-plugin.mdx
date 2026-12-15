@@ -20,6 +20,12 @@ Biome 2.x supports GritQL rewrites with safe fixes. `@styled-cva/biome-plugin` p
 
 The two plugins complement each other:
 
+<img
+  src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/illustrations/tooling-flow.svg`}
+  alt="A file with ragged class strings passes through prettier and biome check and comes out tidy"
+  width={720}
+/>
+
 - `@styled-cva/biome-plugin` — flags issues and auto-fixes whitespace and size shorthands in `biome check --write` / `biome lint --write`
 - `@styled-cva/prettier-plugin` — formats and wraps long templates across multiple lines on save
 

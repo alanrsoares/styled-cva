@@ -6,7 +6,7 @@ import {
   createTemplateClassResolver,
   cva,
   isTaggedTemplateArg,
-  removeTransientProps,
+  omitTransientProps,
   type VariantProps,
 } from "@styled-cva/core";
 import {
@@ -14,7 +14,6 @@ import {
   type ComponentType,
   type CSSProperties,
   type ElementType,
-  type FC,
   type ForwardRefExoticComponent,
   type JSX,
   type PropsWithoutRef,
@@ -97,9 +96,7 @@ const templateFunctionFactory: TailwindInterface = (<C extends ElementType>(
           // filter out props that starts with "$" props except when styling a tailwind-styled-component
           const filteredProps = isTw(FinalElement)
             ? props
-            : (Object.fromEntries(
-                Object.entries(props).filter(removeTransientProps),
-              ) as any);
+            : omitTransientProps(props);
 
           const getProps = () => ({ ...props, $as });
           const { className } = props;
@@ -442,7 +439,7 @@ export type StyledCVA = StyledCVAElements & {
 };
 
 const createCvaImpl =
-  (styledFn: any, Element: any, key?: string) =>
+  (Element: any, key?: string) =>
   (...args: Parameters<CVA>) => {
     const variance = cva(...args);
 
@@ -451,27 +448,22 @@ const createCvaImpl =
       ref?: Ref<HTMLElement>;
     } & StyledExtension;
 
-    const StyledComponent = styledFn`` as FC<Props>;
-
     const WithRef = forwardRef<HTMLElement, Props>(
-      ({ className, $as, ...props }: any, ref) => {
+      ({ className, $as, style, ...props }: any, ref) => {
         const variantClasses = variance(props);
         const classNames =
           typeof className === "function"
             ? (...args: unknown[]) => cn(variantClasses, className(...args))
             : cn(variantClasses, className);
-        const forwardedProps = isTw(Element)
-          ? props
-          : (Object.fromEntries(
-              Object.entries(props).filter(removeTransientProps),
-            ) as any);
+        const FinalElement = isTw(Element) ? Element : ($as ?? Element);
 
         return (
-          <StyledComponent
-            className={classNames}
-            {...forwardedProps}
-            {...($as !== undefined ? { $as } : {})}
+          <FinalElement
+            {...(isTw(Element) ? props : omitTransientProps(props))}
+            style={{ ...style }}
             ref={ref}
+            className={classNames}
+            {...(isTw(Element) && $as ? { $as } : {})}
           />
         );
       },
@@ -511,7 +503,7 @@ const createCvaImpl =
   };
 
 const wrapTemplateFunction = (styledFn: any, Element: any, key?: string) => {
-  const cvaImpl = createCvaImpl(styledFn, Element, key);
+  const cvaImpl = createCvaImpl(Element, key);
 
   const wrapped = function (this: unknown, ...args: unknown[]) {
     return isTaggedTemplateArg(args[0])

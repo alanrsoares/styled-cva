@@ -4,11 +4,10 @@ import {
   createTemplateClassResolver,
   cva,
   isTaggedTemplateArg,
-  removeTransientProps,
+  omitTransientProps,
   type VariantProps,
 } from "@styled-cva/core";
 import {
-  computed,
   defineComponent,
   h,
   mergeProps,
@@ -87,58 +86,17 @@ const templateFunctionFactory: TailwindInterface = (<
             : "TwComponent",
         inheritAttrs: false,
         setup(_, { slots, attrs }: SetupContext) {
-          // Extract $as, class, and style from attrs (Vue doesn't like $ prefixed props)
-          const $as = computed(() => (attrs as any).$as);
-          const classAttr = computed(() => (attrs as any).class ?? "");
-          const styleAttr = computed(() => (attrs as any).style);
-
-          const FinalElement = computed(() =>
-            isTw(Element) ? Element : ($as.value ?? Element),
-          );
-
-          // Compute accumulated styles - reactive
-          const withStyles = computed<Record<string, any>>(() =>
-            styleArray
-              ? styleArray.reduce<Record<string, any>>(
-                  (acc, intStyle) =>
-                    Object.assign(
-                      acc,
-                      typeof intStyle === "function"
-                        ? intStyle(attrs)
-                        : intStyle,
-                    ),
-                  {},
-                )
-              : {},
-          );
-
-          // Filter out transient props (starting with "$") and class/style unless styling another Tw component
-          const filteredAttrs = computed(() => {
-            const entries = Object.entries(attrs).filter(
-              ([key]) => key !== "class" && key !== "style" && key !== "$as",
-            );
-            return isTw(FinalElement.value)
-              ? Object.fromEntries(entries)
-              : Object.fromEntries(entries.filter(removeTransientProps));
-          });
-
-          // Compute class names - reactive
-          const computedClass = computed(() =>
-            resolveClassName(
-              () => ({ ...attrs, $as: $as.value }),
-              classAttr.value,
-            ),
-          );
-
-          // Merge styles - reactive
-          const mergedStyle = computed(() =>
-            typeof styleAttr.value === "object"
-              ? { ...withStyles.value, ...styleAttr.value }
-              : withStyles.value,
-          );
-
+          // `attrs` has one dependency for all keys, so a computed per value
+          // would never skip work. Compute in the render function instead.
           return () => {
-            const el = FinalElement.value;
+            const { $as, class: classAttr, style, ...rest } = attrs as any;
+            const el = isTw(Element) ? Element : ($as ?? Element);
+            const styles: Record<string, any> = {};
+            for (const s of styleArray) {
+              Object.assign(styles, typeof s === "function" ? s(attrs) : s);
+            }
+            if (typeof style === "object") Object.assign(styles, style);
+
             const children = slots.default
               ? typeof el === "string"
                 ? slots.default()
@@ -147,10 +105,10 @@ const templateFunctionFactory: TailwindInterface = (<
             return h(
               el as any,
               {
-                ...filteredAttrs.value,
-                style: mergedStyle.value,
-                class: computedClass.value,
-                ...(isTw(Element) && $as.value ? { $as: $as.value } : {}),
+                ...(isTw(el) ? rest : omitTransientProps(rest)),
+                style: styles,
+                class: resolveClassName(() => attrs as any, classAttr ?? ""),
+                ...(isTw(Element) && $as ? { $as } : {}),
               },
               children,
             );
@@ -375,32 +333,18 @@ const createCvaImpl =
       name: displayName,
       inheritAttrs: false,
       setup(_, { slots, attrs }) {
-        const classAttr = computed(() => (attrs as any).class ?? "");
-        const $as = computed(() => (attrs as any).$as);
-
-        const computedClass = computed(() =>
-          cn(variance(attrs as any), classAttr.value),
-        );
-
-        const forwardedAttrs = computed(() => {
-          const entries = Object.entries(attrs).filter(
-            ([k]) => k !== "class" && k !== "$as",
-          );
-          return isTw(Element)
-            ? Object.fromEntries(entries)
-            : Object.fromEntries(entries.filter(removeTransientProps));
-        });
-
-        return () =>
-          h(
+        return () => {
+          const { $as, class: classAttr, ...rest } = attrs as any;
+          return h(
             StyledComponent,
             {
-              ...forwardedAttrs.value,
-              class: computedClass.value,
-              ...($as.value !== undefined ? { $as: $as.value } : {}),
+              ...(isTw(Element) ? rest : omitTransientProps(rest)),
+              class: cn(variance(attrs as any), classAttr),
+              ...($as !== undefined ? { $as } : {}),
             },
             slots.default ? { default: slots.default } : undefined,
           );
+        };
       },
     });
 
@@ -421,11 +365,10 @@ const createCvaImpl =
         inheritAttrs: false,
         setup(_, { slots, attrs }) {
           // Merge default props with user attrs (user attrs take precedence)
-          const merged = computed(() => mergeProps(defaultProps, attrs));
           return () =>
             h(
               WithVariants,
-              merged.value,
+              mergeProps(defaultProps, attrs),
               slots.default ? { default: slots.default } : undefined,
             );
         },

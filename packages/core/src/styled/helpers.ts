@@ -91,3 +91,17 @@ export function createTemplateClassResolver<P>(
  */
 export const removeTransientProps = ([key]: [string, unknown]): boolean =>
   key.charAt(0) !== "$";
+
+/**
+ * Copies props without the transient ones (e.g. $variant). Reads each value,
+ * so do not use it on Solid props.
+ */
+export const omitTransientProps = (
+  props: Record<string, unknown>,
+): Record<string, unknown> => {
+  const result: Record<string, unknown> = {};
+  for (const key of Object.keys(props)) {
+    if (key.charAt(0) !== "$") result[key] = props[key];
+  }
+  return result;
+};

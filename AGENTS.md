@@ -97,7 +97,7 @@ TS falls back to slow structural relations.
 ### Transient prop convention
 
 Variant prop names by convention start with `$` (e.g. `$variant`,
-`$size`, `$tone`). Runtime: `removeTransientProps` strips them before
+`$size`, `$tone`). Runtime: `omitTransientProps` strips them before
 forwarding to the DOM. Types: `ExtractTransientProps<P>` (in the React
 package) maps over `keyof P` and keeps only `${string}`-prefixed keys —
 use this whenever you need "the variant slice" of a CVA component's

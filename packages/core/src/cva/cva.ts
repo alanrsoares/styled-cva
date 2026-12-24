@@ -85,70 +85,46 @@ export const cva = <T>(base?: ClassValue, config?: Config<T>) => {
     config?.variants == null
       ? undefined
       : normalizeVariants(config.variants as ConfigSchema);
+  const variantNames = variants ? Object.keys(variants) : [];
+  const defaults = config?.defaultVariants as
+    Record<string, unknown> | undefined;
+  const compounds = config?.compoundVariants?.map(
+    ({ class: cvClass, className: cvClassName, ...conditions }) => ({
+      conditions: Object.entries(conditions),
+      classes: [cvClass, cvClassName] as ClassValue[],
+    }),
+  );
 
   return (props?: Props<T>) => {
-    if (config == null || variants == null)
-      return cx(base, props?.class, props?.className);
+    if (variants == null) return cx(base, props?.class, props?.className);
 
-    const { defaultVariants } = config;
+    // Read only the keys that the config names. In Solid a prop is a getter,
+    // and a read of `children` creates the children again.
+    const values = props as Record<string, unknown> | undefined;
 
-    const getVariantClassNames = Object.keys(variants).map(
-      (variant: keyof typeof variants) => {
-        const variantProp = props?.[variant as keyof typeof props];
-        const defaultVariantProp = defaultVariants?.[variant];
+    const variantClasses = variantNames.map((name) => {
+      const value = values?.[name];
+      if (value === null) return null;
+      const key = falsyToString(value) || falsyToString(defaults?.[name]);
+      return variants[name]?.[key as string];
+    });
 
-        if (variantProp === null) return null;
-
-        const variantKey = (falsyToString(variantProp) ||
-          falsyToString(
-            defaultVariantProp,
-          )) as keyof (typeof variants)[typeof variant];
-
-        return variants[variant][variantKey];
-      },
-    );
-
-    const propsWithoutUndefined =
-      props &&
-      Object.entries(props).reduce(
-        (acc, [key, value]) => {
-          if (value === undefined) {
-            return acc;
-          }
-
-          acc[key] = value;
-          return acc;
-        },
-        {} as Record<string, unknown>,
-      );
-
-    const getCompoundVariantClassNames = config?.compoundVariants?.reduce(
-      (
-        acc,
-        { class: cvClass, className: cvClassName, ...compoundVariantOptions },
-      ) =>
-        Object.entries(compoundVariantOptions).every(([key, value]) =>
-          Array.isArray(value)
-            ? value.includes(
-                {
-                  ...defaultVariants,
-                  ...propsWithoutUndefined,
-                }[key],
-              )
-            : {
-                ...defaultVariants,
-                ...propsWithoutUndefined,
-              }[key] === value,
-        )
-          ? [...acc, cvClass, cvClassName]
-          : acc,
-      [] as ClassValue[],
+    const compoundClasses = compounds?.map(({ conditions, classes }) =>
+      conditions.every(([name, expected]) => {
+        const value = values?.[name];
+        const actual = value === undefined ? defaults?.[name] : value;
+        return Array.isArray(expected)
+          ? expected.includes(actual)
+          : actual === expected;
+      })
+        ? classes
+        : null,
     );
 
     return cx(
       base,
-      getVariantClassNames,
-      getCompoundVariantClassNames,
+      variantClasses,
+      compoundClasses,
       props?.class,
       props?.className,
     );

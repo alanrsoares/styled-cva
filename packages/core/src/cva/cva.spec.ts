@@ -80,3 +80,29 @@ describe("cva boolean shorthand (issue #18)", () => {
     });
   });
 });
+
+describe("cva reads props lazily", () => {
+  const box = cva("base", {
+    variants: { $tone: { a: "p-1", b: "p-2" } },
+    defaultVariants: { $tone: "a" },
+    compoundVariants: [{ $tone: ["a"], class: "both" }],
+  });
+
+  it("does not read a prop that the config does not name", () => {
+    const props = {
+      $tone: "a" as const,
+      get children(): never {
+        throw new Error("read children");
+      },
+    };
+    expect(box(props)).toBe("base p-1 both");
+  });
+
+  it.each([
+    [{ $tone: undefined }, "base p-1 both"],
+    [{ $tone: null }, "base"],
+    [{ $tone: "b" as const }, "base p-2"],
+  ])("resolves the default for %o", (props, expected) => {
+    expect(box(props)).toBe(expected);
+  });
+});

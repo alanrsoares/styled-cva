@@ -168,11 +168,33 @@ export interface TemplateFunction<
   ): TailwindComponent<P, O & K>;
 }
 
-export type TailwindComponentInnerProps<C extends AnyTailwindComponent> =
-  C extends TailwindComponent<infer P, any> ? P : never;
+// The props of a component with variants, or `never` for a template component.
+// Its call signatures state the props more than once, and TS 7 infers `P` and
+// `O` below from different ones, so their intersection is `never`. Its
+// `withProps` states them one time.
+type CVAInnerProps<C> = C extends { withProps: (...args: any[]) => infer R }
+  ? R extends IsTwElement
+    ? never
+    : R extends Component<infer P>
+      ? P
+      : never
+  : never;
 
-export type TailwindComponentInnerOtherProps<C extends AnyTailwindComponent> =
-  C extends TailwindComponent<any, infer O> ? O : never;
+export type TailwindComponentInnerProps<C extends AnyTailwindComponent> = [
+  CVAInnerProps<C>,
+] extends [never]
+  ? C extends TailwindComponent<infer P, any>
+    ? P
+    : never
+  : CVAInnerProps<C>;
+
+export type TailwindComponentInnerOtherProps<C extends AnyTailwindComponent> = [
+  CVAInnerProps<C>,
+] extends [never]
+  ? C extends TailwindComponent<any, infer O>
+    ? O
+    : never
+  : {};
 
 export type TailwindComponentAllInnerProps<C extends AnyTailwindComponent> =
   TailwindComponentInnerProps<C> & TailwindComponentInnerOtherProps<C>;

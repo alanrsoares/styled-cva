@@ -1281,6 +1281,35 @@ describe("styled-cva", () => {
       expectType<All>({ $tone: "nope" });
     });
 
+    // On TS 7 these were `never`: `P` and `O` came from different signatures.
+    it("keeps the variants of a component that is wrapped two times", () => {
+      const Card: Component<{ class?: string; title: string }> = (props) => (
+        <div class={props.class}>{props.title}</div>
+      );
+      const Panel = tw(Card, "p-2", {
+        variants: { $size: { sm: "p-1", lg: "p-4" } },
+      });
+      const Outer = tw(Panel, "m-3", {
+        variants: { $tone: { info: "bg-blue-100", tip: "bg-green-100" } },
+      });
+      const Template = tw(Panel)<{ $open: boolean }>`p-3`;
+      expectType<TypeEqual<VariantOf<typeof Outer, "$size">, "sm" | "lg">>(
+        true,
+      );
+      expectType<TypeEqual<VariantOf<typeof Outer, "$tone">, "info" | "tip">>(
+        true,
+      );
+      expectType<TypeEqual<VariantOf<typeof Template, "$size">, "sm" | "lg">>(
+        true,
+      );
+      expectType<TypeEqual<VariantOf<typeof Template, "$open">, boolean>>(true);
+
+      const { container } = render(() => (
+        <Outer title="x" $size="lg" $tone="info" />
+      ));
+      expect(container.firstElementChild?.className).toBe("p-4 m-3 bg-blue-100");
+    });
+
     it("works on a wrapped component and on .withProps()", () => {
       const Card: Component<{ class?: string; title: string }> = (props) => (
         <div class={props.class}>{props.title}</div>

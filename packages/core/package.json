@@ -27,9 +27,9 @@
   "scripts": {
     "build": "tsup",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit",
+    "lint": "bun check",
     "test": "bun test",
-    "compile": "tsc --noEmit"
+    "compile": "bun check"
   },
   "dependencies": {
     "cn": "^0.5.2"

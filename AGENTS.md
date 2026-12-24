@@ -141,6 +141,10 @@ the wrapper.
   which uses `@tsconfig/strictest`. Hold at 6 until `typescript-eslint`
   supports TS 7; the tsconfigs already use TS 7-safe options
   (`moduleResolution: "Bundler"`, explicit `types`).
+- `compile` and `typecheck` run `bun check` (Bun 1.5+), which checks as
+  TypeScript 7.1. tsup builds the declarations with TypeScript 6, so the
+  source must be valid in both. At the repo root, `bun check` runs the
+  `check` script; use `bun check --no-script` there.
 - TS 6+ no longer auto-loads `@types/*`: a package that uses `bun:test`
   needs `"types": ["bun"]` in its tsconfig.
 - Vitest with `happy-dom` (react), `@solidjs/testing-library` (solid),

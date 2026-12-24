@@ -69,6 +69,8 @@ bun run release:prettier-plugin
 bun run release:biome-plugin
 ```
 
+These commands do not publish `@styled-cva/core` and do not change the core range in the package's `dependencies`. If the package uses something that the published core does not have, use the changesets flow. It publishes core and raises the range. If you do not, users can get the new package with an old core, and the import fails.
+
 Dry run: `bun publish --cwd packages/react --dry-run`
 
 ## From package directory

@@ -4,6 +4,7 @@ import {
   cleanTemplate,
   createTemplateClassResolver,
   mergeArrays,
+  omitTransientProps,
 } from "./helpers";
 
 const tag = (
@@ -96,4 +97,16 @@ describe("createTemplateClassResolver", () => {
       expect(resolve(() => props, inherited)).toBe(legacy(t, props, inherited));
     },
   );
+});
+
+describe("omitTransientProps", () => {
+  it("drops only the keys that start with $", () => {
+    const props = { $tone: "a", id: "x", a$b: 1, title: undefined };
+    expect(omitTransientProps(props)).toEqual({
+      id: "x",
+      a$b: 1,
+      title: undefined,
+    });
+    expect("title" in omitTransientProps(props)).toBe(true);
+  });
 });

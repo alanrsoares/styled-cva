@@ -1356,4 +1356,53 @@ describe("styled-cva", () => {
       expect(S).toBeDefined();
     });
   });
+
+  describe("children are created once", () => {
+    const Template: Component<any> = tw.div`m-1`;
+    const Interpolated: Component<any> =
+      tw.div`m-1 ${(p: any) => (p.$tone === "a" ? "p-1" : "p-2")}`;
+    const Cva: Component<any> = tw.div("m-1", {
+      variants: { $tone: { a: "p-1", b: "p-2" } },
+    });
+
+    describe.each([
+      ["template", Template],
+      ["interpolated template", Interpolated],
+      ["cva", Cva],
+      ["cva with default props", (Cva as any).withProps({ id: "x" })],
+    ] as [string, Component<any>][])("%s", (_name, Box) => {
+      it("creates a nested child one time", () => {
+        let created = 0;
+        const Leaf = () => {
+          created++;
+          return <i />;
+        };
+        render(() => (
+          <Box $tone="a">
+            <Box $tone="a">
+              <Box $tone="a">
+                <Leaf />
+              </Box>
+            </Box>
+          </Box>
+        ));
+        expect(created).toBe(1);
+      });
+
+      it("keeps the child DOM node when a prop changes", () => {
+        const [title, setTitle] = createSignal("one");
+        const [tone, setTone] = createSignal("a");
+        const { container } = render(() => (
+          <Box title={title()} $tone={tone()}>
+            <input />
+          </Box>
+        ));
+        const input = container.querySelector("input");
+        setTitle("two");
+        setTone("b");
+        expect(container.firstElementChild?.getAttribute("title")).toBe("two");
+        expect(container.querySelector("input")).toBe(input);
+      });
+    });
+  });
 });

@@ -4,7 +4,6 @@ import {
   createTemplateClassResolver,
   cva,
   isTaggedTemplateArg,
-  removeTransientProps,
   type VariantProps,
 } from "@styled-cva/core";
 import {
@@ -33,6 +32,23 @@ import {
 } from "./types";
 
 const isTw = (c: any): c is AnyTailwindComponent => c[isTwElement] === true;
+
+/**
+ * Drops transient props (e.g. $variant) and keeps the rest as getters. A copy
+ * of the values would read `children`, which creates the children again.
+ */
+const omitTransientGetters = (props: Record<string, unknown>): any => {
+  const result = {};
+  for (const key of Object.keys(props)) {
+    if (key.charAt(0) === "$") continue;
+    Object.defineProperty(result, key, {
+      get: () => props[key],
+      enumerable: true,
+      configurable: true,
+    });
+  }
+  return result;
+};
 
 /**
  * Wraps a template component so `defaultProps` apply unless the call site
@@ -102,11 +118,7 @@ const templateFunctionFactory: TailwindInterface = (<C extends ValidComponent>(
         // Filter out transient props (starting with "$") unless styling another Tw component
         // This needs to be reactive to respond to prop changes
         const filteredProps = createMemo(() =>
-          isTw(FinalElement())
-            ? props
-            : (Object.fromEntries(
-                Object.entries(props).filter(removeTransientProps),
-              ) as any),
+          isTw(FinalElement()) ? props : omitTransientGetters(props),
         );
 
         // Compute class names - reactive
@@ -114,7 +126,7 @@ const templateFunctionFactory: TailwindInterface = (<C extends ValidComponent>(
           resolveClassName(
             // called synchronously inside this memo, so reads are tracked;
             // a static template never calls it and does not track props
-            () => ({ ...props, $as: local.$as }),
+            () => baseProps,
             local.class ?? "",
           ),
         );
@@ -388,11 +400,7 @@ const createCvaImpl =
         cn(variance(rawProps as any), local.class),
       );
       const forwardedProps = createMemo(() =>
-        isTw(Element)
-          ? props
-          : (Object.fromEntries(
-              Object.entries(props).filter(removeTransientProps),
-            ) as any),
+        isTw(Element) ? props : omitTransientGetters(props),
       );
 
       return (

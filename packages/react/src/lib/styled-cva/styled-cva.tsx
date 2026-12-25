@@ -153,9 +153,10 @@ type StyledExtension = {
 };
 
 // Type for valid withProps input: element props + data-* attributes + variant props
-// This type uses a mapped type to only allow valid keys
+// This type uses a mapped type to only allow valid keys. A wrapped component
+// has its variants in `P`, so drop only `$as`.
 type ValidElementProps<P> = {
-  [K in keyof P as K extends `$${string}` ? never : K]?: P[K];
+  [K in keyof P as K extends "$as" ? never : K]?: P[K];
 };
 
 // ValidWithProps includes element props, data attributes, and variant props
@@ -423,11 +424,6 @@ export type StyledCVA = StyledCVAElements & {
     component: C,
   ): ComponentTemplateFunction<WrappedComponentProps<C>>;
 
-  <C extends React.ComponentType<any>, T>(
-    component: C,
-    ...args: Parameters<CVA<T>>
-  ): ComponentCVAWithPropsReturn<WrappedComponentProps<C>, T>;
-
   <C extends keyof JSX.IntrinsicElements>(
     component: C,
   ): ComponentTemplateFunction<JSX.IntrinsicElements[C]>;
@@ -436,6 +432,12 @@ export type StyledCVA = StyledCVAElements & {
     component: C,
     ...args: Parameters<CVA<T>>
   ): ComponentCVAWithPropsReturn<JSX.IntrinsicElements[C], T>;
+
+  // Last, because TypeScript 7 reports only the errors of the last overload.
+  <C extends React.ComponentType<any>, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<WrappedComponentProps<C>, T>;
 };
 
 const createCvaImpl =

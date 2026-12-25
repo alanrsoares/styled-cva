@@ -358,6 +358,16 @@ export type StyledCVA = StyledCVAElements & {
         : never
   >;
 
+  <C extends keyof JSX.IntrinsicElements>(
+    component: C,
+  ): ComponentTemplateFunction<JSX.IntrinsicElements[C]>;
+
+  <C extends keyof JSX.IntrinsicElements, T>(
+    component: C,
+    ...args: Parameters<CVA<T>>
+  ): ComponentCVAWithPropsReturn<JSX.IntrinsicElements[C], T>;
+
+  // Last, because TypeScript 7 reports only the errors of the last overload.
   <C extends Component<any>, T>(
     component: C,
     ...args: Parameters<CVA<T>>
@@ -371,15 +381,6 @@ export type StyledCVA = StyledCVAElements & {
         : never,
     T
   >;
-
-  <C extends keyof JSX.IntrinsicElements>(
-    component: C,
-  ): ComponentTemplateFunction<JSX.IntrinsicElements[C]>;
-
-  <C extends keyof JSX.IntrinsicElements, T>(
-    component: C,
-    ...args: Parameters<CVA<T>>
-  ): ComponentCVAWithPropsReturn<JSX.IntrinsicElements[C], T>;
 };
 
 const createCvaImpl =

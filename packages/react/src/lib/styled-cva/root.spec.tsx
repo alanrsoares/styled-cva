@@ -464,6 +464,25 @@ describe("types of root", () => {
     expect(Gap).toBeDefined();
   });
 
+  it("takes the same config in .cva()", () => {
+    const Box = tw.div.cva("box", {
+      root: true,
+      variants: { $size: { sm: "", lg: "" } },
+    });
+    const Part = tw(tw.i``).cva("part", {
+      root: Box,
+      variants: { $on: "on" },
+    });
+    expectType<TypeEqual<VariantOf<typeof Part, "$size">, "sm" | "lg">>(true);
+    expectType<TypeEqual<VariantOf<typeof Part, "$on">, boolean>>(true);
+    tw.i.cva("x", {
+      root: Box,
+      // @ts-expect-error the root has no `xl`
+      variants: { $size: { xl: "" } },
+    });
+    expect(Part).toBeDefined();
+  });
+
   it("checks call sites and keeps inline handlers typed", () => {
     const view = (
       <>

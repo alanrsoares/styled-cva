@@ -268,9 +268,12 @@ export interface ComponentCVAFunction<
   <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
   ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
-  cva: <T>(
-    ...args: Parameters<CVA<T>>
-  ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, T>;
+  cva: <T, R extends RootOption = true>(
+    ...args: StyledCVAArgs<P & O, T, R>
+  ) => ComponentCVAWithPropsReturn<
+    TailwindPropHelper<P, O>,
+    StyledSchema<T, R>
+  >;
 }
 
 // Template signatures first: a tagged template must not match the CVA call,
@@ -307,7 +310,7 @@ type StyledCVAElements = {
      * });
      * ```
      */
-    cva: <T>(...args: Parameters<CVA<T>>) => CVAWithPropsReturn<K, T>;
+    cva: IntrinsicCVAShorthand<K>;
   } & IntrinsicCVAShorthand<K>;
 };
 

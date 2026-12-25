@@ -260,7 +260,7 @@ describe("styled-cva", () => {
 
     expect(container.firstChild).toMatchInlineSnapshot(`
       <button
-        class="btn-base div-base div-primary div-base div-primary"
+        class="btn-base div-base div-primary"
       >
         I was once a div, but now I'm a button
       </button>
@@ -1433,5 +1433,14 @@ describe("styled-cva", () => {
         expect(container.querySelector("input")).toBe(input);
       });
     });
+  });
+
+  it("writes a non-Tailwind class once on a variant component", () => {
+    const Box = tw.div("px-2", { variants: { $size: { sm: "text-sm" } } });
+    const [name, setName] = createSignal("custom px-4");
+    const { container } = render(() => <Box $size="sm" class={name()} />);
+    expect(container.firstElementChild?.className).toBe("text-sm custom px-4");
+    setName("other");
+    expect(container.firstElementChild?.className).toBe("px-2 text-sm other");
   });
 });

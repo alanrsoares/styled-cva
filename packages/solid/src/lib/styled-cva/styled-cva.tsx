@@ -397,7 +397,7 @@ const createCvaImpl =
     const WithVariants: Component<Props> = (rawProps) => {
       const [local, props] = splitProps(rawProps as any, ["class", "$as"]);
       const computedClass = createMemo(() =>
-        cn(variance(rawProps as any), local.class),
+        cn(variance(props as any), local.class),
       );
       const forwardedProps = createMemo(() =>
         isTw(Element) ? props : omitTransientGetters(props),

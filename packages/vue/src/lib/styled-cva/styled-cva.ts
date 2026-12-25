@@ -339,7 +339,7 @@ const createCvaImpl =
             StyledComponent,
             {
               ...(isTw(Element) ? rest : omitTransientProps(rest)),
-              class: cn(variance(attrs as any), classAttr),
+              class: cn(variance(rest), classAttr),
               ...($as !== undefined ? { $as } : {}),
             },
             slots.default ? { default: slots.default } : undefined,

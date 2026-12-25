@@ -1,6 +1,6 @@
 ---
 name: styled-cva
-description: Type-safe styled components with CVA variants for React, Solid, Vue, and ReScript. Use when authoring components with Tailwind CSS, implementing variant-based styling, using `tw` template literals or the intrinsic CVA shorthand (`tw.tag(base, config)`), refactoring `className`/`cn()` logic into named components, or configuring the companion lint/format tooling. Triggers on `@styled-cva/react`, `@styled-cva/solid`, `@styled-cva/vue`, `@styled-cva/rescript`, `@styled-cva/eslint-plugin`, `@styled-cva/prettier-plugin`, `@styled-cva/biome-plugin`, `tw.div`, `tw.button`, `tw(Component)`, `.cva(`, `.withProps(`, `$variant`, `$size`, `$as` props, `PolymorphicComponentProps`, `VariantProps`, `VariantOf`, and `VariantsOf`. Also applies under Preact via the `preact/compat` alias.
+description: Type-safe styled components with CVA variants for React, Solid, Vue, and ReScript. Use when authoring components with Tailwind CSS, implementing variant-based styling, using `tw` template literals or the intrinsic CVA shorthand (`tw.tag(base, config)`), refactoring `className`/`cn()` logic into named components, or configuring the companion lint/format tooling. Triggers on `@styled-cva/react`, `@styled-cva/solid`, `@styled-cva/vue`, `@styled-cva/rescript`, `@styled-cva/eslint-plugin`, `@styled-cva/prettier-plugin`, `@styled-cva/biome-plugin`, `tw.div`, `tw.button`, `tw(Component)`, `.cva(`, `.withProps(`, `$variant`, `$size`, `$as` props, `root: true` (multi-part components, slots), `PolymorphicComponentProps`, `VariantProps`, `VariantOf`, and `VariantsOf`. Also applies under Preact via the `preact/compat` alias.
 ---
 
 # styled-cva
@@ -98,6 +98,36 @@ const BannerLink = tw(Button)`h-auto p-0 underline`.withProps({
 
 On a template component, the result keeps `.withStyle()` and `.withProps()`, so you can chain them.
 A CVA component's `.withProps()` result has no `.withProps()`.
+
+### `root` — variants for several elements
+
+When one variant must style several elements, set it once on a root. Do not repeat the prop on each part, write a context by hand, or pass classes down. Needs `@styled-cva/react` 0.10+, or `@styled-cva/solid` / `@styled-cva/vue` 0.9+.
+
+```tsx
+"use client"; // Next.js: `root` uses React context
+
+const Panel = tw.section("flex flex-col p-10", {
+  root: true, // gives its variants to its parts
+  variants: { $centered: "items-center", $size: { sm: "p-4", lg: "p-10" } },
+  defaultVariants: { $size: "lg" },
+});
+
+const PanelHeading = tw.div("flex flex-col gap-2", {
+  root: Panel, // a part of Panel
+  variants: { $centered: "items-center text-center", $size: { lg: "gap-4" } },
+});
+
+<Panel $centered>
+  <PanelHeading>…</PanelHeading> {/* centered too */}
+</Panel>;
+```
+
+- A variant on a part resolves in this order: the prop on the part, the nearest root, the root's `defaultVariants`, the part's `defaultVariants`. `undefined` inherits; `null` means no classes.
+- A part accepts each variant and value of its root. It declares only the ones that change its classes.
+- Declare a variant that only the parts use on the root too: `$dense: { true: "", false: "" }`.
+- A part can wrap a component that already has the variants: `tw(Toggle, "shrink-0", { root: ToggleGroup })`.
+- A part can be the root of its own parts (`Table` > `Row` > `Cell`).
+- If a variant changes only one value (a gap, a padding), set a CSS variable on the root and read it in the part. That needs no `root` and works in server components.
 
 ### `$as` — polymorphic rendering
 

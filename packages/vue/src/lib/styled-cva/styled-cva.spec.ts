@@ -1351,4 +1351,60 @@ describe("styled-cva", () => {
       expect(S).toBeDefined();
     });
   });
+
+  describe("types of a wrapped component", () => {
+    const Inner = tw.button("p-1", {
+      variants: { $size: { sm: "text-sm", lg: "text-lg" } },
+    });
+    const Template = tw.button<{ $size?: "sm" | "lg" }>`p-1`;
+    const config = { variants: { $on: "ring-2" } };
+
+    it("keeps the variants of the inner component", () => {
+      const Outer = tw(Inner, "w-full", config);
+      const Small = Outer.withProps({ $size: "sm", $on: true, type: "submit" });
+      type Size = "sm" | "lg";
+      expectType<
+        TypeEqual<VariantsOf<typeof Outer>["$size"], Size | null | undefined>
+      >(true);
+      expectType<
+        TypeEqual<VariantsOf<typeof Outer>["$on"], boolean | null | undefined>
+      >(true);
+      expectType<
+        TypeEqual<VariantsOf<typeof Small>["$size"], Size | null | undefined>
+      >(true);
+      const Extended = tw(Small)`h-full`;
+      expectType<
+        TypeEqual<VariantsOf<typeof Extended>["$size"], Size | null | undefined>
+      >(true);
+      const { container } = render(Small);
+      expect(container.firstElementChild?.className).toBe(
+        "p-1 text-sm w-full ring-2",
+      );
+    });
+
+    it("rejects wrong values in withProps", () => {
+      // @ts-expect-error "xl" is not a $size
+      tw(Inner, "w-full", config).withProps({ $size: "xl" });
+      // @ts-expect-error "xl" is not a $size
+      tw(Template, "w-full", config).withProps({ $size: "xl" });
+      // @ts-expect-error "xl" is not a $size
+      tw(Inner.withProps({}), "w-full", config).withProps({ $size: "xl" });
+      // @ts-expect-error `$as` is not a default prop
+      tw(Inner, "w-full", config).withProps({ $as: "a" });
+      expect(tw(Template, "w-full", config)).toBeDefined();
+    });
+
+    it("takes each prop of a component that is not styled", () => {
+      const Plain = defineComponent({
+        props: ["label"],
+        setup: (props) => () => h("i", props.label),
+      });
+      const Styled = tw(Plain, "p-1", config).withProps({
+        label: "x",
+        title: "t",
+      });
+      const { container } = render(Styled);
+      expect(container.innerHTML).toBe('<i title="t" class="p-1">x</i>');
+    });
+  });
 });

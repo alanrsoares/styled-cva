@@ -201,7 +201,7 @@ describe("styled-cva", () => {
 
     expect(container.firstChild).toMatchInlineSnapshot(`
       <button
-        class="btn-base div-base div-primary div-base div-primary"
+        class="btn-base div-base div-primary"
       >
         I was once a div, but now I'm a button
       </button>
@@ -1350,6 +1350,14 @@ describe("styled-cva", () => {
       }));
       expect(S).toBeDefined();
     });
+  });
+
+  it("writes a non-Tailwind class once on a variant component", () => {
+    const Box = tw.div("px-2", { variants: { $size: { sm: "text-sm" } } });
+    const { container } = render(Box, {
+      props: { $size: "sm", class: "custom px-4" },
+    });
+    expect(container.firstElementChild?.className).toBe("text-sm custom px-4");
   });
 
   describe("types of a wrapped component", () => {

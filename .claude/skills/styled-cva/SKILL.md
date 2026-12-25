@@ -273,7 +273,9 @@ Solid uses `@solidjs/testing-library`; Vue uses `@vue/test-utils`. Variant asser
 
 ## Cross-framework gotchas
 
-- **Solid / Vue / ReScript** — same `tw` API surface; the `$as` prop and `.withProps()` chaining behave identically. Vue templates use `:class` rather than `className` inside SFCs, but inside `<script setup>` you still write `tw.div(…)` calls the same way.
+- **Solid / Vue / ReScript** — same `tw` API surface; the `$as` prop and `.withProps()` chaining behave identically. Vue templates use `:class` rather than `className` inside SFCs, but `tw.div(…)` calls are the same.
+- **Vue: define `tw` components outside `<script setup>`** — in a `.ts` file, or in a second plain `<script lang="ts">` block. `<script setup>` runs for each instance, so a `tw` call there makes a new component each time.
+- **Vite 8: unused `tw` components stay in the bundle** unless you set `build.rolldownOptions.treeshake.manualPureFunctions: ["tw"]`.
 - **Don't replace `{}` with `Record<string, …>` in this codebase's types** — it widens variant unions to `string`. If you contribute to the styled-cva monorepo, read `AGENTS.md` first.
 
 ## Resources

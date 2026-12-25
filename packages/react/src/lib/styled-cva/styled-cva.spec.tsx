@@ -1913,5 +1913,21 @@ describe("styled-cva", () => {
       });
       expect(Wrapped).toBeDefined();
     });
+
+    it("takes the variants of the wrapped component in withProps", () => {
+      const Box = tw.div<{
+        $size?: "sm" | "lg";
+      }>`p-1 ${(p) => (p.$size === "sm" ? "text-sm" : "text-lg")}`;
+      const Wide = tw(Box, "w-full", { variants: { $on: "ring-2" } });
+      const Small = Wide.withProps({ $size: "sm", $on: true });
+      const { container } = render(<Small />);
+      expect(container.firstElementChild?.className).toBe(
+        "p-1 text-sm w-full ring-2",
+      );
+      // @ts-expect-error "xl" is not a $size
+      Wide.withProps({ $size: "xl" });
+      // @ts-expect-error `$as` is not a default prop
+      Wide.withProps({ $as: "a" });
+    });
   });
 });

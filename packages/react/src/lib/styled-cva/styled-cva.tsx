@@ -153,9 +153,10 @@ type StyledExtension = {
 };
 
 // Type for valid withProps input: element props + data-* attributes + variant props
-// This type uses a mapped type to only allow valid keys
+// This type uses a mapped type to only allow valid keys. A wrapped component
+// has its variants in `P`, so drop only `$as`.
 type ValidElementProps<P> = {
-  [K in keyof P as K extends `$${string}` ? never : K]?: P[K];
+  [K in keyof P as K extends "$as" ? never : K]?: P[K];
 };
 
 // ValidWithProps includes element props, data attributes, and variant props

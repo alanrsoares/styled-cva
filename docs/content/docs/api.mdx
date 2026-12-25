@@ -87,6 +87,7 @@ tw.element.cva(baseClasses, config);
   - `variants` (object): Variant definitions
   - `defaultVariants` (object, optional): Default variant values
   - `compoundVariants` (array, optional): Compound variant definitions
+  - `root` (optional): `true`, or the root component of this part. See [`root`](#root)
 
 ### Example
 
@@ -211,6 +212,95 @@ const SubmitButton = tw.button`px-4 py-2`
 
 In Vue, `withProps` uses Vue's `mergeProps`, so a default `class` and a call-site `class` are joined.
 In React and Solid, a call-site prop replaces the default.
+
+## `root`
+
+Set a variant once on a root element, and style several elements with it. Other libraries call this "slots".
+
+```tsx
+"use client";
+
+import tw from "@styled-cva/react";
+
+const Panel = tw.section("flex flex-col", {
+  root: true,
+  variants: {
+    $centered: "items-center",
+    $size: { sm: "p-4", lg: "p-10" },
+  },
+  defaultVariants: { $size: "lg" },
+});
+
+const PanelHeading = tw.div("flex flex-col gap-2", {
+  root: Panel,
+  variants: {
+    $centered: "items-center text-center",
+    $size: { lg: "gap-4" },
+  },
+});
+
+<Panel $centered>
+  <PanelHeading>Centered, and large by default</PanelHeading>
+</Panel>;
+```
+
+- `root: true` makes the component a root. It gives its variants to its parts, at any depth.
+- `root: Panel` makes the component a part of `Panel`. The part accepts each variant and each value of `Panel`, and it can add its own variants.
+
+### Which value a part uses
+
+1. The prop on the part. `undefined` counts as not set. `null` means no classes.
+2. The nearest root of the part.
+3. The `defaultVariants` of the root.
+4. The `defaultVariants` of the part.
+
+`$as` and other `$` props that are not variants stay on the root.
+
+### Parts that wrap a component
+
+A part gives the values of the root to the component that it wraps. If that component has the same variants, the part needs no `variants`:
+
+```tsx
+const ToggleGroupItem = tw(Toggle, "shrink-0", { root: ToggleGroup });
+```
+
+TypeScript shows an error when the wrapped component does not accept each value of the root.
+
+### Roots in roots
+
+A part can be the root of its own parts:
+
+```tsx
+const Table = tw.table("w-full", {
+  root: true,
+  variants: { $density: { cozy: "", compact: "text-sm" } },
+});
+const Row = tw.tr("border-b", {
+  root: Table,
+  variants: { $selected: "bg-blue-50" },
+});
+const Cell = tw.td("px-3", {
+  root: Row,
+  variants: { $density: { compact: "py-1" }, $selected: "font-medium" },
+});
+```
+
+<Callout type="warning">
+  In React, `root` uses context. In a framework with server components, the
+  files that define the root and its parts need `"use client"`. Without it, the
+  definition throws an error that says so.
+</Callout>
+
+<Callout type="info">
+  If a variant changes only one value, such as a gap, set a CSS variable on the
+  root (`[--gap:1rem]`) and read it in the part (`gap-(--gap)`). That needs no
+  `root` and works in server components.
+</Callout>
+
+Two limits:
+
+- Declare a variant on the root also when only the parts style it: `$dense: { true: "", false: "" }`.
+- A misspelled variant name on a part is a new variant of that part, so TypeScript shows no error.
 
 ## `$as` Prop
 
@@ -399,3 +489,24 @@ const Button = tw.button`btn`.withStyle({
   This is only available on basic styled components created with template
   literals. CVA components do not support this method.
 </Callout>
+
+## Advanced: remove unused components (Vite 8)
+
+A bundler cannot know that a `tw` call has no side effects, so it keeps components that you never use. Tell Vite that `tw` is pure:
+
+```ts
+// vite.config.ts
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  build: {
+    rolldownOptions: {
+      treeshake: { manualPureFunctions: ["tw"] },
+    },
+  },
+});
+```
+
+- Vite compares the name only, so the import must have the name `tw`.
+- A template component with `.withProps()` (``tw.div`…`.withProps({ … })``) stays in the bundle.
+- In a published package, a minifier can change the name `tw`. Then the setting has no effect on that package.

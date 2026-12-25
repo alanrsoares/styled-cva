@@ -81,6 +81,15 @@ describe("root", () => {
     expect(headingClass(<Heading />)).toBe("heading heading-lg");
   });
 
+  it("uses the withProps defaults of the root for a part with no root around it", () => {
+    const Small = Panel.withProps({ $size: "sm" });
+    const Part = tw.div("heading", {
+      root: Small,
+      variants: { $size: { sm: "part-sm", lg: "part-lg" } },
+    });
+    expect(headingClass(<Part />)).toBe("heading part-sm");
+  });
+
   it("does not inherit through a nested root of the same kind", () => {
     expect(
       headingClass(
@@ -363,6 +372,41 @@ describe("root composition", () => {
       ),
     ).toBe(
       '<div class="box box-sm root root-on"><i class="part part-sm part-on"></i></div>',
+    );
+  });
+
+  it("gives its defaults to the component that it wraps, and to its parts", () => {
+    const Box = tw.div("box", {
+      variants: { $size: { sm: "box-sm", lg: "box-lg" } },
+      defaultVariants: { $size: "lg" },
+    });
+    const variants = { $size: { sm: "is-sm", lg: "is-lg" } };
+    const Same = tw(Box, "root", { root: true, variants });
+    const Small = tw(Box, "root", {
+      root: true,
+      variants,
+      defaultVariants: { $size: "sm" },
+    });
+    const SamePart = tw.i("part", { root: Same, variants });
+    const SmallPart = tw.i("part", { root: Small, variants });
+    expect(
+      html(
+        <>
+          <Same>
+            <SamePart />
+          </Same>
+          <Small>
+            <SmallPart />
+          </Small>
+          <Small $size={null}>
+            <SmallPart />
+          </Small>
+        </>,
+      ),
+    ).toBe(
+      '<div class="box box-lg root is-lg"><i class="part is-lg"></i></div>' +
+        '<div class="box box-sm root is-sm"><i class="part is-sm"></i></div>' +
+        '<div class="box root"><i class="part"></i></div>',
     );
   });
 

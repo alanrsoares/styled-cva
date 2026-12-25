@@ -13,15 +13,10 @@ import {
   type InjectionKey,
 } from "vue";
 
-export interface VariantsContext {
-  key: InjectionKey<{ readonly value: Variants }>;
-  defaults: Variants;
-}
+export type VariantsContext = InjectionKey<{ readonly value: Variants }>;
 
-export const createVariantsContext = (defaults: Variants): VariantsContext => ({
-  key: Symbol("variants"),
-  defaults,
-});
+// No defaults here: `.withProps()` on a root changes them and keeps the context.
+export const createVariantsContext = (): VariantsContext => Symbol("variants");
 
 /** Gives `Styled` the variants of its root, and gives its own to its parts. */
 export const withRoot = (
@@ -35,17 +30,15 @@ export const withRoot = (
     name: Styled.name,
     inheritAttrs: false,
     setup(_, { slots, attrs }) {
-      const inherited = outer && inject(outer.key, { value: outer.defaults });
+      const inherited = outer && inject(outer, { value: {} });
       // `setVariants` reads each name from `attrs`, so Vue tracks a variant that
       // the caller adds later.
       const variants = computed(() => ({
+        ...defaults,
         ...inherited?.value,
         ...setVariants(names, attrs),
       }));
-      provide(
-        context!.key,
-        computed(() => ({ ...defaults, ...variants.value })),
-      );
+      provide(context!, variants);
       return () => h(Styled, { ...attrs, ...variants.value }, slots);
     },
   });

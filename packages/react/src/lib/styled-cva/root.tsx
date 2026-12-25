@@ -11,12 +11,13 @@ import * as React from "react";
 
 export type VariantsContext = React.Context<Variants>;
 
-export const createVariantsContext = (defaults: Variants): VariantsContext => {
+// No defaults here: `.withProps()` on a root changes them and keeps the context.
+export const createVariantsContext = (): VariantsContext => {
   if (React.createContext == null)
     throw new Error(
       'styled-cva: `root` uses React context. Add "use client" to this file.',
     );
-  return React.createContext(defaults);
+  return React.createContext<Variants>({});
 };
 
 /** Gives `Styled` the variants of its root, and gives its own to its parts. */
@@ -31,14 +32,14 @@ export const withRoot = (
   const WithRoot = React.forwardRef((props: any, ref) => {
     // `Outer` is fixed for each component, so the hook order is too.
     const variants: Variants = {
+      ...defaults,
       ...(Outer && React.useContext(Outer)),
       ...setVariants(names, props),
     };
-    const shared: Variants = { ...defaults, ...variants };
     // The same object for the same values: the parts do not render again.
     const value = React.useMemo(
-      () => shared,
-      names.map((name) => shared[name]),
+      () => variants,
+      names.map((name) => variants[name]),
     );
     return (
       <Own.Provider value={value}>

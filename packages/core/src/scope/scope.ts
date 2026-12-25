@@ -35,7 +35,7 @@ export const createScope = <Context>(
   element: any,
   root: any,
   config: { variants?: object; defaultVariants?: object },
-  createContext: (defaults: Variants) => Context,
+  createContext: () => Context,
 ): Scope<Context> => {
   const inner = scopeOf(element);
   const outer = scopeOf(root ?? true);
@@ -55,7 +55,7 @@ export const createScope = <Context>(
 
   // Before the check below: in a server file the root has no context either, and
   // the error of `createContext` gives the cause.
-  const context = createContext(defaults);
+  const context = createContext();
   if (root !== true && outer.context == null) {
     throw new Error(
       `styled-cva: ${root.displayName ?? root.name} is not a root. Add \`root: true\` to its config.`,

@@ -9,8 +9,9 @@ import {
 
 export type VariantsContext = Context<Variants>;
 
-export const createVariantsContext = (defaults: Variants): VariantsContext =>
-  createContext(defaults);
+// No defaults here: `.withProps()` on a root changes them and keeps the context.
+export const createVariantsContext = (): VariantsContext =>
+  createContext<Variants>({});
 
 /** Gives `Styled` the variants of its root, and gives its own to its parts. */
 export const withRoot = (
@@ -23,9 +24,8 @@ export const withRoot = (
 
   return (props: any) => {
     // `mergeProps` keeps the getters, and `undefined` does not hide a value.
-    const all = mergeProps(Outer && useContext(Outer), props);
-    const shared = mergeProps(defaults, all);
-    const [variants] = splitProps(shared, names as any);
+    const all = mergeProps(defaults, Outer && useContext(Outer), props);
+    const [variants] = splitProps(all, names as any);
     return (
       <Own.Provider value={variants}>
         <Styled {...all} />

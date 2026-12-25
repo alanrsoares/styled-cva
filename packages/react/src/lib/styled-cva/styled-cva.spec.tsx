@@ -1901,4 +1901,17 @@ describe("styled-cva", () => {
       ).toBe("4rem");
     });
   });
+
+  describe("types of tw(Component, base, config)", () => {
+    it("reports a wrong config value at that value", () => {
+      const Plain = (props: { className?: string }) => <b {...props} />;
+      const Wrapped = tw(Plain, "p-1", {
+        variants: { $size: { sm: "text-sm", lg: "text-lg" } },
+        // TypeScript 6 reports it at `Plain`, with the errors of each overload.
+        // @ts-expect-error "xl" is not a $size
+        defaultVariants: { $size: "xl" },
+      });
+      expect(Wrapped).toBeDefined();
+    });
+  });
 });

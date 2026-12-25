@@ -58,17 +58,26 @@ bun add @styled-cva/vue
 
 ## Usage
 
+Define `tw` components in a `.ts` file and import them. Vue runs `<script setup>` one time for each instance, so a `tw` call there makes a new component each time.
+
+To keep them in the same file, put them in a second, plain `<script lang="ts">` block. Vue runs that block one time, and the template can use its constants.
+
 ### Basic Example
 
 Create a simple, styled button.
 
-```vue
-<script setup lang="ts">
+```ts
+// button.ts
 import tw from "@styled-cva/vue";
 
-const Button = tw.button`
+export const Button = tw.button`
   bg-blue-500 text-white font-bold py-2 px-4 rounded
 `;
+```
+
+```vue
+<script setup lang="ts">
+import { Button } from "./button";
 </script>
 
 <template>
@@ -80,11 +89,11 @@ const Button = tw.button`
 
 Create a button with different variants.
 
-```vue
-<script setup lang="ts">
+```ts
+// button.ts
 import tw from "@styled-cva/vue";
 
-const Button = tw.button.cva(
+export const Button = tw.button.cva(
   "font-bold py-2 px-4 rounded", // base class
   {
     variants: {
@@ -103,6 +112,11 @@ const Button = tw.button.cva(
     },
   },
 );
+```
+
+```vue
+<script setup lang="ts">
+import { Button } from "./button";
 </script>
 
 <template>
@@ -114,11 +128,11 @@ const Button = tw.button.cva(
 
 Apply default props to your component.
 
-```vue
-<script setup lang="ts">
+```ts
+// button.ts
 import tw from "@styled-cva/vue";
 
-const PrimaryButton = tw.button
+export const PrimaryButton = tw.button
   .cva("font-bold py-2 px-4 rounded", {
     variants: {
       $variant: {
@@ -132,6 +146,11 @@ const PrimaryButton = tw.button
     type: "button",
     $variant: "primary", // Default variant
   });
+```
+
+```vue
+<script setup lang="ts">
+import { PrimaryButton } from "./button";
 </script>
 
 <template>
@@ -143,11 +162,11 @@ const PrimaryButton = tw.button
 
 Render a different element or component.
 
-```vue
-<script setup lang="ts">
+```ts
+// button.ts
 import tw from "@styled-cva/vue";
 
-const Button = tw.button.cva("font-bold py-2 px-4 rounded", {
+export const Button = tw.button.cva("font-bold py-2 px-4 rounded", {
   variants: {
     $variant: {
       primary: "bg-blue-500 text-white",
@@ -155,6 +174,11 @@ const Button = tw.button.cva("font-bold py-2 px-4 rounded", {
     },
   },
 });
+```
+
+```vue
+<script setup lang="ts">
+import { Button } from "./button";
 </script>
 
 <template>
@@ -167,8 +191,8 @@ const Button = tw.button.cva("font-bold py-2 px-4 rounded", {
 
 Create a styled component from a custom component that accepts a `class` prop. You can use template literals or declare CVA variants directly:
 
-```vue
-<script setup lang="ts">
+```ts
+// button.ts
 import tw from "@styled-cva/vue";
 import { defineComponent, h } from "vue";
 
@@ -180,10 +204,10 @@ const MyButton = defineComponent({
 });
 
 // Tagged template syntax
-const StyledButton = tw(MyButton)`text-red-500`;
+export const StyledButton = tw(MyButton)`text-red-500`;
 
 // Or with CVA variants (transient $-props are stripped before forwarding)
-const VariantButton = tw(MyButton)("px-4 py-2 rounded", {
+export const VariantButton = tw(MyButton, "px-4 py-2 rounded", {
   variants: {
     $variant: {
       primary: "bg-blue-500 text-white",
@@ -194,6 +218,11 @@ const VariantButton = tw(MyButton)("px-4 py-2 rounded", {
     $variant: "primary",
   },
 });
+```
+
+```vue
+<script setup lang="ts">
+import { VariantButton } from "./button";
 </script>
 
 <template>
@@ -205,18 +234,23 @@ const VariantButton = tw(MyButton)("px-4 py-2 rounded", {
 
 Add extra classes to a CVA component; variant props stay typed and available.
 
-```vue
-<script setup lang="ts">
+```ts
+// button.ts
 import tw from "@styled-cva/vue";
 
-const Button = tw.button.cva("font-bold py-2 px-4 rounded", {
+export const Button = tw.button.cva("font-bold py-2 px-4 rounded", {
   variants: {
     $variant: { primary: "bg-blue-500", secondary: "bg-gray-500" },
     $size: { small: "text-sm", large: "text-lg" },
   },
 });
 
-const StyledButton = tw(Button)`text-red-500`;
+export const StyledButton = tw(Button)`text-red-500`;
+```
+
+```vue
+<script setup lang="ts">
+import { StyledButton } from "./button";
 </script>
 
 <template>

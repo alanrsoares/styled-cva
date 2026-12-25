@@ -489,3 +489,24 @@ const Button = tw.button`btn`.withStyle({
   This is only available on basic styled components created with template
   literals. CVA components do not support this method.
 </Callout>
+
+## Advanced: remove unused components (Vite 8)
+
+A bundler cannot know that a `tw` call has no side effects, so it keeps components that you never use. Tell Vite that `tw` is pure:
+
+```ts
+// vite.config.ts
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  build: {
+    rolldownOptions: {
+      treeshake: { manualPureFunctions: ["tw"] },
+    },
+  },
+});
+```
+
+- Vite compares the name only, so the import must have the name `tw`.
+- A template component with `.withProps()` (``tw.div`…`.withProps({ … })``) stays in the bundle.
+- In a published package, a minifier can change the name `tw`. Then the setting has no effect on that package.

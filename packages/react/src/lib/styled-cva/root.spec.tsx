@@ -81,6 +81,15 @@ describe("root", () => {
     expect(headingClass(<Heading />)).toBe("heading heading-lg");
   });
 
+  it("uses the withProps defaults of the root for a part with no root around it", () => {
+    const Small = Panel.withProps({ $size: "sm" });
+    const Part = tw.div("heading", {
+      root: Small,
+      variants: { $size: { sm: "part-sm", lg: "part-lg" } },
+    });
+    expect(headingClass(<Part />)).toBe("heading part-sm");
+  });
+
   it("does not inherit through a nested root of the same kind", () => {
     expect(
       headingClass(
@@ -366,6 +375,41 @@ describe("root composition", () => {
     );
   });
 
+  it("gives its defaults to the component that it wraps, and to its parts", () => {
+    const Box = tw.div("box", {
+      variants: { $size: { sm: "box-sm", lg: "box-lg" } },
+      defaultVariants: { $size: "lg" },
+    });
+    const variants = { $size: { sm: "is-sm", lg: "is-lg" } };
+    const Same = tw(Box, "root", { root: true, variants });
+    const Small = tw(Box, "root", {
+      root: true,
+      variants,
+      defaultVariants: { $size: "sm" },
+    });
+    const SamePart = tw.i("part", { root: Same, variants });
+    const SmallPart = tw.i("part", { root: Small, variants });
+    expect(
+      html(
+        <>
+          <Same>
+            <SamePart />
+          </Same>
+          <Small>
+            <SmallPart />
+          </Small>
+          <Small $size={null}>
+            <SmallPart />
+          </Small>
+        </>,
+      ),
+    ).toBe(
+      '<div class="box box-lg root is-lg"><i class="part is-lg"></i></div>' +
+        '<div class="box box-sm root is-sm"><i class="part is-sm"></i></div>' +
+        '<div class="box root"><i class="part"></i></div>',
+    );
+  });
+
   it("needs no variants on a root that wraps a component with variants", () => {
     const Box = tw.div("box", {
       variants: { $size: { sm: "box-sm", lg: "box-lg" } },
@@ -418,6 +462,25 @@ describe("types of root", () => {
     expectType<TypeEqual<Parameters<typeof Heading>[0]["$size"], Size>>(true);
     expectType<TypeEqual<ComponentProps<typeof Heading>["$size"], Size>>(true);
     expect(Gap).toBeDefined();
+  });
+
+  it("takes the same config in .cva()", () => {
+    const Box = tw.div.cva("box", {
+      root: true,
+      variants: { $size: { sm: "", lg: "" } },
+    });
+    const Part = tw(tw.i``).cva("part", {
+      root: Box,
+      variants: { $on: "on" },
+    });
+    expectType<TypeEqual<VariantOf<typeof Part, "$size">, "sm" | "lg">>(true);
+    expectType<TypeEqual<VariantOf<typeof Part, "$on">, boolean>>(true);
+    tw.i.cva("x", {
+      root: Box,
+      // @ts-expect-error the root has no `xl`
+      variants: { $size: { xl: "" } },
+    });
+    expect(Part).toBeDefined();
   });
 
   it("checks call sites and keeps inline handlers typed", () => {

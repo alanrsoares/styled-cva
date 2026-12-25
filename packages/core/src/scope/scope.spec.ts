@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 
 import { createScope, scopeKey, scopeWithProps, setVariants } from "./scope";
 
-const context = (defaults: object) => ({ defaults });
+const context = () => "context";
 const component = (scope: object) => ({
   displayName: "Box",
   [scopeKey]: scope,
@@ -36,7 +36,7 @@ describe("createScope", () => {
     );
     expect(scope.names).toEqual(["$size", "$on"]);
     expect(scope.defaults).toEqual({ $size: "lg", $on: true });
-    expect(scope.context).toEqual({ defaults: scope.defaults });
+    expect(scope.context).toBe("context");
   });
 
   it("throws when the root option is not a root", () => {

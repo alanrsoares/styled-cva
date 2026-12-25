@@ -30,6 +30,7 @@ import {
   isTwElement,
   type AnyTailwindComponent,
   type ElementKey,
+  type IsTwElement,
   type JSX,
   type TailwindComponent,
   type TailwindComponentAllInnerProps,
@@ -152,8 +153,9 @@ type StyledExtension = {
 };
 
 // Type for valid withProps input: element props + data-* attributes + variant props
+// A wrapped component has its variants in `P`, so drop only `$as`.
 type ValidElementProps<P> = {
-  [K in keyof P as K extends `$${string}` ? never : K]?: P[K];
+  [K in keyof P as K extends "$as" ? never : K]?: P[K];
 };
 
 // ValidWithProps includes element props, data-* attributes, and variant props
@@ -161,9 +163,13 @@ type ValidWithProps<P, T> = ValidElementProps<P> & {
   [key: `data-${string}`]: string;
 } & Partial<VariantProps<ReturnType<CVA<T>>>>;
 
-export type ComponentCVAWithPropsReturn<P, T> = DefineComponent<
+// The brand separates a styled component from other components in `tw(C)`.
+type CVAComponent<P, T> = DefineComponent<
   P & VariantProps<ReturnType<CVA<T>>> & StyledExtension
-> & {
+> &
+  IsTwElement;
+
+export type ComponentCVAWithPropsReturn<P, T> = CVAComponent<P, T> & {
   /**
    * Sets default props for the component. User-provided props will override these defaults.
    *
@@ -195,7 +201,7 @@ export type ComponentCVAWithPropsReturn<P, T> = DefineComponent<
     defaultProps: DefaultProps & {
       [K in Exclude<keyof DefaultProps, keyof ValidWithProps<P, T>>]?: never;
     },
-  ) => DefineComponent<P & VariantProps<ReturnType<CVA<T>>> & StyledExtension>;
+  ) => CVAComponent<P, T>;
 };
 
 export type CVAWithPropsReturn<
@@ -210,6 +216,11 @@ type StyledPropsOf<C> = C extends AnyTailwindComponent
   : C extends DefineComponent<infer P>
     ? P
     : never;
+
+// Vue passes unknown attributes on, so other components take each prop.
+type WrappedComponentProps<C> = C extends IsTwElement
+  ? StyledPropsOf<C>
+  : Record<string, any>;
 
 /**
  * The variant props of a styled component: its `$`-prefixed props, without `$as`.
@@ -257,9 +268,12 @@ export interface ComponentCVAFunction<
   <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
   ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
-  cva: <T>(
-    ...args: Parameters<CVA<T>>
-  ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, T>;
+  cva: <T, R extends RootOption = true>(
+    ...args: StyledCVAArgs<P & O, T, R>
+  ) => ComponentCVAWithPropsReturn<
+    TailwindPropHelper<P, O>,
+    StyledSchema<T, R>
+  >;
 }
 
 // Template signatures first: a tagged template must not match the CVA call,
@@ -296,7 +310,7 @@ type StyledCVAElements = {
      * });
      * ```
      */
-    cva: <T>(...args: Parameters<CVA<T>>) => CVAWithPropsReturn<K, T>;
+    cva: IntrinsicCVAShorthand<K>;
   } & IntrinsicCVAShorthand<K>;
 };
 
@@ -321,12 +335,12 @@ export type StyledCVA = StyledCVAElements & {
 
   <C extends Component>(
     component: C,
-  ): ComponentTemplateFunction<Record<string, any>>;
+  ): ComponentTemplateFunction<WrappedComponentProps<C>>;
 
   <C extends Component, T, R extends RootOption = true>(
     component: C,
-    ...args: StyledCVAArgs<unknown, T, R>
-  ): ComponentCVAWithPropsReturn<Record<string, any>, StyledSchema<T, R>>;
+    ...args: StyledCVAArgs<WrappedComponentProps<C>, T, R>
+  ): ComponentCVAWithPropsReturn<WrappedComponentProps<C>, StyledSchema<T, R>>;
 
   <C extends keyof JSX.IntrinsicElements>(
     component: C,

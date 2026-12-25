@@ -30,6 +30,9 @@ const mount = (view: () => VNodeChild) => {
   };
 };
 
+// Vue gives the classes of a wrapper to the wrapped component two times.
+const unique = (classes: string) => [...new Set(classes.split(" "))].join(" ");
+
 describe("root", () => {
   it("gives the variants of the root to a part at any depth", () => {
     const { container } = mount(() =>
@@ -56,6 +59,43 @@ describe("root", () => {
       "heading heading-sm",
       "heading heading-lg",
       "heading heading-lg",
+    ]);
+  });
+
+  it("uses the withProps defaults of the root for a part with no root around it", () => {
+    const Part = tw.i("part", {
+      root: Panel.withProps({ $size: "sm" }),
+      variants: { $size: { sm: "part-sm", lg: "part-lg" } },
+    });
+    expect(mount(() => h(Part)).classesOf("i")).toEqual(["part part-sm"]);
+  });
+
+  it("gives its defaults to the component that it wraps, and to its parts", () => {
+    const Box = tw.div("box", {
+      variants: { $size: { sm: "box-sm", lg: "box-lg" } },
+      defaultVariants: { $size: "lg" },
+    });
+    const variants = { $size: { sm: "is-sm", lg: "is-lg" } };
+    const Same = tw(Box, "root", { root: true, variants });
+    const Small = tw(Box, "root", {
+      root: true,
+      variants,
+      defaultVariants: { $size: "sm" },
+    });
+    const SamePart = tw.i("part", { root: Same, variants });
+    const SmallPart = tw.i("part", { root: Small, variants });
+    const { classesOf } = mount(() => [
+      h(Same, null, () => h(SamePart)),
+      h(Small, null, () => h(SmallPart)),
+      h(Small, { $size: null }, () => h(SmallPart)),
+    ]);
+    expect(classesOf(".root, .part").map(unique)).toEqual([
+      "box box-lg root is-lg",
+      "part is-lg",
+      "box box-sm root is-sm",
+      "part is-sm",
+      "box root",
+      "part",
     ]);
   });
 
@@ -150,6 +190,25 @@ describe("root", () => {
     expect(() => tw.i("y", { root: NotRoot })).toThrow(
       "styled-cva: StyledDiv is not a root. Add `root: true` to its config.",
     );
+  });
+
+  it("takes the same config in .cva()", () => {
+    const Box = tw.div.cva("box", {
+      root: true,
+      variants: { $size: { sm: "", lg: "" } },
+    });
+    const Part = tw(tw.i``).cva("part", {
+      root: Box,
+      variants: { $on: "on" },
+    });
+    expectType<TypeEqual<VariantOf<typeof Part, "$size">, "sm" | "lg">>(true);
+    expectType<TypeEqual<VariantOf<typeof Part, "$on">, boolean>>(true);
+    tw.i.cva("x", {
+      root: Box,
+      // @ts-expect-error the root has no `xl`
+      variants: { $size: { xl: "" } },
+    });
+    expect(Part).toBeDefined();
   });
 
   it("types a part with the variants and values of its root", () => {

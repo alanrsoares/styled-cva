@@ -96,7 +96,9 @@ export const cva = <T>(base?: ClassValue, config?: Config<T>) => {
   );
 
   return (props?: Props<T>) => {
-    if (variants == null) return cx(base, props?.class, props?.className);
+    if (variants == null && compounds == null) {
+      return cx(base, props?.class, props?.className);
+    }
 
     // Read only the keys that the config names. In Solid a prop is a getter,
     // and a read of `children` creates the children again.
@@ -106,7 +108,7 @@ export const cva = <T>(base?: ClassValue, config?: Config<T>) => {
       const value = values?.[name];
       if (value === null) return null;
       const key = falsyToString(value) || falsyToString(defaults?.[name]);
-      return variants[name]?.[key as string];
+      return variants?.[name]?.[key as string];
     });
 
     const compoundClasses = compounds?.map(({ conditions, classes }) =>

@@ -94,6 +94,15 @@ and `TemplateFunction` (interfaces) — they're where the variance worker
 actually probes. Without markers, the worker returns `"unreliable"` and
 TS falls back to slow structural relations.
 
+### `root` lives in one CVA signature, not in an overload
+
+`StyledConfig` in `packages/core/src/scope/types.ts` has the types of `root` for
+all adapters. An extra overload for it makes the errors of each config worse.
+Import it from `@styled-cva/core/scope`, never from the main entry: the adapters
+re-export the main entry, so its exports are public. In React, read
+`React.createContext` from the namespace. React's server build does not have it,
+and server components import the main entry.
+
 ### Transient prop convention
 
 Variant prop names by convention start with `$` (e.g. `$variant`,

@@ -22,6 +22,11 @@
       "types": "./dist/formatting/index.d.ts",
       "import": "./dist/formatting/index.mjs",
       "require": "./dist/formatting/index.js"
+    },
+    "./scope": {
+      "types": "./dist/scope/index.d.ts",
+      "import": "./dist/scope/index.mjs",
+      "require": "./dist/scope/index.js"
     }
   },
   "scripts": {

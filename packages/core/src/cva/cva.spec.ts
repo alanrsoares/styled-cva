@@ -106,3 +106,14 @@ describe("cva reads props lazily", () => {
     expect(box(props)).toBe(expected);
   });
 });
+
+describe("cva with compound variants and no variants", () => {
+  it("reads the props that only a compound variant names", () => {
+    // The config of a part whose root declares `$size`.
+    const part = cva<{ $size: { sm: string; lg: string } }>("base", {
+      compoundVariants: [{ $size: "sm", class: "small" }],
+    });
+    expect(part({ $size: "sm" })).toBe("base small");
+    expect(part({ $size: "lg" })).toBe("base");
+  });
+});

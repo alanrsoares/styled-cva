@@ -1,5 +1,44 @@
 # @styled-cva/solid
 
+## 0.9.0
+
+### Minor Changes
+
+- 5a57f35: Add the `root` option: set a variant once on a root element, and style several elements with it.
+
+  ```tsx
+  const Panel = tw.section("flex flex-col", {
+    root: true,
+    variants: { $centered: "items-center" },
+  });
+
+  const PanelHeading = tw.div("flex flex-col gap-2", {
+    root: Panel,
+    variants: { $centered: "text-center" },
+  });
+
+  <Panel $centered>
+    <PanelHeading>…</PanelHeading>
+  </Panel>;
+  ```
+
+  In React, `root` uses context, so files that use it need `"use client"` in a framework with server components.
+
+  `cva` now also applies `compoundVariants` when the config has no `variants`.
+
+### Patch Changes
+
+- f272efe: Write the `class` prop once on a component with variants. A class that Tailwind does not know was in the DOM two times, for example `custom custom px-4`.
+- b03ec94: Create children one time. A component with variants or an interpolated template read `children` twice, so nested components created their children 2^depth times. A change to any prop also created the children again and replaced their DOM nodes. Props are now forwarded as getters.
+
+  An interpolation function now receives all the component's props, including `class`, `style` and `ref`.
+
+- 54927a4: Fix the variant types of a wrapped component on TypeScript 7. For `tw(Card, base, { variants })`, `VariantOf` and `VariantsOf` gave `never`, and so did the props of a component that wraps the result again.
+- a77a1ff: On TypeScript 7, report a wrong value in the config of `tw(Component, base, config)` at that value. The error was on `Component`, as "not assignable to `keyof IntrinsicElements`".
+- Updated dependencies [b963486]
+- Updated dependencies [5a57f35]
+  - @styled-cva/core@0.10.0
+
 ## 0.8.0
 
 ### Minor Changes

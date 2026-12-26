@@ -1,5 +1,13 @@
 # @styled-cva/prettier-plugin
 
+## 0.2.3
+
+### Patch Changes
+
+- Updated dependencies [b963486]
+- Updated dependencies [5a57f35]
+  - @styled-cva/core@0.10.0
+
 ## 0.2.2
 
 ### Patch Changes

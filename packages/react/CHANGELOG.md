@@ -1,5 +1,40 @@
 # @styled-cva/react
 
+## 0.10.0
+
+### Minor Changes
+
+- 5a57f35: Add the `root` option: set a variant once on a root element, and style several elements with it.
+
+  ```tsx
+  const Panel = tw.section("flex flex-col", {
+    root: true,
+    variants: { $centered: "items-center" },
+  });
+
+  const PanelHeading = tw.div("flex flex-col gap-2", {
+    root: Panel,
+    variants: { $centered: "text-center" },
+  });
+
+  <Panel $centered>
+    <PanelHeading>…</PanelHeading>
+  </Panel>;
+  ```
+
+  In React, `root` uses context, so files that use it need `"use client"` in a framework with server components.
+
+  `cva` now also applies `compoundVariants` when the config has no `variants`.
+
+### Patch Changes
+
+- b963486: Make rendering faster. `cva` prepares compound variants once and reads only the props that the config names. A React component with variants renders its element directly, with one component less in the tree. Vue components compute their attributes in the render function instead of in one computed per value.
+- 7b8511b: Accept the variants of the wrapped component in `.withProps()`. For `tw(Button, base, config)`, `.withProps({ $size: "sm" })` gave a type error when `$size` is a variant of `Button`.
+- a77a1ff: On TypeScript 7, report a wrong value in the config of `tw(Component, base, config)` at that value. The error was on `Component`, as "not assignable to `keyof IntrinsicElements`".
+- Updated dependencies [b963486]
+- Updated dependencies [5a57f35]
+  - @styled-cva/core@0.10.0
+
 ## 0.9.1
 
 ### Patch Changes

@@ -118,7 +118,7 @@
     },
     "packages/core": {
       "name": "@styled-cva/core",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "cn": "^0.5.2",
       },
@@ -152,9 +152,9 @@
     },
     "packages/prettier-plugin": {
       "name": "@styled-cva/prettier-plugin",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
-        "@styled-cva/core": "^0.9.0",
+        "@styled-cva/core": "^0.10.0",
       },
       "devDependencies": {
         "@eslint/js": "^10.0.1",
@@ -171,9 +171,9 @@
     },
     "packages/react": {
       "name": "@styled-cva/react",
-      "version": "0.9.1",
+      "version": "0.10.0",
       "dependencies": {
-        "@styled-cva/core": "^0.9.0",
+        "@styled-cva/core": "^0.10.0",
       },
       "devDependencies": {
         "@eslint/compat": "^2.1.1",
@@ -206,9 +206,9 @@
     },
     "packages/rescript": {
       "name": "@styled-cva/rescript",
-      "version": "0.8.6",
+      "version": "0.8.7",
       "dependencies": {
-        "@styled-cva/react": "^0.9.0",
+        "@styled-cva/react": "^0.10.0",
       },
       "devDependencies": {
         "@rescript/react": "^0.15.0",
@@ -223,9 +223,9 @@
     },
     "packages/solid": {
       "name": "@styled-cva/solid",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "dependencies": {
-        "@styled-cva/core": "^0.9.0",
+        "@styled-cva/core": "^0.10.0",
       },
       "devDependencies": {
         "@eslint/js": "^10.0.1",
@@ -256,9 +256,9 @@
     },
     "packages/vue": {
       "name": "@styled-cva/vue",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "dependencies": {
-        "@styled-cva/core": "^0.9.0",
+        "@styled-cva/core": "^0.10.0",
       },
       "devDependencies": {
         "@eslint/js": "^10.0.1",

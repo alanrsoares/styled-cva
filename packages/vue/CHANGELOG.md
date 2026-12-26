@@ -1,5 +1,40 @@
 # @styled-cva/vue
 
+## 0.9.0
+
+### Minor Changes
+
+- 5a57f35: Add the `root` option: set a variant once on a root element, and style several elements with it.
+
+  ```tsx
+  const Panel = tw.section("flex flex-col", {
+    root: true,
+    variants: { $centered: "items-center" },
+  });
+
+  const PanelHeading = tw.div("flex flex-col gap-2", {
+    root: Panel,
+    variants: { $centered: "text-center" },
+  });
+
+  <Panel $centered>
+    <PanelHeading>…</PanelHeading>
+  </Panel>;
+  ```
+
+  In React, `root` uses context, so files that use it need `"use client"` in a framework with server components.
+
+  `cva` now also applies `compoundVariants` when the config has no `variants`.
+
+### Patch Changes
+
+- f272efe: Write the `class` prop once on a component with variants. A class that Tailwind does not know was in the DOM two times, for example `custom custom px-4`.
+- b963486: Make rendering faster. `cva` prepares compound variants once and reads only the props that the config names. A React component with variants renders its element directly, with one component less in the tree. Vue components compute their attributes in the render function instead of in one computed per value.
+- ec85384: Keep the prop types of a wrapped component. `tw(Button)` and `tw(Button, base, config)` lost the types of `Button` when it had variants, so a wrong value such as `$size: "xl"` gave no error, and `VariantsOf` did not have the variants of `Button`. TypeScript now reports wrong props that it did not report before.
+- Updated dependencies [b963486]
+- Updated dependencies [5a57f35]
+  - @styled-cva/core@0.10.0
+
 ## 0.8.0
 
 ### Minor Changes

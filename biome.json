@@ -4,8 +4,6 @@
   "files": {
     "includes": [
       "!**/*.svg",
-      "!docs/.cursor",
-      "!docs/CLAUDE.md",
       "!packages/biome-plugin/fixtures",
       "!packages/biome-plugin/rules",
       "!!packages/biome-plugin/biome.json"

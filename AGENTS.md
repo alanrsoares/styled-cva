@@ -32,7 +32,7 @@ Typed, styled-components-like libraries for Tailwind CSS, built on class-varianc
 
 - `bun run check`: the only gate. CI and the pre-push hook run it. It covers build, lint, typecheck, tests and packaging.
 - `bun run lint:fix`, `bun run typecheck`, `bun run test`, `bun run build`: one part at a time.
-- `bun run check:packaging`: needs a build. It packs each package as a release does, then loads every entry point in Node.
+- `bun run check:packaging`: needs a build. It packs each package as a release does, installs it with only what it declares, then loads every entry point in Node.
 - `bun run docs`: the docs site, in dev mode.
 - `bun run build:examples`, `bun run check:eslint`, `bun run docs:build`: the other parts of the gate. The docs build also typechecks the code samples on the home page.
 - One test file: `bun test src/x.spec.ts` or, in an adapter, `bunx vitest --run src/x.spec.tsx`, from the package directory.

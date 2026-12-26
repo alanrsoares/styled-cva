@@ -13,13 +13,13 @@ These packages go to npm: `@styled-cva/core`, `react`, `solid`, `vue`, `rescript
 
 Do not make tags such as `v0.7.0`: the packages have different versions.
 
-If a publish fails, correct the cause, and start the Release workflow by hand. It skips what is on npm.
+If npm refuses a package, the release skips only the packages that need it, publishes and tags the rest, and fails. The end of the log lists what npm refused and what the release skipped. Correct the cause, and start the Release workflow by hand. It skips what is on npm.
 
 The agent skill needs no release. `.claude-plugin/marketplace.json` serves it from `main`, and users get it with `/plugin marketplace update styled-cva`.
 
 ## One-time setup
 
-Do this for each package, with npm 11.15 or later. Without it, npm refuses the publish and nothing goes out.
+Do this for each package, with npm 11.15 or later. Without it, npm refuses the package, and the packages that need it do not go out.
 
 ```bash
 npm trust github @styled-cva/core --file release.yml --repo alanrsoares/styled-cva --allow-publish

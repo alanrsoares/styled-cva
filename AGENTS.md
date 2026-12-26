@@ -126,15 +126,9 @@ If you need to optimize, cache `M = MergeProps<O, P>` in a default type
 parameter so `keyof` and `Pick` share one instantiation — don't remove
 the wrapper.
 
-### Known type bugs
-
-Two specs name a bug in the published types with `@ts-expect-error`. When you
-fix the type, TypeScript reports the comment as unused: remove it then.
-
-- Solid: the props of a CVA component (`ComponentProps<typeof X>`) are `any`, so
-  a wrong variant value gives no error.
-- Vue: `.withProps()` of `tw(C)(base, config)` and `tw(C).cva(base, config)` accepts the variants and `data-*`,
-  but rejects the props of `C`. `tw(C, base, config)` does not have the bug.
+It drops the index signature of a component that takes each prop
+(`Record<string, any>`). So the CVA forms of `tw(C)` use `P & O`, not the
+helper, for the props that `.withProps()` takes.
 
 ## GritQL rules in `biome-plugin`
 

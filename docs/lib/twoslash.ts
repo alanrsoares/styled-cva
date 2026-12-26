@@ -30,8 +30,6 @@ export const twoslashCompilerOptions = {
     "@styled-cva/vue": [fromRoot("packages/vue/src/index.ts")],
     // Bun links @types/react into docs/node_modules, not the repo root.
     react: [fromRoot("docs/node_modules/@types/react")],
-    "react/jsx-runtime": [
-      fromRoot("docs/node_modules/@types/react/jsx-runtime"),
-    ],
+    "react/jsx-runtime": [fromRoot("docs/node_modules/@types/react/jsx-runtime")],
   },
 };

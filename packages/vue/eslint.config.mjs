@@ -1,6 +1,6 @@
 import eslint from "@eslint/js";
-import vue from "eslint-plugin-vue";
 import { defineConfig } from "eslint/config";
+import vue from "eslint-plugin-vue";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 

@@ -5,11 +5,9 @@
 
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export const countClasses = (s: string) =>
-  new Set(s.trim().split(/\s+/).filter(Boolean)).size;
+export const countClasses = (s: string) => new Set(s.trim().split(/\s+/).filter(Boolean)).size;
 
-export const normalizeClasses = (s: string) =>
-  s.split(/\s+/).filter(Boolean).join(" ");
+export const normalizeClasses = (s: string) => s.split(/\s+/).filter(Boolean).join(" ");
 
 /**
  * Generate a unique styled component name for an element.

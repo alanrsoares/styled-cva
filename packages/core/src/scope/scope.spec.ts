@@ -9,19 +9,15 @@ const component = (scope: object) => ({
 });
 
 const root = component(
-  createScope(
-    "div",
-    true,
-    { variants: { $size: {} }, defaultVariants: { $size: "lg" } },
-    context,
-  ),
+  createScope("div", true, { variants: { $size: {} }, defaultVariants: { $size: "lg" } }, context),
 );
 
 describe("createScope", () => {
   it("has no context without a root option", () => {
-    expect(
-      createScope("div", undefined, { variants: { $on: "" } }, context),
-    ).toEqual({ names: ["$on"], defaults: {} });
+    expect(createScope("div", undefined, { variants: { $on: "" } }, context)).toEqual({
+      names: ["$on"],
+      defaults: {},
+    });
   });
 
   it("gives a part the variants of its root, whose defaults win", () => {
@@ -56,8 +52,8 @@ describe("scopeWithProps", () => {
 
 describe("setVariants", () => {
   it("keeps null and drops undefined and other props", () => {
-    expect(
-      setVariants(["$a", "$b", "$c"], { $a: null, $b: undefined, $d: 1 }),
-    ).toEqual({ $a: null });
+    expect(setVariants(["$a", "$b", "$c"], { $a: null, $b: undefined, $d: 1 })).toEqual({
+      $a: null,
+    });
   });
 });

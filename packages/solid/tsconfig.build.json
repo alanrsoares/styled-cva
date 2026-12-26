@@ -10,11 +10,6 @@
     "jsxImportSource": "solid-js"
   },
   "include": ["src"],
-  "exclude": [
-    "src/**/*.spec.tsx",
-    "src/**/*.spec.ts",
-    "src/**/*.test.tsx",
-    "src/**/*.test.ts"
-  ],
+  "exclude": ["src/**/*.spec.tsx", "src/**/*.spec.ts", "src/**/*.test.tsx", "src/**/*.test.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

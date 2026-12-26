@@ -13,7 +13,5 @@
   "jsx": {
     "version": 4
   },
-  "dependencies": [
-    "@rescript/react"
-  ]
+  "dependencies": ["@rescript/react"]
 }

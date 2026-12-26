@@ -18,10 +18,7 @@ describe("cva boolean shorthand (issue #18)", () => {
     [{ $active: true }, "base ring-2"],
     [{ $active: false }, "base"],
     [{}, "base"],
-    [
-      { $active: true, $tone: "info" as const },
-      "base ring-2 bg-blue active-info",
-    ],
+    [{ $active: true, $tone: "info" as const }, "base ring-2 bg-blue active-info"],
     [{ $active: false, $tone: "tip" as const }, "base bg-green idle-tip"],
   ])("resolves %o", (props, expected) => {
     expect(frame(props)).toBe(expected);

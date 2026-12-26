@@ -107,7 +107,7 @@ Tailwind's scanner sees only the literal parts, so a class that exists only in a
 
 ```tsx
 // biome-ignore lint/plugin/no-class-interpolation: Chart takes one string
-<Chart className={`h-64 ${theme}`} />
+<Chart className={`h-64 ${theme}`} />;
 ```
 
 ### Binding resolution

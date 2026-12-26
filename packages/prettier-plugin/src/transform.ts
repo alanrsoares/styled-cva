@@ -1,8 +1,8 @@
 import {
+  type FormatOptions,
   formatClassQuasi,
   getIndentBefore,
   normalizeClasses,
-  type FormatOptions,
 } from "./utils.js";
 
 interface AnyNode {
@@ -18,8 +18,7 @@ interface Edit {
   replacement: string;
 }
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null;
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
 const isAnyNode = (v: unknown): v is AnyNode =>
   isObject(v) && typeof (v as { type?: unknown }).type === "string";
@@ -159,9 +158,7 @@ function editForTaggedTemplate(
   const baseIndent = getIndentBefore(text, tagStart);
   const prefixLen = quasi.start - tagStart + 1;
   const result = formatClassQuasi(raw, baseIndent, prefixLen, options);
-  return !result.changed
-    ? null
-    : { start: innerStart, end: innerEnd, replacement: result.text };
+  return !result.changed ? null : { start: innerStart, end: innerEnd, replacement: result.text };
 }
 
 function editForStringClassValue(node: AnyNode): Edit | null {
@@ -240,11 +237,7 @@ function applyEdits(text: string, edits: Edit[]): string {
   return out;
 }
 
-export function collectEdits(
-  text: string,
-  ast: unknown,
-  options: FormatOptions,
-): Edit[] {
+export function collectEdits(text: string, ast: unknown, options: FormatOptions): Edit[] {
   const edits: Edit[] = [];
   walk(ast, (node) => {
     if (node.type === "TaggedTemplateExpression") {
@@ -264,8 +257,5 @@ export function collectEdits(
   return edits;
 }
 
-export const transformText = (
-  text: string,
-  ast: unknown,
-  options: FormatOptions,
-): string => applyEdits(text, collectEdits(text, ast, options));
+export const transformText = (text: string, ast: unknown, options: FormatOptions): string =>
+  applyEdits(text, collectEdits(text, ast, options));

@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-import {
-  callTool,
-  listResources,
-  listTools,
-  readResource,
-} from "~/lib/mcp-server";
+import { callTool, listResources, listTools, readResource } from "~/lib/mcp-server";
 
 // JSON-RPC 2.0 request schema
 const JsonRpcRequestSchema = z.object({
@@ -71,11 +66,7 @@ async function handleMcpRequest(request: NextRequest) {
     const stream = new ReadableStream({
       start(controller) {
         const encoder = new TextEncoder();
-        controller.enqueue(
-          encoder.encode(
-            'data: {"type":"ready","server":"styled-cva-docs"}\n\n',
-          ),
-        );
+        controller.enqueue(encoder.encode('data: {"type":"ready","server":"styled-cva-docs"}\n\n'));
       },
     });
 
@@ -97,10 +88,10 @@ async function handleMcpRequest(request: NextRequest) {
   const validationResult = JsonRpcRequestSchema.safeParse(body);
   if (!validationResult.success) {
     const bodyId = (body as { id?: string | number | null })?.id;
-    return NextResponse.json(
-      createJsonRpcError(-32600, "Invalid Request", bodyId ?? null),
-      { status: 400, headers: corsHeaders },
-    );
+    return NextResponse.json(createJsonRpcError(-32600, "Invalid Request", bodyId ?? null), {
+      status: 400,
+      headers: corsHeaders,
+    });
   }
 
   const { method, params, id } = validationResult.data;
@@ -124,10 +115,7 @@ async function handleMcpRequest(request: NextRequest) {
       if (!paramsResult.success) {
         throw paramsResult.error;
       }
-      result = await callTool(
-        paramsResult.data.name,
-        paramsResult.data.arguments ?? {},
-      );
+      result = await callTool(paramsResult.data.name, paramsResult.data.arguments ?? {});
     } else {
       throw new Error(`Unknown method: ${method}`);
     }
@@ -143,21 +131,15 @@ async function handleMcpRequest(request: NextRequest) {
   } catch (error) {
     // Handle Zod validation errors
     if (error instanceof z.ZodError) {
-      const errorMessages = error.issues
-        .map((issue) => issue.message)
-        .join(", ");
-      return NextResponse.json(
-        createJsonRpcError(-32602, `Invalid params: ${errorMessages}`, id),
-        { status: 400, headers: corsHeaders },
-      );
+      const errorMessages = error.issues.map((issue) => issue.message).join(", ");
+      return NextResponse.json(createJsonRpcError(-32602, `Invalid params: ${errorMessages}`, id), {
+        status: 400,
+        headers: corsHeaders,
+      });
     }
 
     return NextResponse.json(
-      createJsonRpcError(
-        -32603,
-        error instanceof Error ? error.message : "Internal error",
-        id,
-      ),
+      createJsonRpcError(-32603, error instanceof Error ? error.message : "Internal error", id),
       { status: 500, headers: corsHeaders },
     );
   }

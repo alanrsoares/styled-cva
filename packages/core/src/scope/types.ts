@@ -5,11 +5,7 @@ type Config<T> = NonNullable<Parameters<typeof cva<T>>[1]>;
 // The variants of a root, as a `cva` schema: its values are the keys.
 type RootSchema<V> = {
   [K in keyof V]-?: {
-    [
-      Value in V[K] as Value extends boolean
-        ? `${Value}`
-        : Extract<Value, PropertyKey>
-    ]: string;
+    [Value in V[K] as Value extends boolean ? `${Value}` : Extract<Value, PropertyKey>]: string;
   };
 };
 
@@ -21,11 +17,7 @@ type RootSchema<V> = {
 export type PartSchema<T, R, V, S = RootSchema<V>> = R extends true
   ? T
   : {
-      [K in keyof S | keyof T]: K extends keyof S
-        ? S[K]
-        : K extends keyof T
-          ? T[K]
-          : never;
+      [K in keyof S | keyof T]: K extends keyof S ? S[K] : K extends keyof T ? T[K] : never;
     };
 
 // The classes of a part for one root variant. A value with no classes can stay

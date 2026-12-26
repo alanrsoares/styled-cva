@@ -89,9 +89,7 @@ const List = ({ items }) => (
     // column 0 means the declaration is not inside a function body
     expect(declaredAtTopLevel(output, name!)).toBe(true);
     // it must come before the component that uses it
-    expect(output.indexOf(`const ${name} = tw.`)).toBeLessThan(
-      output.indexOf(`<${name}`),
-    );
+    expect(output.indexOf(`const ${name} = tw.`)).toBeLessThan(output.indexOf(`<${name}`));
   });
 
   describe("names", () => {
@@ -162,14 +160,11 @@ ${imports}export function A() { return <div className="${CLASSES}" />; }`);
       expect(fix(component)).toContain(`import tw from "@styled-cva/react";`);
     });
 
-    it.each(["@styled-cva/solid", "~/lib/tw"])(
-      "uses %s for a new import",
-      (importSource) => {
-        const output = fix(component, { importSource });
-        expect(output).toContain(`import tw from "${importSource}";`);
-        expect(output).not.toContain("@styled-cva/react");
-      },
-    );
+    it.each(["@styled-cva/solid", "~/lib/tw"])("uses %s for a new import", (importSource) => {
+      const output = fix(component, { importSource });
+      expect(output).toContain(`import tw from "${importSource}";`);
+      expect(output).not.toContain("@styled-cva/react");
+    });
 
     it("reuses an existing default import from a custom importSource", () => {
       const output = fix(

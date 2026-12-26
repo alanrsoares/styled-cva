@@ -75,16 +75,16 @@ The skill updates when you run `/plugin marketplace update styled-cva`.
   <img src="docs/public/illustrations/tooling-flow.svg" alt="A file with ragged class strings passes through prettier and biome check and comes out tidy" width="720" />
 </p>
 
-| Package                                          | Description                                                                                     |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| [packages/core](packages/core)                   | **@styled-cva/core** – shared `cva`, `cn`, helpers (published)                                   |
-| [packages/react](packages/react)                 | **@styled-cva/react** – React adapter (published)                                               |
-| [packages/solid](packages/solid)                 | **@styled-cva/solid** – Solid adapter (published)                                               |
-| [packages/vue](packages/vue)                     | **@styled-cva/vue** – Vue adapter (published)                                                   |
-| [packages/eslint-plugin](packages/eslint-plugin) | **@styled-cva/eslint-plugin** – ESLint rule to extract classes to styled components (published) |
+| Package                                              | Description                                                                                              |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [packages/core](packages/core)                       | **@styled-cva/core** – shared `cva`, `cn`, helpers (published)                                           |
+| [packages/react](packages/react)                     | **@styled-cva/react** – React adapter (published)                                                        |
+| [packages/solid](packages/solid)                     | **@styled-cva/solid** – Solid adapter (published)                                                        |
+| [packages/vue](packages/vue)                         | **@styled-cva/vue** – Vue adapter (published)                                                            |
+| [packages/eslint-plugin](packages/eslint-plugin)     | **@styled-cva/eslint-plugin** – ESLint rule to extract classes to styled components (published)          |
 | [packages/prettier-plugin](packages/prettier-plugin) | **@styled-cva/prettier-plugin** – Prettier plugin to normalize and multi-line `tw` templates (published) |
-| [packages/biome-plugin](packages/biome-plugin)   | **@styled-cva/biome-plugin** – Biome GritQL diagnostics for `tw` templates (published)          |
-| [docs](docs)                                     | **@styled-cva/docs** – documentation site (private)                                               |
+| [packages/biome-plugin](packages/biome-plugin)       | **@styled-cva/biome-plugin** – Biome GritQL diagnostics for `tw` templates (published)                   |
+| [docs](docs)                                         | **@styled-cva/docs** – documentation site (private)                                                      |
 
 ## Development
 
@@ -100,24 +100,24 @@ bun run dev
 
 ## Scripts
 
-| Script                          | Description                                                          |
-| ------------------------------- | -------------------------------------------------------------------- |
-| `bun run build`                 | Build all packages (core, react, solid, vue, eslint-plugin, prettier-plugin, biome-plugin) and docs |
-| `bun run dev`                   | Start docs site (Next.js)                                            |
-| `bun run test`                  | Run tests in packages that have a test script                        |
-| `bun run lint`                  | Lint packages                                                        |
-| `bun run format`                | Format with Prettier                                                 |
-| `bun run clean`                 | Remove build output for all packages                                 |
-| `bun run bump:patch`            | Bump patch version(s) for package(s) (supports glob filter)          |
-| `bun run changeset`             | Add a changeset (describe a release)                                 |
-| `bun run version`               | Bump versions and update CHANGELOGs from changesets                  |
-| `bun run release`               | Build and publish all versioned packages                             |
-| `bun run release:react`         | Build and publish @styled-cva/react                                  |
-| `bun run release:solid`         | Build and publish @styled-cva/solid                                  |
-| `bun run release:vue`           | Build and publish @styled-cva/vue                                    |
-| `bun run release:eslint-plugin` | Build and publish @styled-cva/eslint-plugin                          |
-| `bun run release:prettier-plugin` | Build and publish @styled-cva/prettier-plugin                      |
-| `bun run release:biome-plugin`  | Publish @styled-cva/biome-plugin (no build — ships `.grit` files)    |
+| Script                            | Description                                                                                         |
+| --------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `bun run build`                   | Build all packages (core, react, solid, vue, eslint-plugin, prettier-plugin, biome-plugin) and docs |
+| `bun run dev`                     | Start docs site (Next.js)                                                                           |
+| `bun run test`                    | Run tests in packages that have a test script                                                       |
+| `bun run lint`                    | Lint packages                                                                                       |
+| `bun run format`                  | Format with Prettier                                                                                |
+| `bun run clean`                   | Remove build output for all packages                                                                |
+| `bun run bump:patch`              | Bump patch version(s) for package(s) (supports glob filter)                                         |
+| `bun run changeset`               | Add a changeset (describe a release)                                                                |
+| `bun run version`                 | Bump versions and update CHANGELOGs from changesets                                                 |
+| `bun run release`                 | Build and publish all versioned packages                                                            |
+| `bun run release:react`           | Build and publish @styled-cva/react                                                                 |
+| `bun run release:solid`           | Build and publish @styled-cva/solid                                                                 |
+| `bun run release:vue`             | Build and publish @styled-cva/vue                                                                   |
+| `bun run release:eslint-plugin`   | Build and publish @styled-cva/eslint-plugin                                                         |
+| `bun run release:prettier-plugin` | Build and publish @styled-cva/prettier-plugin                                                       |
+| `bun run release:biome-plugin`    | Publish @styled-cva/biome-plugin (no build — ships `.grit` files)                                   |
 
 Versioning uses [Changesets](https://github.com/changesets/changesets). See [RELEASING.md](RELEASING.md) for the full workflow.
 

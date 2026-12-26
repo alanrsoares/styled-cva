@@ -1,68 +1,67 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import tw, { cn } from '@styled-cva/vue'
+import tw, { cn } from "@styled-cva/vue";
+import { ref } from "vue";
 
-const selectedVariant = ref<'primary' | 'secondary' | 'ghost'>('primary')
+const selectedVariant = ref<"primary" | "secondary" | "ghost">("primary");
 
 // --- Basic styled components (tagged template) ---
-const Section = tw.section`flex flex-col gap-4 p-6 rounded-xl bg-[#1a1a1a] border border-[#333]`
-const SectionTitle = tw.h2`text-lg font-semibold m-0 text-white`
-const SectionDesc = tw.p`text-sm text-[#888] m-0`
-const Row = tw.div`flex flex-wrap items-center gap-3`
-const Code = tw.code`text-xs bg-[#0d0d0d] text-[#a5d6ff] px-2 py-1 rounded font-mono`
+const Section = tw.section`flex flex-col gap-4 p-6 rounded-xl bg-[#1a1a1a] border border-[#333]`;
+const SectionTitle = tw.h2`text-lg font-semibold m-0 text-white`;
+const SectionDesc = tw.p`text-sm text-[#888] m-0`;
+const Row = tw.div`flex flex-wrap items-center gap-3`;
+const Code = tw.code`text-xs bg-[#0d0d0d] text-[#a5d6ff] px-2 py-1 rounded font-mono`;
 const WithStyleBadge = tw.span`text-[10px] uppercase text-[#888]`.withStyle({
-  letterSpacing: '0.12em',
-})
+  letterSpacing: "0.12em",
+});
 
 // --- CVA: Button with $variant and $size (intrinsic shorthand uses same config) ---
 const buttonBase =
-  'font-medium rounded-lg border border-transparent cursor-pointer transition-colors focus:outline-2 focus:outline-[#646cff] focus:outline-offset-2'
+  "font-medium rounded-lg border border-transparent cursor-pointer transition-colors focus:outline-2 focus:outline-[#646cff] focus:outline-offset-2";
 
 const buttonCvaConfig = {
   variants: {
     $variant: {
-      primary: 'bg-[#646cff] text-white hover:bg-[#535bf2] border-[#646cff]',
-      secondary: 'bg-[#333] text-white hover:bg-[#444] border-[#444]',
-      ghost: 'bg-transparent text-[#888] hover:bg-[#222] hover:text-white border-transparent',
+      primary: "bg-[#646cff] text-white hover:bg-[#535bf2] border-[#646cff]",
+      secondary: "bg-[#333] text-white hover:bg-[#444] border-[#444]",
+      ghost: "bg-transparent text-[#888] hover:bg-[#222] hover:text-white border-transparent",
     },
     $size: {
-      sm: 'text-sm px-3 py-1.5',
-      md: 'text-base px-4 py-2',
-      lg: 'text-lg px-5 py-2.5',
+      sm: "text-sm px-3 py-1.5",
+      md: "text-base px-4 py-2",
+      lg: "text-lg px-5 py-2.5",
     },
   },
   defaultVariants: {
-    $variant: 'primary',
-    $size: 'md',
+    $variant: "primary",
+    $size: "md",
   } as const,
   compoundVariants: [
     {
-      $variant: 'primary',
-      $size: 'lg',
-      class:
-        'ring-2 ring-[#646cff]/60 ring-offset-2 ring-offset-[#1a1a1a]',
+      $variant: "primary",
+      $size: "lg",
+      class: "ring-2 ring-[#646cff]/60 ring-offset-2 ring-offset-[#1a1a1a]",
     } as const,
   ],
-}
+};
 
-const Button = tw.button.cva(buttonBase, buttonCvaConfig)
-const ShorthandButton = tw.button(buttonBase, buttonCvaConfig)
-const CustomButton = tw(Button)`text-red-400`
+const Button = tw.button.cva(buttonBase, buttonCvaConfig);
+const ShorthandButton = tw.button(buttonBase, buttonCvaConfig);
+const CustomButton = tw(Button)`text-red-400`;
 
 // --- withProps: pre-configured buttons (default variant + type) ---
 const PrimaryButton = Button.withProps({
-  type: 'button',
-  $variant: 'primary',
-  $size: 'md',
-})
+  type: "button",
+  $variant: "primary",
+  $size: "md",
+});
 const SecondaryButton = Button.withProps({
-  type: 'button',
-  $variant: 'secondary',
-  $size: 'md',
-})
+  type: "button",
+  $variant: "secondary",
+  $size: "md",
+});
 
 // --- Polymorphic: same Button, render as <a> via $as ---
-const Link = tw.a`font-medium text-[#646cff] no-underline hover:text-[#535bf2] hover:underline`
+const Link = tw.a`font-medium text-[#646cff] no-underline hover:text-[#535bf2] hover:underline`;
 </script>
 
 <template>

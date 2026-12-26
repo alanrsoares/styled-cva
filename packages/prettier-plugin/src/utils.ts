@@ -1,10 +1,10 @@
 export {
+  type FormatOptions,
+  type FormatResult,
   formatClassQuasi,
   getIndentBefore,
   makeIndent,
   normalizeClasses,
   tokenizeClasses,
   wrapClassesToWidth,
-  type FormatOptions,
-  type FormatResult,
 } from "@styled-cva/core/formatting";

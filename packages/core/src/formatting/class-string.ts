@@ -1,5 +1,4 @@
-export const tokenizeClasses = (s: string): string[] =>
-  s.split(/\s+/).filter(Boolean);
+export const tokenizeClasses = (s: string): string[] => s.split(/\s+/).filter(Boolean);
 
 export const normalizeClasses = (s: string) => tokenizeClasses(s).join(" ");
 
@@ -15,10 +14,7 @@ export function getIndentBefore(text: string, offset: number): number {
   return indent;
 }
 
-export function wrapClassesToWidth(
-  classes: string[],
-  maxWidth: number,
-): string[] {
+export function wrapClassesToWidth(classes: string[], maxWidth: number): string[] {
   if (maxWidth <= 0) return classes.slice();
   const lines: string[] = [];
   let current = "";
@@ -38,11 +34,7 @@ export function wrapClassesToWidth(
   return lines;
 }
 
-export function makeIndent(
-  width: number,
-  useTabs: boolean,
-  tabWidth: number,
-): string {
+export function makeIndent(width: number, useTabs: boolean, tabWidth: number): string {
   if (useTabs) {
     const tabs = Math.floor(width / tabWidth);
     const spaces = width % tabWidth;
@@ -79,16 +71,8 @@ export function formatClassQuasi(
   }
 
   const innerIndentWidth = baseIndent + options.tabWidth;
-  const innerIndent = makeIndent(
-    innerIndentWidth,
-    options.useTabs,
-    options.tabWidth,
-  );
-  const closingIndent = makeIndent(
-    baseIndent,
-    options.useTabs,
-    options.tabWidth,
-  );
+  const innerIndent = makeIndent(innerIndentWidth, options.useTabs, options.tabWidth);
+  const closingIndent = makeIndent(baseIndent, options.useTabs, options.tabWidth);
   const maxLineWidth = Math.max(1, options.printWidth - innerIndentWidth);
   const lines = wrapClassesToWidth(classes, maxLineWidth);
   const body = lines.map((l) => `${innerIndent}${l}`).join("\n");

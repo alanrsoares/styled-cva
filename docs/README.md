@@ -94,7 +94,7 @@ const client = new Client({
 });
 
 const transport = new StreamableHTTPClientTransport(
-  new URL("https://styled-cva.vercel.app/api/mcp")
+  new URL("https://styled-cva.vercel.app/api/mcp"),
   // Or use 'http://localhost:3000/api/mcp' for local development
 );
 

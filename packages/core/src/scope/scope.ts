@@ -17,10 +17,7 @@ export const scopeOf = (component: any): Scope<any> =>
   component[scopeKey] ?? { names: [], defaults: {} };
 
 /** The variants that `props` sets. `undefined` counts as not set. */
-export const setVariants = (
-  names: readonly string[],
-  props: Variants,
-): Variants => {
+export const setVariants = (names: readonly string[], props: Variants): Variants => {
   const result: Variants = {};
   for (const name of names) {
     // One read for each name: in Solid and Vue a read is tracked.
@@ -40,11 +37,7 @@ export const createScope = <Context>(
   const inner = scopeOf(element);
   const outer = scopeOf(root ?? true);
   const names = [
-    ...new Set([
-      ...inner.names,
-      ...outer.names,
-      ...Object.keys(config.variants ?? {}),
-    ]),
+    ...new Set([...inner.names, ...outer.names, ...Object.keys(config.variants ?? {})]),
   ];
   const defaults = {
     ...inner.defaults,

@@ -1,7 +1,7 @@
 /// <reference types="vitest" />
 
-import { resolve } from "path";
 import react from "@vitejs/plugin-react";
+import { resolve } from "path";
 import { defineConfig } from "vitest/config";
 
 // https://vitejs.dev/config/

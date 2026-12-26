@@ -1,17 +1,5 @@
-import {
-  scopeOf,
-  setVariants,
-  type Scope,
-  type Variants,
-} from "@styled-cva/core/scope";
-import {
-  computed,
-  defineComponent,
-  h,
-  inject,
-  provide,
-  type InjectionKey,
-} from "vue";
+import { type Scope, scopeOf, setVariants, type Variants } from "@styled-cva/core/scope";
+import { computed, defineComponent, h, type InjectionKey, inject, provide } from "vue";
 
 export type VariantsContext = InjectionKey<{ readonly value: Variants }>;
 

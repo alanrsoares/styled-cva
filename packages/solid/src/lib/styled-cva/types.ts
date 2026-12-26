@@ -9,8 +9,7 @@ export type FalseyValue = undefined | null | false;
 export type IsTwElement = { [isTwElement]: true };
 
 export type FlattenInterpolation<P> = ReadonlyArray<Interpolation<P>>;
-export type InterpolationValue =
-  string | number | FalseyValue | TailwindComponentInterpolation;
+export type InterpolationValue = string | number | FalseyValue | TailwindComponentInterpolation;
 
 export type Interpolation<P> =
   InterpolationValue | InterpolationFunction<P> | FlattenInterpolation<P>;
@@ -24,16 +23,12 @@ type TailwindComponentInterpolation = Pick<
 
 export type IntrinsicElementsKeys = keyof JSX.IntrinsicElements;
 
-type IsAny<T, True, False = never> = True | False extends (
-  T extends never ? True : False
-)
+type IsAny<T, True, False = never> = True | False extends (T extends never ? True : False)
   ? True
   : False;
 
 export type RemoveIndex<T> = {
-  [
-    K in keyof T as string extends K ? never : number extends K ? never : K
-  ]: T[K];
+  [K in keyof T as string extends K ? never : number extends K ? never : K]: T[K];
 };
 
 /**
@@ -76,10 +71,7 @@ type TailwindComponentPropsWith$As<
  * @template P The base solid props
  * @template O The props added with the template function.
  */
-export type TailwindComponent<
-  P extends object,
-  O extends object = {},
-> = IsTwElement &
+export type TailwindComponent<P extends object, O extends object = {}> = IsTwElement &
   TailwindComponentBase<P, O> &
   WithStyle<P, O> &
   WithProps<P, O>;
@@ -92,10 +84,8 @@ export type TailwindComponent<
  * @template P The base solid props
  * @template O The props added with the template function.
  */
-export interface TailwindComponentBase<
-  in out P extends object,
-  in out O extends object = {},
-> extends TailwindSolidComponent<TailwindPropHelper<P, O>> {
+export interface TailwindComponentBase<in out P extends object, in out O extends object = {}>
+  extends TailwindSolidComponent<TailwindPropHelper<P, O>> {
   // add our own fake call signature to implement the polymorphic '$as' prop
   (props: TailwindPropHelper<P, O> & { $as?: never | undefined }): JSX.Element;
 
@@ -112,10 +102,7 @@ export interface TailwindComponentBase<
  * @template P
  * @template O
  */
-export interface WithStyle<
-  in out P extends object,
-  in out O extends object = {},
-> {
+export interface WithStyle<in out P extends object, in out O extends object = {}> {
   withStyle: <S extends object = {}>(
     styles: JSX.CSSProperties | ((p: P & O & S) => JSX.CSSProperties),
   ) => TailwindComponent<P, O & S>;
@@ -129,16 +116,11 @@ export interface WithStyle<
  * @template P
  * @template O
  */
-export interface WithProps<
-  in out P extends object,
-  in out O extends object = {},
-> {
+export interface WithProps<in out P extends object, in out O extends object = {}> {
   /**
    * Sets default props. Props passed at the call site override them.
    */
-  withProps: (
-    defaultProps: Partial<TailwindPropHelper<P, O>>,
-  ) => TailwindComponent<P, O>;
+  withProps: (defaultProps: Partial<TailwindPropHelper<P, O>>) => TailwindComponent<P, O>;
 }
 
 /**
@@ -153,10 +135,7 @@ export type AnyTailwindComponent = TailwindComponent<any, any>;
  * @interface TemplateFunction
  * @template E
  */
-export interface TemplateFunction<
-  in out P extends object,
-  in out O extends object = {},
-> {
+export interface TemplateFunction<in out P extends object, in out O extends object = {}> {
   (template: TemplateStringsArray): TailwindComponent<P, O>;
   (
     template: TemplateStringsArray | InterpolationFunction<P & O>,
@@ -200,9 +179,7 @@ export type TailwindComponentAllInnerProps<C extends AnyTailwindComponent> =
   TailwindComponentInnerProps<C> & TailwindComponentInnerOtherProps<C>;
 
 export type IntrinsicElementsTemplateFunctionsMap = {
-  [RTag in keyof JSX.IntrinsicElements]: TemplateFunction<
-    JSX.IntrinsicElements[RTag]
-  >;
+  [RTag in keyof JSX.IntrinsicElements]: TemplateFunction<JSX.IntrinsicElements[RTag]>;
 };
 
 export interface TailwindInterface extends IntrinsicElementsTemplateFunctionsMap {
@@ -219,10 +196,7 @@ export interface TailwindInterface extends IntrinsicElementsTemplateFunctionsMap
    */
   <C extends TailwindComponent<any, any>>(
     component: C,
-  ): TemplateFunction<
-    TailwindComponentInnerProps<C>,
-    TailwindComponentInnerOtherProps<C>
-  >;
+  ): TemplateFunction<TailwindComponentInnerProps<C>, TailwindComponentInnerOtherProps<C>>;
   /**
    * A factory function that creates a styled component from a wrapped component
    *
@@ -253,9 +227,7 @@ export interface TailwindInterface extends IntrinsicElementsTemplateFunctionsMap
    * const StyledButton = tw.button("btn-base", { variants: { $variant: { primary: "…" } } });
    * ```
    */
-  <C extends keyof JSX.IntrinsicElements>(
-    component: C,
-  ): TemplateFunction<JSX.IntrinsicElements[C]>;
+  <C extends keyof JSX.IntrinsicElements>(component: C): TemplateFunction<JSX.IntrinsicElements[C]>;
 }
 
 export type ElementKey = keyof TailwindInterface;

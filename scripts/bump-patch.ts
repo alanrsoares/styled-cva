@@ -80,24 +80,21 @@ async function main(): Promise<void> {
     } else if (arg.startsWith("@styled-cva/")) {
       const slug = arg.replace("@styled-cva/", "");
       const pkgPath = join(packagesDir, slug);
-      if (await Bun.file(join(pkgPath, "package.json")).exists())
-        dirs = [pkgPath];
+      if (await Bun.file(join(pkgPath, "package.json")).exists()) dirs = [pkgPath];
       else {
         console.error("Package not found:", arg);
         process.exit(1);
       }
     } else if (isAbsolute(arg) || arg.startsWith("packages/")) {
       const pkgPath = isAbsolute(arg) ? arg : join(repoRoot, arg);
-      if (await Bun.file(join(pkgPath, "package.json")).exists())
-        dirs = [pkgPath];
+      if (await Bun.file(join(pkgPath, "package.json")).exists()) dirs = [pkgPath];
       else {
         console.error("Path not found:", arg);
         process.exit(1);
       }
     } else {
       const pkgPath = join(packagesDir, arg);
-      if (await Bun.file(join(pkgPath, "package.json")).exists())
-        dirs = [pkgPath];
+      if (await Bun.file(join(pkgPath, "package.json")).exists()) dirs = [pkgPath];
       else {
         console.error("Package not found:", arg);
         process.exit(1);

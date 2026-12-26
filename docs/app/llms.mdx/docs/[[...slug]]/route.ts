@@ -1,5 +1,5 @@
-import { getLLMText, getPageMarkdownUrl, source } from "@/lib/source";
 import { notFound } from "next/navigation";
+import { getLLMText, getPageMarkdownUrl, source } from "@/lib/source";
 
 export const revalidate = false;
 
@@ -15,7 +15,8 @@ export async function GET(_req: Request, { params }: RouteContext<"/llms.mdx/doc
   });
 }
 
-export const generateStaticParams = () => source.getPages().map((page) => ({
+export const generateStaticParams = () =>
+  source.getPages().map((page) => ({
     lang: page.locale,
     slug: getPageMarkdownUrl(page).segments,
   }));

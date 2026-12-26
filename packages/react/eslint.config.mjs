@@ -1,7 +1,7 @@
 import { fixupConfigRules } from "@eslint/compat";
 import eslint from "@eslint/js";
-import react from "eslint-plugin-react";
 import { defineConfig } from "eslint/config";
+import react from "eslint-plugin-react";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 

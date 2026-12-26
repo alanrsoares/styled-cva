@@ -1,8 +1,8 @@
-import { createMDX } from 'fumadocs-mdx/next';
+import { createMDX } from "fumadocs-mdx/next";
 
 const withMDX = createMDX();
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 /** @type {import('next').NextConfig} */
 const config = {
@@ -14,10 +14,7 @@ const config = {
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
-  transpilePackages: [
-    "@styled-cva/core",
-    "@styled-cva/react",
-  ],
+  transpilePackages: ["@styled-cva/core", "@styled-cva/react"],
   serverExternalPackages: ["twoslash", "typescript", "@typescript/vfs"],
 };
 

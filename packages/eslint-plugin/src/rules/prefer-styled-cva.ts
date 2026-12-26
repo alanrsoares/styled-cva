@@ -1,11 +1,6 @@
 import type { Rule, SourceCode } from "eslint";
 import type { Program } from "estree";
-import type {
-  JSXAttribute,
-  JSXElement,
-  JSXOpeningElement,
-  Node,
-} from "estree-jsx";
+import type { JSXAttribute, JSXElement, JSXOpeningElement, Node } from "estree-jsx";
 
 import { countClasses, generateName, normalizeClasses } from "./utils.js";
 
@@ -17,17 +12,14 @@ type AST = Program & {
 const isStringLiteral = (node: { type: string; value?: unknown }) =>
   node.type === "Literal" && typeof node.value === "string";
 
-const isStaticTemplateLiteral = (node: {
-  type: string;
-  expressions?: unknown[];
-}) => node.type === "TemplateLiteral" && node.expressions?.length === 0;
+const isStaticTemplateLiteral = (node: { type: string; expressions?: unknown[] }) =>
+  node.type === "TemplateLiteral" && node.expressions?.length === 0;
 
 const getClassString = (attr: JSXAttribute): string | null => {
   const { value } = attr;
   if (!value) return null;
 
-  if (value.type === "Literal" && typeof value.value === "string")
-    return value.value;
+  if (value.type === "Literal" && typeof value.value === "string") return value.value;
 
   if (value.type === "JSXExpressionContainer") {
     const { expression: expr } = value;
@@ -46,20 +38,14 @@ const getClassString = (attr: JSXAttribute): string | null => {
  * component is declared at module scope, so a name bound in an inner scope
  * would shadow it where the element is.
  */
-const collectExistingNames = (
-  scopeManager: SourceCode["scopeManager"],
-): Set<string> =>
+const collectExistingNames = (scopeManager: SourceCode["scopeManager"]): Set<string> =>
   new Set([
-    ...scopeManager.scopes.flatMap((scope) =>
-      scope.variables.map((v) => v.name),
-    ),
+    ...scopeManager.scopes.flatMap((scope) => scope.variables.map((v) => v.name)),
     ...scopeManager.globalScope!.through.map((ref) => ref.identifier.name),
   ]);
 
 /** Names bound or read at module scope, where the `tw` import goes. */
-const collectModuleNames = (
-  scopeManager: SourceCode["scopeManager"],
-): Set<string> => {
+const collectModuleNames = (scopeManager: SourceCode["scopeManager"]): Set<string> => {
   const global = scopeManager.globalScope!;
   const moduleScope = global.childScopes.find((c) => c.type === "module");
   return new Set([
@@ -123,8 +109,7 @@ const getDirectivesEnd = (ast: AST): number => {
 };
 
 const getLastImportEnd = (ast: AST) =>
-  ast.body.filter((n) => n.type === "ImportDeclaration").at(-1)?.range?.[1] ??
-  0;
+  ast.body.filter((n) => n.type === "ImportDeclaration").at(-1)?.range?.[1] ?? 0;
 
 const rule: Rule.RuleModule = {
   meta: {
@@ -165,24 +150,17 @@ const rule: Rule.RuleModule = {
     const ast = sourceCode.ast as AST;
     const existingNames = collectExistingNames(sourceCode.scopeManager);
     const existingTwName = findTwImportName(ast, importSource);
-    const twName =
-      existingTwName ??
-      freeName("tw", collectModuleNames(sourceCode.scopeManager));
+    const twName = existingTwName ?? freeName("tw", collectModuleNames(sourceCode.scopeManager));
 
     return {
       JSXAttribute(node: Rule.Node) {
         const attr = node as unknown as JSXAttribute & ASTNode;
-        if (
-          attr.name.type !== "JSXIdentifier" ||
-          attr.name.name !== "className"
-        )
-          return;
+        if (attr.name.type !== "JSXIdentifier" || attr.name.name !== "className") return;
 
         const classString = getClassString(attr);
         if (!classString || countClasses(classString) <= threshold) return;
 
-        const openingElement = attr.parent as unknown as JSXOpeningElement &
-          ASTNode;
+        const openingElement = attr.parent as unknown as JSXOpeningElement & ASTNode;
         if (openingElement.name.type !== "JSXIdentifier") return;
 
         const elementName = openingElement.name.name;
@@ -201,8 +179,7 @@ const rule: Rule.RuleModule = {
             const styledDecl = `const ${componentName} = ${twName}.${elementName}\`${normalizeClasses(classString)}\`;\n\n`;
             const importEnd = getLastImportEnd(ast) || getDirectivesEnd(ast);
             const insertionPoint =
-              findTopLevelStatement(attr)?.range?.[0] ??
-              (importEnd > 0 ? importEnd + 1 : 0);
+              findTopLevelStatement(attr)?.range?.[0] ?? (importEnd > 0 ? importEnd + 1 : 0);
 
             const fixes: Rule.Fix[] = [];
 
@@ -210,32 +187,19 @@ const rule: Rule.RuleModule = {
               const twImport = `import ${twName} from "${importSource}";`;
               fixes.push(
                 importEnd > 0
-                  ? fixer.insertTextAfterRange(
-                      [importEnd, importEnd],
-                      `\n${twImport}`,
-                    )
+                  ? fixer.insertTextAfterRange([importEnd, importEnd], `\n${twImport}`)
                   : fixer.insertTextBeforeRange([0, 0], `${twImport}\n\n`),
               );
             }
 
+            fixes.push(fixer.insertTextBeforeRange([insertionPoint, insertionPoint], styledDecl));
             fixes.push(
-              fixer.insertTextBeforeRange(
-                [insertionPoint, insertionPoint],
-                styledDecl,
-              ),
-            );
-            fixes.push(
-              fixer.replaceText(
-                openingElement.name as unknown as Rule.Node,
-                componentName,
-              ),
+              fixer.replaceText(openingElement.name as unknown as Rule.Node, componentName),
             );
 
             const attrIndex = openingElement.attributes.indexOf(attr as never);
-            const prevAttr = openingElement.attributes[attrIndex - 1] as
-              ASTNode | undefined;
-            const nextAttr = openingElement.attributes[attrIndex + 1] as
-              ASTNode | undefined;
+            const prevAttr = openingElement.attributes[attrIndex - 1] as ASTNode | undefined;
+            const nextAttr = openingElement.attributes[attrIndex + 1] as ASTNode | undefined;
 
             if (attrIndex > 0 && prevAttr?.range && attr.range) {
               fixes.push(fixer.removeRange([prevAttr.range[1], attr.range[1]]));
@@ -245,8 +209,7 @@ const rule: Rule.RuleModule = {
               fixes.push(fixer.remove(node));
             }
 
-            const jsxElement = openingElement.parent as unknown as JSXElement &
-              ASTNode;
+            const jsxElement = openingElement.parent as unknown as JSXElement & ASTNode;
             if (jsxElement.closingElement) {
               fixes.push(
                 fixer.replaceText(

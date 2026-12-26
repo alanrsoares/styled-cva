@@ -32,17 +32,12 @@ const preprocessWithBabel = async (
   }
 };
 
-const wrapParser = (
-  parser: Parser,
-  preprocessParser: "babel" | "babel-ts",
-): Parser => {
+const wrapParser = (parser: Parser, preprocessParser: "babel" | "babel-ts"): Parser => {
   const previousPreprocess = parser.preprocess;
   return {
     ...parser,
     async preprocess(text: string, options: PrettierOptions) {
-      const initial = previousPreprocess
-        ? await previousPreprocess(text, options as never)
-        : text;
+      const initial = previousPreprocess ? await previousPreprocess(text, options as never) : text;
       return preprocessWithBabel(initial, options, preprocessParser);
     },
   };
@@ -51,14 +46,8 @@ const wrapParser = (
 const plugin: Plugin = {
   parsers: {
     babel: wrapParser(prettierParserBabel.parsers.babel!, "babel"),
-    "babel-ts": wrapParser(
-      prettierParserBabel.parsers["babel-ts"]!,
-      "babel-ts",
-    ),
-    typescript: wrapParser(
-      prettierParserTypescript.parsers.typescript!,
-      "babel-ts",
-    ),
+    "babel-ts": wrapParser(prettierParserBabel.parsers["babel-ts"]!, "babel-ts"),
+    typescript: wrapParser(prettierParserTypescript.parsers.typescript!, "babel-ts"),
   },
 };
 

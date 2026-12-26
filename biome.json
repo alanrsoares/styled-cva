@@ -12,6 +12,12 @@
       "!!packages/biome-plugin/biome.json"
     ]
   },
+  "linter": {
+    "rules": {
+      "nursery": { "noUselessAssignment": "error" },
+      "suspicious": { "noUnusedExpressions": "error" }
+    }
+  },
   "overrides": [
     {
       "includes": [
@@ -57,8 +63,12 @@
           "nursery": {
             "noVueAsyncComputed": "error",
             "noVueLifecycleAfterAwait": "error",
+            "noVueMutatingProps": "error",
             "noVueSideEffectsInComputed": "error",
-            "noVueWatchAfterAwait": "error"
+            "noVueWatchAfterAwait": "error",
+            "useVueComputedPropertyReturn": "error",
+            "useVueDefaultProp": "error",
+            "useVueValidDefaultProp": "error"
           }
         }
       }

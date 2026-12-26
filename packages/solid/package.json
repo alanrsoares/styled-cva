@@ -24,7 +24,7 @@
     "clean": "rm -rf dist",
     "test": "vitest --run src",
     "typecheck": "bun check -p tsconfig.build.json && bun check",
-    "lint": "eslint src"
+    "lint": "eslint src --max-warnings 0"
   },
   "types": "dist/index.d.ts",
   "main": "dist/index.js",

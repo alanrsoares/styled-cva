@@ -25,7 +25,7 @@ Typed, styled-components-like libraries for Tailwind CSS, built on class-varianc
 - **Biome** for lint and format: `biome.base.json` is the shared base, `biome.json` holds the overrides of this repo.
 - **TypeScript** strict, from `tsconfig.base.json`. Name each flag that a package turns off, and why. No package turns one off.
 - **TypeScript 6 and 7** both read the source. `bun check` (TypeScript 7.1) does the typecheck, and tsup emits the declarations with TypeScript 6. Stay on 6 until tsup can emit with 7.
-- **ESLint** lints two places. `packages/solid` needs `solid/reactivity`: it finds a prop read outside a tracked scope, and Biome has no such rule. `examples/react` uses our plugin as a consumer does.
+- **ESLint** lints two places. `packages/solid` uses `eslint-plugin-solid`: its `solid/reactivity` rule finds a prop read outside a tracked scope, and Biome has no such rule. `examples/react` uses our plugin as a consumer does.
 - **Lefthook** installs the hooks on `bun install`: `pre-commit` formats and lints staged files, `commit-msg` runs commitlint, `pre-push` runs `bun run check`.
 
 ## Commands

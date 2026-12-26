@@ -26,7 +26,7 @@ Typed, styled-components-like libraries for Tailwind CSS, built on class-varianc
 - **TypeScript** strict, from `tsconfig.base.json`. Name each flag that a package turns off, and why. No package turns one off.
 - **TypeScript 6 and 7** both read the source. `bun check` (TypeScript 7.1) does the typecheck, and tsup emits the declarations with TypeScript 6. Stay on 6 until tsup can emit with 7.
 - **ESLint** lints two places. `packages/solid` uses `eslint-plugin-solid`: its `solid/reactivity` rule finds a prop read outside a tracked scope, and Biome has no such rule. `examples/react` uses our plugin as a consumer does.
-- **Lefthook** installs the hooks on `bun install`: `pre-commit` formats and lints staged files, `commit-msg` runs commitlint, `pre-push` runs `bun run check`.
+- **Lefthook** installs the hooks on `bun install`: `pre-commit` formats and lints staged files, `commit-msg` removes AI co-author trailers and runs commitlint, `pre-push` runs `bun run check`.
 
 ## Commands
 
@@ -34,7 +34,6 @@ Typed, styled-components-like libraries for Tailwind CSS, built on class-varianc
 - `bun run lint:fix`, `bun run typecheck`, `bun run test`, `bun run build`: one part at a time.
 - `bun run check:packaging`: needs a build. It packs each package as a release does, then loads every entry point in Node.
 - `bun run docs`: the docs site, in dev mode.
-
 - `bun run build:examples`, `bun run check:eslint`, `bun run docs:build`: the other parts of the gate. The docs build also typechecks the code samples on the home page.
 - One test file: `bun test src/x.spec.ts` or, in an adapter, `bunx vitest --run src/x.spec.tsx`, from the package directory.
 - At the repo root, `bun check` runs the `check` script. For the type checker, use `bun check --no-script -p packages/solid`.
@@ -63,13 +62,13 @@ Conventional Commits, and the scope is required: a folder name in `packages/`, o
 ## PRs
 
 - A change to a published package needs a changeset: `bun run changeset`. If it needs no release, run `bunx changeset --empty`.
-- The required check is "Typecheck, lint, test".
+- CI must be green before a merge. Its check is "Typecheck, lint, test". GitHub does not enforce it here: `main` has no branch protection.
 - Do not commit a change to `docs/next-env.d.ts`: Next.js writes it, and `dev` and `build` write different paths.
 
 ## Releases
 
-- A merge to `main` opens or updates the pull request "chore(release): version packages". GitHub can hold CI on that pull request: approve the run by hand.
-- When it merges, `release.yml` publishes every version that is not on npm, with OIDC and provenance, then makes the tags and the GitHub releases. No npm token exists.
+- When a changeset that names a package reaches `main`, `release.yml` opens or updates the pull request "chore(release): version packages". An empty changeset waits for the next one. GitHub can hold CI on that pull request: approve the run by hand.
+- When it merges, `release.yml` publishes every version that is not on npm, with OIDC and provenance, then makes the tags and the GitHub releases. It uses no npm token.
 - Retry a failed publish with a manual run of the Release workflow. It skips what is on npm.
 - Publish the first version of a new package from a clean `main` with `bun run release`. Then add its trusted publisher on npmjs.com (workflow `release.yml`).
 

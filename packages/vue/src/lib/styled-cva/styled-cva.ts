@@ -360,6 +360,7 @@ const createCvaImpl =
       ) => DefineComponent<Props>;
     };
 
+    // `unknown`: TypeScript cannot relate the inner component to `DefineComponent<Props>`.
     ComponentWithProps.withProps = ((defaultProps: any) => {
       const ComponentWithDefaultProps = defineComponent({
         name: `${WithVariants.name}.withProps`,

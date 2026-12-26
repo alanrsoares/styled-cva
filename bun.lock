@@ -115,7 +115,7 @@
     },
     "packages/core": {
       "name": "@styled-cva/core",
-      "version": "0.10.0",
+      "version": "0.10.1",
       "dependencies": {
         "cn": "^0.5.2",
       },
@@ -129,7 +129,7 @@
     },
     "packages/eslint-plugin": {
       "name": "@styled-cva/eslint-plugin",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "devDependencies": {
         "@types/bun": "catalog:",
         "@types/eslint": "^9.6.1",
@@ -146,7 +146,7 @@
     },
     "packages/prettier-plugin": {
       "name": "@styled-cva/prettier-plugin",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@styled-cva/core": "workspace:^",
       },
@@ -162,7 +162,7 @@
     },
     "packages/react": {
       "name": "@styled-cva/react",
-      "version": "0.10.0",
+      "version": "0.10.1",
       "dependencies": {
         "@styled-cva/core": "workspace:^",
       },
@@ -206,7 +206,7 @@
     },
     "packages/solid": {
       "name": "@styled-cva/solid",
-      "version": "0.9.0",
+      "version": "0.9.1",
       "dependencies": {
         "@styled-cva/core": "workspace:^",
       },

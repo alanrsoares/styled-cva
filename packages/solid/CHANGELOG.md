@@ -1,5 +1,13 @@
 # @styled-cva/solid
 
+## 0.9.1
+
+### Patch Changes
+
+- e22ee7e: Accept `solid-js` 1 only: the peer range is now `^1.8.0`, not `>=1.8.0`. This package imports `solid-js/web`, which Solid 2 does not have, so an install with Solid 2 gave an error at the first import.
+- Updated dependencies [a4c48a4]
+  - @styled-cva/core@0.10.1
+
 ## 0.9.0
 
 ### Minor Changes

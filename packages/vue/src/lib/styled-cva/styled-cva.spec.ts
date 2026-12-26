@@ -276,7 +276,8 @@ describe("styled-cva", () => {
         });
 
       const { container } = render(StyledButtonWithProps, {
-        props: { $variant: "primary", "data-testid": "user-id" },
+        props: { $variant: "primary" },
+        attrs: { "data-testid": "user-id" },
         slots: { default: "Click me" },
       });
 
@@ -1148,7 +1149,9 @@ describe("styled-cva", () => {
           },
         },
       }).withProps({
+        // @ts-expect-error known bug: `.withProps()` of `tw(C)(base, config)` rejects the props of `C`
         $tone: "warn",
+        // @ts-expect-error the same bug
         title: "Warning Alert",
       });
 

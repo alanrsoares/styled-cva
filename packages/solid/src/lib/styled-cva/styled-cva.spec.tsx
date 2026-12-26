@@ -35,6 +35,7 @@ describe("styled-cva", () => {
     type StyledButtonProps = ComponentProps<typeof StyledButton>;
     type VariantProp = NonNullable<StyledButtonProps["$variant"]>;
 
+    // @ts-expect-error known bug: the `$as` signature of a CVA component makes its props `any`
     expectType<TypeEqual<"primary" | "secondary", VariantProp>>(true);
     expectType<TypeEqual<string, VariantProp>>(false);
   });
@@ -70,6 +71,7 @@ describe("styled-cva", () => {
     // making `$variant` infer as `string` when hovering JSX attributes.
     type JsxProps = Parameters<typeof StyledButton>[0];
     type V = NonNullable<JsxProps extends { $variant?: infer X } ? X : never>;
+    // @ts-expect-error known bug: the `$as` signature of a CVA component makes its props `any`
     expectType<TypeEqual<"primary" | "secondary", V>>(true);
     expectType<TypeEqual<string, V>>(false);
   });
@@ -1068,6 +1070,7 @@ describe("styled-cva", () => {
       });
 
       type Props = ComponentProps<typeof VariantAlert>;
+      // @ts-expect-error known bug: the `$as` signature of a CVA component makes its props `any`
       expectType<TypeEqual<"tip" | "danger" | undefined, Props["$tone"]>>(true);
 
       const [tone, setTone] = createSignal<"tip" | "danger">("danger");

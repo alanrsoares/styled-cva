@@ -379,7 +379,7 @@ const createCvaImpl =
       (ComponentWithDefaultProps as any)[scopeKey] = scopeWithProps(WithVariants, defaultProps);
 
       return ComponentWithDefaultProps;
-    }) as typeof ComponentWithProps.withProps;
+    }) as unknown as typeof ComponentWithProps.withProps;
 
     return ComponentWithProps;
   };

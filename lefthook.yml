@@ -1,14 +1,21 @@
 pre-commit:
-  parallel: true
-  commands:
-    build:
-      run: bun run build
-    lint:
-      run: bun run lint
-    test:
-      run: bun run test
+  jobs:
+    - name: biome
+      run: bunx biome check --write --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
 
 commit-msg:
-  commands:
-    commitlint:
+  piped: true
+  jobs:
+    - name: strip AI co-author trailers
+      run: |
+        tmp="$(mktemp)"
+        grep -viE '^co-authored-by:.*(cursoragent|cursor\.com|openai|anthropic|copilot|claude|chatgpt)' {1} >"$tmp"
+        mv "$tmp" {1}
+    - name: commitlint
       run: bunx commitlint --edit {1}
+
+pre-push:
+  jobs:
+    - name: check
+      run: bun run check

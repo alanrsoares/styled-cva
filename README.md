@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/prettier/prettier"><img alt="code style: prettier" src="https://img.shields.io/badge/code_style-prettier-ff69b4.svg" /></a>
+  <a href="https://biomejs.dev"><img alt="Checked with Biome" src="https://img.shields.io/badge/Checked_with-Biome-60a5fa?style=flat&logo=biome" /></a>
   <a href="https://github.com/alanrsoares/styled-cva"><img alt="License" src="https://img.shields.io/github/license/alanrsoares/styled-cva" /></a>
   <a href="https://www.npmjs.com/package/@styled-cva/react"><img alt="Types" src="https://img.shields.io/npm/types/@styled-cva/react" /></a>
   <a href="https://www.npmjs.com/package/@styled-cva/react" rel="nofollow"><img src="https://img.shields.io/npm/v/@styled-cva/react.svg?sanitize=true"></a>
@@ -56,7 +56,7 @@ const Button = tw.button`bg-blue-500 text-white font-bold py-2 px-4 rounded`;
 
 ### Preact
 
-`@styled-cva/react` runs on [Preact](https://preactjs.com/) via the standard `preact/compat` bundler alias — no styled-cva code changes required. See [Getting Started → Preact](docs/app/getting-started/page.mdx#preact) for Vite, Webpack, and Next.js snippets.
+`@styled-cva/react` runs on [Preact](https://preactjs.com/) via the standard `preact/compat` bundler alias — no styled-cva code changes required. See [Getting Started → Preact](docs/content/docs/getting-started.mdx#preact) for Vite, Webpack, and Next.js snippets.
 
 ### Agent skill (Claude Code)
 
@@ -88,36 +88,27 @@ The skill updates when you run `/plugin marketplace update styled-cva`.
 
 ## Development
 
-**Requirements:** [Bun](https://bun.sh) (or Node ≥20), recommended via `packageManager` in root `package.json`.
+**Requirements:** [Bun](https://bun.sh), at the version in `packageManager` in the root `package.json`.
 
 ```bash
 bun install
-bun run build
-bun run test
-bun run lint
-bun run dev
+bun run check
+bun run docs
 ```
 
 ## Scripts
 
-| Script                            | Description                                                                                         |
-| --------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `bun run build`                   | Build all packages (core, react, solid, vue, eslint-plugin, prettier-plugin, biome-plugin) and docs |
-| `bun run dev`                     | Start docs site (Next.js)                                                                           |
-| `bun run test`                    | Run tests in packages that have a test script                                                       |
-| `bun run lint`                    | Lint packages                                                                                       |
-| `bun run format`                  | Format with Prettier                                                                                |
-| `bun run clean`                   | Remove build output for all packages                                                                |
-| `bun run bump:patch`              | Bump patch version(s) for package(s) (supports glob filter)                                         |
-| `bun run changeset`               | Add a changeset (describe a release)                                                                |
-| `bun run version`                 | Bump versions and update CHANGELOGs from changesets                                                 |
-| `bun run release`                 | Build and publish all versioned packages                                                            |
-| `bun run release:react`           | Build and publish @styled-cva/react                                                                 |
-| `bun run release:solid`           | Build and publish @styled-cva/solid                                                                 |
-| `bun run release:vue`             | Build and publish @styled-cva/vue                                                                   |
-| `bun run release:eslint-plugin`   | Build and publish @styled-cva/eslint-plugin                                                         |
-| `bun run release:prettier-plugin` | Build and publish @styled-cva/prettier-plugin                                                       |
-| `bun run release:biome-plugin`    | Publish @styled-cva/biome-plugin (no build — ships `.grit` files)                                   |
+| Script              | Description                                                                     |
+| ------------------- | ------------------------------------------------------------------------------- |
+| `bun run check`     | The gate that CI runs: build, lint, typecheck, tests, examples, docs, packaging |
+| `bun run build`     | Build all packages                                                              |
+| `bun run lint`      | Lint and check the format with Biome                                            |
+| `bun run lint:fix`  | Fix what Biome can fix                                                          |
+| `bun run typecheck` | Check the types of the packages, their specs and the docs site                  |
+| `bun run test`      | Run all tests                                                                   |
+| `bun run docs`      | Start the docs site (Next.js)                                                   |
+| `bun run clean`     | Remove the build output of all packages                                         |
+| `bun run changeset` | Describe a change for the next release                                          |
 
 Versioning uses [Changesets](https://github.com/changesets/changesets). See [RELEASING.md](RELEASING.md) for the full workflow.
 

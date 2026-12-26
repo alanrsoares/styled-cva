@@ -4,7 +4,7 @@
 
 # styled-cva Documentation
 
-This directory contains the Nextra documentation site for styled-cva.
+The documentation site of styled-cva: [Fumadocs](https://fumadocs.dev) on Next.js. Vercel deploys it.
 
 ## Development
 
@@ -13,7 +13,7 @@ To start the development server:
 ```bash
 bun dev
 # or from repo root
-bun run --filter @styled-cva/docs dev
+bun run docs
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -23,9 +23,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 To build the documentation site:
 
 ```bash
-bun build
+bun run build
 # or from repo root
-bun run --filter @styled-cva/docs build
+bun run docs:build
 ```
 
 ## Start Production Server
@@ -40,21 +40,20 @@ bun run --filter @styled-cva/docs start
 
 ## Project Structure
 
-- `app/` - Next.js app directory with MDX pages
-- `public/` - Static assets (images, icons, etc.)
-- `next.config.mjs` - Next.js and Nextra configuration
-- `theme.config.tsx` - Nextra theme configuration
-- `mdx-components.jsx` - Custom MDX components
+- `content/docs/` - The pages, as MDX files. `meta.json` has their order
+- `app/` - Next.js routes, layouts and styles
+- `lib/` - Site helpers and the MCP server
+- `public/` - Static assets
+- `source.config.ts` - Fumadocs MDX configuration
+- `mdx-components.tsx` - Custom MDX components
 
 ## Adding New Pages
 
-Create new `.mdx` files in the `app/` directory. The file structure determines the URL:
+1. Add an `.mdx` file with a `title` to `content/docs/`. `content/docs/testing.mdx` becomes `/docs/testing`.
+2. Add its name to `content/docs/meta.json`.
+3. Add it to `DOCS_PAGES` in `lib/mcp-server.ts`, so that MCP clients see it.
 
-- `app/page.mdx` → `/`
-- `app/getting-started/page.mdx` → `/getting-started`
-- `app/api/page.mdx` → `/api`
-
-Update `app/_meta.js` to control the sidebar navigation order and titles.
+The build typechecks each code block with the `twoslash` flag.
 
 ## MCP Docs Server
 
@@ -69,11 +68,7 @@ The MCP server is available at:
 
 ### Available Resources
 
-The server exposes the following documentation pages as MCP resources:
-
-- `styled-cva://docs/introduction` - Introduction page
-- `styled-cva://docs/getting-started` - Getting Started guide
-- `styled-cva://docs/api` - API Reference
+The server exposes each page in `DOCS_PAGES` (`lib/mcp-server.ts`) as a resource, for example `styled-cva://docs/getting-started`.
 
 ### Available Tools
 
@@ -120,20 +115,4 @@ const result = await client.callTool({
   arguments: { query: "button" },
 });
 console.log(result);
-```
-
-### Adding New Pages to MCP
-
-When you add a new documentation page, update the `DOCS_PAGES` array in `lib/mcp-server.ts` to include it in the MCP server:
-
-```typescript
-export const DOCS_PAGES = [
-  // ... existing pages
-  {
-    path: "new-page/page.mdx",
-    route: "/new-page",
-    title: "New Page",
-    resource: "styled-cva://docs/new-page",
-  },
-];
 ```

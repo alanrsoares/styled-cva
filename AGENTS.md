@@ -37,7 +37,7 @@ Typed, styled-components-like libraries for Tailwind CSS, built on class-varianc
 
 - `bun run build:examples`, `bun run check:eslint`, `bun run docs:build`: the other parts of the gate. The docs build also typechecks the code samples on the home page.
 - One test file: `bun test src/x.spec.ts` or, in an adapter, `bunx vitest --run src/x.spec.tsx`, from the package directory.
-- At the repo root, `bun check` runs the `check` script. For the type checker, use `bun check --no-script`.
+- At the repo root, `bun check` runs the `check` script. For the type checker, use `bun check --no-script -p packages/solid`.
 
 ## Quality bar
 

@@ -81,6 +81,7 @@ The skill updates when you run `/plugin marketplace update styled-cva`.
 | [packages/react](packages/react)                     | **@styled-cva/react** – React adapter (published)                                                        |
 | [packages/solid](packages/solid)                     | **@styled-cva/solid** – Solid adapter (published)                                                        |
 | [packages/vue](packages/vue)                         | **@styled-cva/vue** – Vue adapter (published)                                                            |
+| [packages/rescript](packages/rescript)               | **@styled-cva/rescript** – ReScript bindings for the React adapter (published)                           |
 | [packages/eslint-plugin](packages/eslint-plugin)     | **@styled-cva/eslint-plugin** – ESLint rule to extract classes to styled components (published)          |
 | [packages/prettier-plugin](packages/prettier-plugin) | **@styled-cva/prettier-plugin** – Prettier plugin to normalize and multi-line `tw` templates (published) |
 | [packages/biome-plugin](packages/biome-plugin)       | **@styled-cva/biome-plugin** – Biome GritQL diagnostics for `tw` templates (published)                   |

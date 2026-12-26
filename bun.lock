@@ -162,7 +162,7 @@
     },
     "packages/react": {
       "name": "@styled-cva/react",
-      "version": "0.10.1",
+      "version": "0.10.2",
       "dependencies": {
         "@styled-cva/core": "workspace:^",
       },
@@ -206,7 +206,7 @@
     },
     "packages/solid": {
       "name": "@styled-cva/solid",
-      "version": "0.9.1",
+      "version": "0.10.0",
       "dependencies": {
         "@styled-cva/core": "workspace:^",
       },
@@ -234,7 +234,7 @@
     },
     "packages/vue": {
       "name": "@styled-cva/vue",
-      "version": "0.9.0",
+      "version": "0.9.1",
       "dependencies": {
         "@styled-cva/core": "workspace:^",
       },

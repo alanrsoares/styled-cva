@@ -1769,6 +1769,28 @@ describe("styled-cva", () => {
       expect(Wrapped).toBeDefined();
     });
 
+    it("takes each prop of a component with loose props in the curried forms", () => {
+      const Loose = ({ className, title }: Record<string, any>) => (
+        <b className={className} title={title} />
+      );
+      const Called = tw(Loose)("p-1", { variants: { $on: "ring-2" } });
+      const Cva = tw(Loose).cva("p-1", { variants: { $on: "ring-2" } });
+      const Titled = Cva.withProps({ title: "t" });
+      const { container } = render(
+        <>
+          <Called title="t" $on />
+          <Titled $on />
+        </>,
+      );
+      expect(container.innerHTML).toBe('<b class="p-1 ring-2" title="t"></b>'.repeat(2));
+      // @ts-expect-error `$on` is a boolean
+      expectType(<Called title="t" $on="yes" />);
+      // @ts-expect-error `$on` is a boolean
+      Cva.withProps({ $on: "yes" });
+      // @ts-expect-error `$on` is a boolean
+      expectType(<Titled $on="yes" />);
+    });
+
     it("takes the variants of the wrapped component in withProps", () => {
       const Box = tw.div<{
         $size?: "sm" | "lg";

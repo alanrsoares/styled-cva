@@ -151,7 +151,10 @@ type ValidWithProps<P, T> = ValidElementProps<P> & {
 type CVAComponent<P, T> = DefineComponent<P & VariantProps<ReturnType<CVA<T>>> & StyledExtension> &
   IsTwElement;
 
-export type ComponentCVAWithPropsReturn<P, T> = CVAComponent<P, T> & {
+// `D` is the props that `withProps` takes. It is `P`, except for a component that
+// takes each prop: the props of a `DefineComponent` cannot have both that index
+// signature and the values of the variants, so `P` does not have it.
+export type ComponentCVAWithPropsReturn<P, T, D = P> = CVAComponent<P, T> & {
   /**
    * Sets default props for the component. User-provided props will override these defaults.
    *
@@ -179,9 +182,9 @@ export type ComponentCVAWithPropsReturn<P, T> = CVAComponent<P, T> & {
    * <StyledButton>Click me</StyledButton>
    * ```
    */
-  withProps: <DefaultProps extends ValidWithProps<P, T>>(
+  withProps: <DefaultProps extends ValidWithProps<D, T>>(
     defaultProps: DefaultProps & {
-      [K in Exclude<keyof DefaultProps, keyof ValidWithProps<P, T>>]?: never;
+      [K in Exclude<keyof DefaultProps, keyof ValidWithProps<D, T>>]?: never;
     },
   ) => CVAComponent<P, T>;
 };
@@ -237,10 +240,10 @@ type StyledSchema<T, R> = PartSchema<T, R, VariantsOf<R>>;
 export interface ComponentCVAFunction<in out P extends object, in out O extends object = object> {
   <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
-  ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
+  ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>, P & O>;
   cva: <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
-  ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
+  ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>, P & O>;
 }
 
 // Template signatures first: a tagged template must not match the CVA call,

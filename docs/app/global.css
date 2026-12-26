@@ -64,7 +64,9 @@ html {
 }
 
 html > body[data-scroll-locked] {
+  /* biome-ignore lint/complexity/noImportantStyles: beats the inline styles that the scroll lock sets */
   margin-right: 0px !important;
+  /* biome-ignore lint/complexity/noImportantStyles: the same */
   --removed-body-scroll-bar-size: 0px !important;
 }
 

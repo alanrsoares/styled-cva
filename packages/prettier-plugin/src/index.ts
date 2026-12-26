@@ -43,11 +43,17 @@ const wrapParser = (parser: Parser, preprocessParser: "babel" | "babel-ts"): Par
   };
 };
 
+const parserOf = (parsers: Record<string, Parser>, name: string): Parser => {
+  const parser = parsers[name];
+  if (!parser) throw new Error(`@styled-cva/prettier-plugin: Prettier has no ${name} parser`);
+  return parser;
+};
+
 const plugin: Plugin = {
   parsers: {
-    babel: wrapParser(prettierParserBabel.parsers.babel!, "babel"),
-    "babel-ts": wrapParser(prettierParserBabel.parsers["babel-ts"]!, "babel-ts"),
-    typescript: wrapParser(prettierParserTypescript.parsers.typescript!, "babel-ts"),
+    babel: wrapParser(parserOf(prettierParserBabel.parsers, "babel"), "babel"),
+    "babel-ts": wrapParser(parserOf(prettierParserBabel.parsers, "babel-ts"), "babel-ts"),
+    typescript: wrapParser(parserOf(prettierParserTypescript.parsers, "typescript"), "babel-ts"),
   },
 };
 

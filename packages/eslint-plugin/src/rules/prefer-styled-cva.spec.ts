@@ -85,9 +85,9 @@ const List = ({ items }) => (
   ])("declares the styled component at module scope for %s", (_, code) => {
     const output = fix(code);
     const name = output.match(/const (\w+) = tw\./)?.[1];
-    expect(name).toBeDefined();
+    if (!name) throw new Error("no styled component in the output");
     // column 0 means the declaration is not inside a function body
-    expect(declaredAtTopLevel(output, name!)).toBe(true);
+    expect(declaredAtTopLevel(output, name)).toBe(true);
     // it must come before the component that uses it
     expect(output.indexOf(`const ${name} = tw.`)).toBeLessThan(output.indexOf(`<${name}`));
   });

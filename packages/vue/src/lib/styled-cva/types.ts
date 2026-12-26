@@ -1,9 +1,7 @@
-/* eslint-disable @typescript-eslint/no-empty-object-type */
-
 import type { Component, DefineComponent } from "vue";
 import type { JSX } from "vue/jsx-runtime";
 
-import domElements from "../../domElements";
+import type domElements from "../../domElements";
 
 /**
  * Implemented HTML tags from `domElements` — literal union so mapped types / `$as` don’t widen to `string`

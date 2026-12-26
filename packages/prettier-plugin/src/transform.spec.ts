@@ -23,7 +23,7 @@ describe("prettier plugin: tw.tag tagged templates", () => {
     const out = await format(src, 60);
     const matches = out.match(/tw\.div`([\s\S]*?)`/);
     expect(matches).toBeTruthy();
-    expect(matches![1]).toContain("\n");
+    expect(matches?.[1]).toContain("\n");
   });
 
   test("leaves short tw.div template unchanged", async () => {

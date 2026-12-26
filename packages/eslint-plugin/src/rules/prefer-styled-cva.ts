@@ -41,12 +41,13 @@ const getClassString = (attr: JSXAttribute): string | null => {
 const collectExistingNames = (scopeManager: SourceCode["scopeManager"]): Set<string> =>
   new Set([
     ...scopeManager.scopes.flatMap((scope) => scope.variables.map((v) => v.name)),
-    ...scopeManager.globalScope!.through.map((ref) => ref.identifier.name),
+    ...(scopeManager.globalScope?.through.map((ref) => ref.identifier.name) ?? []),
   ]);
 
 /** Names bound or read at module scope, where the `tw` import goes. */
 const collectModuleNames = (scopeManager: SourceCode["scopeManager"]): Set<string> => {
-  const global = scopeManager.globalScope!;
+  const global = scopeManager.globalScope;
+  if (!global) return new Set();
   const moduleScope = global.childScopes.find((c) => c.type === "module");
   return new Set([
     ...global.variables.map((v) => v.name),
@@ -139,6 +140,7 @@ const rule: Rule.RuleModule = {
     },
   },
 
+  // biome-ignore lint/complexity/noExcessiveLinesPerFunction: one visitor, and its fixer reads the names that it collects here
   create(context) {
     const options = (context.options[0] ?? {}) as {
       threshold?: number;
@@ -153,6 +155,7 @@ const rule: Rule.RuleModule = {
     const twName = existingTwName ?? freeName("tw", collectModuleNames(sourceCode.scopeManager));
 
     return {
+      // biome-ignore lint/complexity/noExcessiveLinesPerFunction: the same visitor
       JSXAttribute(node: Rule.Node) {
         const attr = node as unknown as JSXAttribute & ASTNode;
         if (attr.name.type !== "JSXIdentifier" || attr.name.name !== "className") return;

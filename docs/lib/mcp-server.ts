@@ -160,6 +160,7 @@ export const listTools = async (): Promise<ListToolsResult> => ({
   ],
 });
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: most lines are the shape of the reply
 export async function callTool(name: string, args: unknown): Promise<CallToolResult> {
   if (!(name in TOOL_INPUT_SCHEMAS)) {
     throw new Error(`Unknown tool: ${name}`);

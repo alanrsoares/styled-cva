@@ -201,7 +201,7 @@ function collectCvaEdits({ base, config }: CvaCall): Edit[] {
     if (key === "variants" && value.type === "ObjectExpression") {
       for (const variantProp of objectProperties(value)) {
         const variantValue = propertyValue(variantProp);
-        if (!variantValue || variantValue.type !== "ObjectExpression") continue;
+        if (variantValue?.type !== "ObjectExpression") continue;
         for (const optionProp of objectProperties(variantValue)) {
           push(propertyValue(optionProp));
         }

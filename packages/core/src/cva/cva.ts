@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { clsx } from "cn";
 
 import type { ClassProp, ClassValue, OmitUndefined, StringToBoolean } from "./types";

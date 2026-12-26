@@ -26,6 +26,7 @@ export const withRoot = (
         ...inherited?.value,
         ...setVariants(names, attrs),
       }));
+      // biome-ignore lint/style/noNonNullAssertion: only a component with a `root` option gets here, and its scope has a context
       provide(context!, variants);
       return () => h(Styled, { ...attrs, ...variants.value }, slots);
     },

@@ -165,7 +165,7 @@ describe("root", () => {
     );
     expect(rootRef.current?.tagName).toBe("SECTION");
     expect(ref.current?.className).toBe("item item-sm on");
-    expect(ref.current?.dataset["keys"]).toBe("title,style");
+    expect(ref.current?.dataset.keys).toBe("title,style");
   });
 
   it("updates a memoized part only when a variant changes", () => {

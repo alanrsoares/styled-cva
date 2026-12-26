@@ -922,8 +922,12 @@ describe("styled-cva", () => {
                   $isSelected: isSelected.value,
                   $isHovered: isHovered.value,
                   $isDisabled: isDisabled.value,
-                  onClick: () => !isDisabled.value && (isSelected.value = !isSelected.value),
-                  onMouseenter: () => !isDisabled.value && (isHovered.value = true),
+                  onClick: () => {
+                    if (!isDisabled.value) isSelected.value = !isSelected.value;
+                  },
+                  onMouseenter: () => {
+                    if (!isDisabled.value) isHovered.value = true;
+                  },
                   onMouseleave: () => (isHovered.value = false),
                 },
                 () => "Card Content",
@@ -1075,14 +1079,14 @@ describe("styled-cva", () => {
         $size?: "sm" | "lg";
       }>`p-4 border`;
 
-      const { container } = render(StyledAlert, {
+      render(StyledAlert, {
         props: {
           $tone: "warning",
           $size: "lg",
         } as any,
       });
 
-      const el = container.querySelector('[data-testid="alert"]')!;
+      const el = screen.getByTestId("alert");
       expect(el).toHaveClass("p-4", "border");
       expect(el.getAttribute("$tone")).toBeNull();
       expect(el.getAttribute("$size")).toBeNull();
@@ -1101,14 +1105,14 @@ describe("styled-cva", () => {
         },
       });
 
-      const { container, rerender } = render(VariantAlert, {
+      const { rerender } = render(VariantAlert, {
         props: {
           $tone: "danger",
         },
         slots: { default: "Alert message" },
       });
 
-      const el = container.querySelector('[data-testid="alert"]')!;
+      const el = screen.getByTestId("alert");
       expect(el).toHaveClass("p-4", "bg-red-100", "text-red-800");
       expect(el.getAttribute("$tone")).toBeNull();
 
@@ -1126,11 +1130,11 @@ describe("styled-cva", () => {
         },
       });
 
-      const { container } = render(AlertCva, {
+      render(AlertCva, {
         props: { $tone: "tip" },
         slots: { default: "CVA alert" },
       });
-      const el = container.querySelector('[data-testid="alert"]')!;
+      const el = screen.getByTestId("alert");
       expect(el).toHaveClass("p-4", "bg-green-100");
       expect(el.getAttribute("$tone")).toBeNull();
     });
@@ -1148,10 +1152,10 @@ describe("styled-cva", () => {
         title: "Warning Alert",
       });
 
-      const { container } = render(DefaultAlert, {
+      render(DefaultAlert, {
         slots: { default: "Warning text" },
       });
-      const el = container.querySelector('[data-testid="alert"]')!;
+      const el = screen.getByTestId("alert");
       expect(el).toHaveClass("p-4", "bg-yellow-100");
       expect(el.getAttribute("$tone")).toBeNull();
     });

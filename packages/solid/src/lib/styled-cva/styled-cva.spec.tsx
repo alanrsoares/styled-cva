@@ -1167,7 +1167,6 @@ describe("styled-cva", () => {
     it("forwards the ref", () => {
       const Button = Base.withProps({ type: "button" });
       // The Solid compiler assigns `ref` through the `ref={ref}` binding.
-      // eslint-disable-next-line no-unassigned-vars
       let ref: HTMLButtonElement | undefined;
       render(() => <Button ref={ref}>Go</Button>);
       expect(ref).toBe(screen.getByRole("button"));

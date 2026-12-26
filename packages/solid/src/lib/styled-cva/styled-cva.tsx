@@ -150,7 +150,7 @@ const templateFunctionFactory: TailwindInterface = (<C extends ValidComponent>(E
         (TwComponent as any).displayName =
           (Element as any).displayName || (Element as any).name || "tw.Component";
       } else {
-        (TwComponent as any).displayName = "tw." + Element;
+        (TwComponent as any).displayName = `tw.${Element}`;
       }
 
       // withStyle method for chaining

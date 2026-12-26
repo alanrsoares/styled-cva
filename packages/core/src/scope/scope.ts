@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 export type Variants = Record<string, unknown>;
 
 /** What a styled component tells the components that build on it. */

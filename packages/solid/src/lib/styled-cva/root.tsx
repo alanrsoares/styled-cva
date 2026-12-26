@@ -12,6 +12,7 @@ export const withRoot = (
   root: any,
   { names, defaults, context }: Scope<VariantsContext>,
 ): any => {
+  // biome-ignore lint/style/noNonNullAssertion: only a component with a `root` option gets here, and its scope has a context
   const Own = context!;
   const Outer: VariantsContext | undefined = scopeOf(root).context;
 

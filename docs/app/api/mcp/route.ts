@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { callTool, listResources, listTools, readResource } from "~/lib/mcp-server";
@@ -52,6 +52,7 @@ export async function OPTIONS(request: NextRequest) {
   });
 }
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one request, from the stream reply to the JSON-RPC errors
 async function handleMcpRequest(request: NextRequest) {
   const origin = request.headers.get("origin");
   const corsHeaders = getCorsHeaders(origin);

@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-object-type */
-
 import type { Component, JSX, ValidComponent } from "solid-js";
 
 export const isTwElement = Symbol("isTwElement?");

@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import {
   type ClassValue,
   capitalize,
@@ -123,7 +121,7 @@ const templateFunctionFactory: TailwindInterface = (<C extends ElementType>(Elem
         TwComponent.displayName =
           (Element as any).displayName || (Element as any).name || "tw.Component";
       } else {
-        TwComponent.displayName = "tw." + Element;
+        TwComponent.displayName = `tw.${Element}`;
       }
       TwComponent.withStyle = (styles: ((p: any) => CSSProperties) | CSSProperties) =>
         TwComponentConstructor(styleArray.concat(styles)) as any;

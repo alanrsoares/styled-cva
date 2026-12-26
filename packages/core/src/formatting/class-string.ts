@@ -24,7 +24,7 @@ export function wrapClassesToWidth(classes: string[], maxWidth: number): string[
       continue;
     }
     if (current.length + 1 + cls.length <= maxWidth) {
-      current += " " + cls;
+      current += ` ${cls}`;
     } else {
       lines.push(current);
       current = cls;

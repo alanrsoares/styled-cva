@@ -1,5 +1,11 @@
 # @styled-cva/eslint-plugin
 
+## 0.6.2
+
+### Patch Changes
+
+- a4c48a4: Give `import` and `require` their own type declarations. TypeScript read the CommonJS types for an ES module import of core, and the ES module types for a `require` of the two plugins, so `node16` and `nodenext` projects saw the wrong module format.
+
 ## 0.6.1
 
 ### Patch Changes

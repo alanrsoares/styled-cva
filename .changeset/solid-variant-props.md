@@ -10,6 +10,6 @@ Check the props of a component with variants. Its props were `any`, so TypeScrip
 - a prop that the element or the wrapped component does not have, or that has the wrong type
 - a missing prop that the wrapped component or the `$as` component requires
 
-`ComponentProps<typeof Button>` now gives the props, not `any`. Refs and event handlers have the types of the element, also with `$as`: the parameter of an inline handler was an implicit `any`. The type check of these components is also faster.
+`ComponentProps<typeof Button>` now gives the props, not `any`. With `$as`, refs and event handlers have the types of the new element: the parameter of an inline handler was an implicit `any`. The type check of these components is also faster.
 
 `TailwindComponent<any, any>` does not accept a component with variants that has required props. Use `AnyTailwindComponent` as the type of any styled component.

@@ -218,14 +218,16 @@ type CVAAsProps<$As> =
 
 // One generic call signature, not overloads. With overloads, TS falls back to
 // the one for a custom `$as`, whose props are `any`, and gives no error.
-// - `$As` comes only from `$as`. `NoInfer` keeps inference out of the rest.
+// - `$As` comes only from `$as`. `NoInfer` keeps inference out of the props of
+//   the target. It is not on the own props: an interface cannot extend it.
 // - `WithStyle` and `WithProps` are the parts of `TailwindComponent` that are
 //   not call signatures: `TailwindComponent` has overloads.
 export type ComponentCVAWithPropsReturn<P extends object, T> = IsTwElement &
   WithStyle<ComponentCVAProps<P, T>, object> &
   WithProps<ComponentCVAProps<P, T>, object> & {
     <$As extends CVAAs = undefined>(
-      props: { $as?: $As } & NoInfer<CVAOwnProps<P, $As> & CVAAsProps<$As>> &
+      props: { $as?: $As } & CVAOwnProps<P, $As> &
+        NoInfer<CVAAsProps<$As>> &
         VariantProps<ReturnType<CVA<T>>>,
     ): JSX.Element;
     /**

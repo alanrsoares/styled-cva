@@ -1370,6 +1370,19 @@ describe("styled-cva", () => {
       expect(Forward).toBeDefined();
     });
 
+    it("lets an interface extend its props", () => {
+      interface IconButtonProps extends ComponentProps<typeof Button> {
+        icon: string;
+      }
+      interface IconPanelProps extends ComponentProps<typeof Panel> {
+        icon: string;
+      }
+      expectType<TypeEqual<IconButtonProps["$size"], "sm" | "lg" | null | undefined>>(true);
+      expectType<TypeEqual<IconPanelProps["title"], string>>(true);
+      const Forward = (props: IconButtonProps) => <Button {...props}>{props.icon}</Button>;
+      expect(Forward).toBeDefined();
+    });
+
     it("switches the element props with $as", () => {
       const View = (props: { as: ValidComponent }) => (
         <>

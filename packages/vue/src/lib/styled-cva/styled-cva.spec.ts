@@ -1149,9 +1149,7 @@ describe("styled-cva", () => {
           },
         },
       }).withProps({
-        // @ts-expect-error known bug: `.withProps()` of `tw(C)(base, config)` rejects the props of `C`
         $tone: "warn",
-        // @ts-expect-error the same bug
         title: "Warning Alert",
       });
 
@@ -1361,6 +1359,33 @@ describe("styled-cva", () => {
       });
       const { container } = render(Styled);
       expect(container.innerHTML).toBe('<i title="t" class="p-1">x</i>');
+    });
+
+    it("takes each prop of that component in the curried forms", () => {
+      const Plain = defineComponent({
+        props: ["label"],
+        setup: (props) => () => h("i", props.label),
+      });
+      const Called = tw(Plain)("p-1", config);
+      const Cva = tw(Plain).cva("p-1", config);
+      for (const Styled of [
+        Called.withProps({ label: "x", title: "t", $on: true }),
+        Cva.withProps({ label: "x", title: "t", $on: true }),
+      ]) {
+        const { container } = render(Styled);
+        expect(container.innerHTML).toBe('<i title="t" class="p-1 ring-2">x</i>');
+      }
+      // @ts-expect-error `$on` is a boolean
+      Called.withProps({ title: "t", $on: "yes" });
+      // @ts-expect-error `$on` is a boolean
+      Cva.withProps({ title: "t", $on: "yes" });
+      // The call site still checks the variants.
+      expectType<TypeEqual<ComponentProps<typeof Called>["$on"], boolean | null | undefined>>(true);
+      h(Called, { title: "t", $on: true });
+      // @ts-expect-error `$on` is a boolean
+      h(Called, { title: "t", $on: "yes" });
+      // @ts-expect-error a button has no `label`
+      tw(Inner)("w-full", config).withProps({ label: "x" });
     });
   });
 });

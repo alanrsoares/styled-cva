@@ -293,12 +293,15 @@ type CVAAsProps<$As> =
 // - The tag props hang off one shared, `P`-free type. Two copies of it in a
 //   union would make TS cross every tag of one with every tag of the other.
 // `Pick` drops forwardRef's own call signature, which accepts any `$as`.
-export type ComponentCVAWithPropsReturn<P, T> = Pick<
+// `D` is the props that the call and `withProps` take. It is `P`, except for a
+// component that takes each prop: `PropsWithoutRef` cannot keep both that index
+// signature and the values of the variants, so `P` does not have it.
+export type ComponentCVAWithPropsReturn<P, T, D = P> = Pick<
   CVAComponent<P, T>,
   keyof CVAComponent<P, T>
 > & {
   <$As extends CVAAs = undefined>(
-    props: { $as?: $As } & NoInfer<CVAOwnProps<P, $As> & CVAAsProps<$As>> &
+    props: { $as?: $As } & NoInfer<CVAOwnProps<D, $As> & CVAAsProps<$As>> &
       VariantProps<ReturnType<CVA<T>>> &
       RefAttributes<HTMLElement>,
   ): ReactElement;
@@ -329,9 +332,9 @@ export type ComponentCVAWithPropsReturn<P, T> = Pick<
    * <StyledButton>Click me</StyledButton>
    * ```
    */
-  withProps: <DefaultProps extends ValidWithProps<P, T>>(
+  withProps: <DefaultProps extends ValidWithProps<D, T>>(
     defaultProps: DefaultProps & {
-      [K in Exclude<keyof DefaultProps, keyof ValidWithProps<P, T>>]?: never;
+      [K in Exclude<keyof DefaultProps, keyof ValidWithProps<D, T>>]?: never;
     },
   ) => CVAComponent<P, T>;
 };
@@ -345,10 +348,10 @@ export type CVAWithPropsReturn<K extends ElementKey, T> = ComponentCVAWithPropsR
 export interface ComponentCVAFunction<in out P extends object, in out O extends object = object> {
   <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
-  ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
+  ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>, P & O>;
   cva: <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
-  ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
+  ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>, P & O>;
 }
 
 // Template signatures first: a tagged template must not match the CVA call,

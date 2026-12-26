@@ -122,9 +122,13 @@ export interface WithProps<in out P extends object, in out O extends object = {}
 }
 
 /**
- * Generic TailwindComponent
+ * Any styled component. Not `TailwindComponent<any, any>`: a component with
+ * variants does not have those call signatures.
  */
-export type AnyTailwindComponent = TailwindComponent<any, any>;
+export type AnyTailwindComponent = IsTwElement &
+  Component<any> &
+  WithStyle<any, any> &
+  WithProps<any, any>;
 
 /**
  * A template function that accepts a template literal of tailwind classes and returns a tailwind-styled-component
@@ -146,16 +150,17 @@ export interface TemplateFunction<in out P extends object, in out O extends obje
 }
 
 // The props of a component with variants, or `never` for a template component.
-// Its call signatures state the props more than once, and TS 7 infers `P` and
-// `O` below from different ones, so their intersection is `never`. Its
-// `withProps` states them one time.
-type CVAInnerProps<C> = C extends { withProps: (...args: any[]) => infer R }
-  ? R extends IsTwElement
-    ? never
-    : R extends Component<infer P>
-      ? P
-      : never
-  : never;
+// `P` and `O` below do not infer from it: it is not a `TailwindComponent`.
+// Its `withProps` states its props one time. An untyped `C` takes each prop.
+type CVAInnerProps<C> = 0 extends 1 & C
+  ? Record<string, any>
+  : C extends { withProps: (...args: any[]) => infer R }
+    ? R extends IsTwElement
+      ? never
+      : R extends Component<infer P>
+        ? P
+        : never
+    : never;
 
 export type TailwindComponentInnerProps<C extends AnyTailwindComponent> = [
   CVAInnerProps<C>,
@@ -192,7 +197,7 @@ export interface TailwindInterface extends IntrinsicElementsTemplateFunctionsMap
    * // the resulting component will have both classes, with the last one taking precedence
    * ```
    */
-  <C extends TailwindComponent<any, any>>(
+  <C extends AnyTailwindComponent>(
     component: C,
   ): TemplateFunction<TailwindComponentInnerProps<C>, TailwindComponentInnerOtherProps<C>>;
   /**

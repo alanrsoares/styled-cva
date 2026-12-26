@@ -1,5 +1,11 @@
 # @styled-cva/vue
 
+## 0.9.1
+
+### Patch Changes
+
+- 2290155: `.withProps()` of `tw(Component)(base, config)` and `tw(Component).cva(base, config)` accepts the props of `Component`. It accepted only the variants and `data-*` when the props of `Component` have an index signature, as those of `defineComponent` do.
+
 ## 0.9.0
 
 ### Minor Changes

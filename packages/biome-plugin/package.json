@@ -22,10 +22,7 @@
   },
   "scripts": {
     "test": "bun test",
-    "lint": "echo 'no-op (grit files only)'",
-    "build": "echo 'no-op (grit files only)'",
-    "clean": "echo 'no-op'",
-    "format": "prettier --write ."
+    "typecheck": "bun check"
   },
   "peerDependencies": {
     "@biomejs/biome": ">=2.0.0"

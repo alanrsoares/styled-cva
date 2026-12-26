@@ -32,9 +32,8 @@
   "scripts": {
     "build": "tsup",
     "clean": "rm -rf dist",
-    "lint": "bun check",
     "test": "bun test",
-    "compile": "bun check"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "cn": "^0.5.2"

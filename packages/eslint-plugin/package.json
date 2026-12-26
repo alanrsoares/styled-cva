@@ -23,8 +23,7 @@
     "build": "tsup",
     "clean": "rm -rf dist",
     "test": "bun test",
-    "lint": "eslint \"src/**/*.ts\"",
-    "format": "prettier --write ."
+    "typecheck": "bun check"
   },
   "peerDependencies": {
     "eslint": "^9 || ^10",
@@ -32,14 +31,11 @@
   },
   "devDependencies": {
     "@types/bun": "catalog:",
-    "@eslint/js": "^10.0.1",
     "@types/eslint": "^9.6.1",
     "@types/estree": "^1.0.10",
     "@types/estree-jsx": "^1.0.5",
     "eslint": "^10.14.0",
-    "prettier": "^3.9.10",
     "tsup": "catalog:",
-    "typescript": "catalog:",
-    "typescript-eslint": "^8.72.1"
+    "typescript": "catalog:"
   }
 }

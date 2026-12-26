@@ -1,32 +1,14 @@
-import eslint from "@eslint/js";
-import { defineConfig } from "eslint/config";
 import solid from "eslint-plugin-solid";
-import globals from "globals";
 import tseslint from "typescript-eslint";
 
-export default defineConfig(
-  eslint.configs.recommended,
-  tseslint.configs.recommended,
-  solid.configs["flat/typescript"],
+// Biome lints this package too. ESLint stays for `solid/reactivity` only: it finds a
+// prop that is read outside a tracked scope, and Biome has no such rule.
+export default [
   {
     files: ["src/**/*.{ts,tsx}"],
-    languageOptions: {
-      ecmaVersion: "latest",
-      sourceType: "module",
-      globals: { ...globals.browser, ...globals.node },
-    },
-    rules: {
-      "@typescript-eslint/no-unused-vars": [
-        "error",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
-      ],
-      "@typescript-eslint/no-explicit-any": "off",
-    },
+    linterOptions: { reportUnusedDisableDirectives: "error" },
+    languageOptions: { parser: tseslint.parser },
+    plugins: { solid },
+    rules: { "solid/reactivity": "error", "solid/components-return-once": "error" },
   },
-  {
-    // Type tests declare fixtures that appear only in `typeof`, which
-    // typescript-eslint v8 reports as unused.
-    files: ["src/**/*.spec.{ts,tsx}"],
-    rules: { "@typescript-eslint/no-unused-vars": "off" },
-  },
-);
+];

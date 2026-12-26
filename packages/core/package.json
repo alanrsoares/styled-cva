@@ -14,19 +14,34 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
     },
     "./formatting": {
-      "types": "./dist/formatting/index.d.ts",
-      "import": "./dist/formatting/index.mjs",
-      "require": "./dist/formatting/index.js"
+      "import": {
+        "types": "./dist/formatting/index.d.mts",
+        "default": "./dist/formatting/index.mjs"
+      },
+      "require": {
+        "types": "./dist/formatting/index.d.ts",
+        "default": "./dist/formatting/index.js"
+      }
     },
     "./scope": {
-      "types": "./dist/scope/index.d.ts",
-      "import": "./dist/scope/index.mjs",
-      "require": "./dist/scope/index.js"
+      "import": {
+        "types": "./dist/scope/index.d.mts",
+        "default": "./dist/scope/index.mjs"
+      },
+      "require": {
+        "types": "./dist/scope/index.d.ts",
+        "default": "./dist/scope/index.js"
+      }
     }
   },
   "scripts": {

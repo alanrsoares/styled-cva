@@ -203,10 +203,12 @@ type WithoutAs<P> = P extends { $as?: unknown }
 // The element's own props, for an own-element call.
 type CVAOwnProps<P, $As> = IsOwnAs<$As> extends true ? WithoutAs<P> : unknown;
 
-// The props of the `$as` target. A component with `any` props takes each prop.
-// It must not make the variants `any`, so its props are an index signature.
-type CVAAsProps<$As> =
-  IsOwnAs<$As> extends true
+// The props of the `$as` target. An untyped target, or one with `any` props,
+// takes each prop. It must not make the variants `any`, so its props are an
+// index signature.
+type CVAAsProps<$As> = 0 extends 1 & $As
+  ? Record<string, any>
+  : IsOwnAs<$As> extends true
     ? unknown
     : $As extends ElementKey
       ? JSX.IntrinsicElements[$As]

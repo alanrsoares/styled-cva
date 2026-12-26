@@ -151,14 +151,16 @@ export interface TemplateFunction<in out P extends object, in out O extends obje
 
 // The props of a component with variants, or `never` for a template component.
 // `P` and `O` below do not infer from it: it is not a `TailwindComponent`.
-// Its `withProps` states its props one time.
-type CVAInnerProps<C> = C extends { withProps: (...args: any[]) => infer R }
-  ? R extends IsTwElement
-    ? never
-    : R extends Component<infer P>
-      ? P
-      : never
-  : never;
+// Its `withProps` states its props one time. An untyped `C` takes each prop.
+type CVAInnerProps<C> = 0 extends 1 & C
+  ? Record<string, any>
+  : C extends { withProps: (...args: any[]) => infer R }
+    ? R extends IsTwElement
+      ? never
+      : R extends Component<infer P>
+        ? P
+        : never
+    : never;
 
 export type TailwindComponentInnerProps<C extends AnyTailwindComponent> = [
   CVAInnerProps<C>,

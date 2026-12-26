@@ -1461,6 +1461,26 @@ describe("styled-cva", () => {
       expect(FromIndexed.withProps({ title: "t", $size: "sm" })).toBeDefined();
     });
 
+    it("takes each prop of an untyped component", () => {
+      const Untyped: any = () => null;
+      const Direct = tw(Untyped, "p-1", config);
+      const Called = tw(Untyped)("p-1", config);
+      const View = () => (
+        <>
+          <Direct foo={1} $size="sm" />
+          <Called foo={1} $size="sm" />
+          <Button $as={Untyped} foo={1} $size="sm" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Direct $size="xl" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Called $size="xl" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Button $as={Untyped} $size="xl" />
+        </>
+      );
+      expect(View).toBeDefined();
+    });
+
     it("is an AnyTailwindComponent", () => {
       expectType<AnyTailwindComponent>(Button);
       expectType<AnyTailwindComponent>(Panel);

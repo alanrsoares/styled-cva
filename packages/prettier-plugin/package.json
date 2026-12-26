@@ -27,18 +27,18 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@styled-cva/core": "^0.10.0"
+    "@styled-cva/core": "workspace:^"
   },
   "peerDependencies": {
     "prettier": "^3"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
+    "@types/bun": "catalog:",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.14.0",
     "prettier": "^3.9.10",
-    "tsup": "^9.0.0",
-    "typescript": "^6.0.3",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
     "typescript-eslint": "^8.72.1"
   }
 }

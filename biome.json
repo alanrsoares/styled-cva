@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": ["./biome.base.json"],
+  "files": {
+    "includes": [
+      "!**/*.svg",
+      "!.claude/skills",
+      "!docs/.cursor",
+      "!docs/CLAUDE.md",
+      "!packages/biome-plugin/fixtures",
+      "!packages/biome-plugin/rules",
+      "!!packages/biome-plugin/biome.json"
+    ]
+  }
+}

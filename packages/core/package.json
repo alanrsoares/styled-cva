@@ -40,8 +40,8 @@
     "cn": "^0.5.2"
   },
   "devDependencies": {
-    "tsup": "^9.0.0",
-    "typescript": "^6.0.3"
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   },
   "peerDependencies": {
     "typescript": ">=5.7.0"

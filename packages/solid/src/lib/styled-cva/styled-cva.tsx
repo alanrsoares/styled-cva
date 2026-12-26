@@ -31,13 +31,13 @@ import {
   type ElementKey,
   type IsTwElement,
   isTwElement,
-  type TailwindComponent,
   type TailwindComponentAllInnerProps,
   type TailwindComponentInnerOtherProps,
   type TailwindComponentInnerProps,
   type TailwindInterface,
-  type TailwindPropHelper,
   type TemplateFunction,
+  type WithProps,
+  type WithStyle,
 } from "./types";
 
 const isTw = (c: any): c is AnyTailwindComponent => c[isTwElement] === true;
@@ -183,25 +183,50 @@ type ValidWithProps<P, T> = ValidElementProps<P> & {
   [key: `data-${string}`]: string;
 } & Partial<VariantProps<ReturnType<CVA<T>>>>;
 
-// Polymorphic props when $as is used: accept the "as" element's props (e.g. href when $as="a")
-type PolymorphicCVAProps<T, $As extends ElementKey> = JSX.IntrinsicElements[$As] &
-  VariantProps<ReturnType<CVA<T>>> &
-  StyledExtension & { $as?: $As };
-
 type ComponentCVAProps<P, T> = P & VariantProps<ReturnType<CVA<T>>> & StyledExtension;
 
-export type ComponentCVAWithPropsReturn<P extends object, T> = TailwindComponent<
-  ComponentCVAProps<P, T>,
-  object
-> &
-  IsTwElement &
-  Component<ComponentCVAProps<P, T>> & {
-    <$As extends ElementKey>(props: PolymorphicCVAProps<T, $As>): JSX.Element;
-    <$As extends ValidComponent>(
-      props: ComponentCVAProps<
-        $As extends Component<infer CP> ? CP : JSX.IntrinsicElements[ElementKey],
-        T
-      > & { $as?: $As },
+type CVAAs = ValidComponent | undefined;
+
+// True when the call renders the component's own element. The checks are not
+// on a naked `$As`, so they do not distribute.
+// - No `$as`: `$As` is its default, `undefined`.
+// - `ComponentProps` and `Parameters` read `$As` at its constraint. The same
+//   is true of an `$as` with the type `ValidComponent`. Both have every tag.
+type IsOwnAs<$As> = undefined extends $As ? true : ElementKey extends $As ? true : false;
+
+// A styled component has its own `$as` in its props; drop it, ours wins. Not
+// `Omit`: it keeps only the index signature of a component that takes each prop.
+type WithoutAs<P> = P extends { $as?: unknown }
+  ? { [K in keyof P as K extends "$as" ? never : K]: P[K] }
+  : P;
+
+// The element's own props, for an own-element call.
+type CVAOwnProps<P, $As> = IsOwnAs<$As> extends true ? WithoutAs<P> : unknown;
+
+// The props of the `$as` target. A component with `any` props takes each prop.
+// It must not make the variants `any`, so its props are an index signature.
+type CVAAsProps<$As> =
+  IsOwnAs<$As> extends true
+    ? unknown
+    : $As extends ElementKey
+      ? JSX.IntrinsicElements[$As]
+      : $As extends Component<infer AP>
+        ? 0 extends 1 & AP
+          ? Record<string, any>
+          : WithoutAs<AP>
+        : never;
+
+// One generic call signature, not overloads. With overloads, TS falls back to
+// the one for a custom `$as`, whose props are `any`, and gives no error.
+// - `$As` comes only from `$as`. `NoInfer` keeps inference out of the rest.
+// - `WithStyle` and `WithProps` are the parts of `TailwindComponent` that are
+//   not call signatures: `TailwindComponent` has overloads.
+export type ComponentCVAWithPropsReturn<P extends object, T> = IsTwElement &
+  WithStyle<ComponentCVAProps<P, T>, object> &
+  WithProps<ComponentCVAProps<P, T>, object> & {
+    <$As extends CVAAs = undefined>(
+      props: { $as?: $As } & NoInfer<CVAOwnProps<P, $As> & CVAAsProps<$As>> &
+        VariantProps<ReturnType<CVA<T>>>,
     ): JSX.Element;
     /**
      * Sets default props for the component. User-provided props will override these defaults.
@@ -271,10 +296,10 @@ type StyledSchema<T, R> = PartSchema<T, R, VariantsOf<R>>;
 export interface ComponentCVAFunction<in out P extends object, in out O extends object = object> {
   <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
-  ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
+  ): ComponentCVAWithPropsReturn<P & O, StyledSchema<T, R>>;
   cva: <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
-  ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
+  ) => ComponentCVAWithPropsReturn<P & O, StyledSchema<T, R>>;
 }
 
 // Template signatures first: a tagged template must not match the CVA call,
@@ -312,24 +337,28 @@ type StyledCVAElements = {
   } & IntrinsicCVAShorthand<K>;
 };
 
-// The props of a wrapped component, with a string `class`.
-type WrappedComponentProps<C> = C extends (props?: never) => any
-  ? object
-  : C extends Component<infer P>
-    ? P extends { class?: unknown }
-      ? Omit<P, "class"> & { class?: string }
-      : P
+// The props of a wrapped component, with a string `class`. A component with
+// `any` props takes each prop. A component without props takes none.
+type WrappedComponentProps<C> =
+  C extends Component<infer P>
+    ? 0 extends 1 & P
+      ? Record<string, any>
+      : C extends (props?: never) => any
+        ? object
+        : P extends { class?: unknown }
+          ? Omit<P, "class"> & { class?: string }
+          : P
     : never;
 
 // These overloads must come before any that return a plain `TemplateFunction`:
 // the first match wins, and `tw(C)` needs `.cva` and the `(base, config)`
 // call form (issue #27). `ComponentTemplateFunction` covers the template form.
 export type StyledCVA = StyledCVAElements & {
-  <C extends TailwindComponent<any, any>>(
+  <C extends AnyTailwindComponent>(
     component: C,
   ): ComponentTemplateFunction<TailwindComponentInnerProps<C>, TailwindComponentInnerOtherProps<C>>;
 
-  <C extends TailwindComponent<any, any>, T, R extends RootOption = true>(
+  <C extends AnyTailwindComponent, T, R extends RootOption = true>(
     component: C,
     ...args: StyledCVAArgs<TailwindComponentAllInnerProps<C>, T, R>
   ): ComponentCVAWithPropsReturn<TailwindComponentAllInnerProps<C>, StyledSchema<T, R>>;

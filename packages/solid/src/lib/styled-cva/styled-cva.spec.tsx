@@ -1,11 +1,17 @@
 /// <reference types="vitest/globals" />
 import { render, screen, waitFor } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { type Component, createSignal, type JSX } from "solid-js";
+import { type Component, createSignal, type JSX, type ValidComponent } from "solid-js";
 import { expectType, type TypeEqual } from "ts-expect";
 import { vi } from "vitest";
 
-import { isTaggedTemplateArg, type VariantOf, type VariantsOf } from "../../index";
+import {
+  type AnyTailwindComponent,
+  isTaggedTemplateArg,
+  type TailwindComponentInnerProps,
+  type VariantOf,
+  type VariantsOf,
+} from "../../index";
 import { createStyledCVA } from "./styled-cva";
 
 const tw = createStyledCVA();
@@ -35,7 +41,6 @@ describe("styled-cva", () => {
     type StyledButtonProps = ComponentProps<typeof StyledButton>;
     type VariantProp = NonNullable<StyledButtonProps["$variant"]>;
 
-    // @ts-expect-error known bug: the `$as` signature of a CVA component makes its props `any`
     expectType<TypeEqual<"primary" | "secondary", VariantProp>>(true);
     expectType<TypeEqual<string, VariantProp>>(false);
   });
@@ -71,7 +76,6 @@ describe("styled-cva", () => {
     // making `$variant` infer as `string` when hovering JSX attributes.
     type JsxProps = Parameters<typeof StyledButton>[0];
     type V = NonNullable<JsxProps extends { $variant?: infer X } ? X : never>;
-    // @ts-expect-error known bug: the `$as` signature of a CVA component makes its props `any`
     expectType<TypeEqual<"primary" | "secondary", V>>(true);
     expectType<TypeEqual<string, V>>(false);
   });
@@ -1070,8 +1074,7 @@ describe("styled-cva", () => {
       });
 
       type Props = ComponentProps<typeof VariantAlert>;
-      // @ts-expect-error known bug: the `$as` signature of a CVA component makes its props `any`
-      expectType<TypeEqual<"tip" | "danger" | undefined, Props["$tone"]>>(true);
+      expectType<TypeEqual<"tip" | "danger" | null | undefined, Props["$tone"]>>(true);
 
       const [tone, setTone] = createSignal<"tip" | "danger">("danger");
       render(() => <VariantAlert $tone={tone()}>Alert message</VariantAlert>);
@@ -1295,6 +1298,160 @@ describe("styled-cva", () => {
         color: p.$tone === "a" ? "red" : "blue",
       }));
       expect(S).toBeDefined();
+    });
+  });
+
+  // The JSX in these tests is for the typecheck, so most of it does not run.
+  describe("types of a component with variants", () => {
+    const config = { variants: { $size: { sm: "text-sm", lg: "text-lg" } } };
+    const Card: Component<{ title: string; class?: string }> = (props) => (
+      <div class={props.class}>{props.title}</div>
+    );
+    const Link: Component<{ to: string; class?: string; children?: JSX.Element }> = (props) => (
+      <a href={props.to} class={props.class}>
+        {props.children}
+      </a>
+    );
+    const Button = tw.button("p-1", config);
+    const Panel = tw(Card, "p-1", config);
+
+    it("rejects a wrong variant value at the JSX call site", () => {
+      const Cva = tw.button.cva("p-1", config);
+      const Called = tw(Card)("p-1", config);
+      const CalledCva = tw(Card).cva("p-1", config);
+      const Outer = tw(Panel, "p-2", { variants: { $on: "ring-2" } });
+      const View = () => (
+        <>
+          <Button $size="sm" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Button $size="xl" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Cva $size="xl" />
+          <Panel title="t" $size="sm" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Panel title="t" $size="xl" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Called title="t" $size="xl" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <CalledCva title="t" $size="xl" />
+          <Outer title="t" $size="sm" $on />
+          {/* @ts-expect-error "xl" is not a $size of the wrapped component */}
+          <Outer title="t" $size="xl" />
+          {/* @ts-expect-error "yes" is not a boolean */}
+          <Outer title="t" $on="yes" />
+        </>
+      );
+      expect(View).toBeDefined();
+    });
+
+    it("checks the props of the element", () => {
+      const View = () => (
+        <>
+          <Button type="submit" disabled data-x="1" classList={{ a: true }} />
+          {/* @ts-expect-error a button has no href */}
+          <Button href="/" />
+          {/* @ts-expect-error `disabled` is a boolean */}
+          <Button disabled="yes" />
+          {/* @ts-expect-error Card requires `title` */}
+          <Panel $size="sm" />
+        </>
+      );
+      expect(View).toBeDefined();
+    });
+
+    it("reads the props through ComponentProps", () => {
+      type ButtonProps = ComponentProps<typeof Button>;
+      type Element = JSX.IntrinsicElements["button"];
+      expectType<TypeEqual<ButtonProps["$size"], "sm" | "lg" | null | undefined>>(true);
+      expectType<TypeEqual<ButtonProps["onClick"], Element["onClick"]>>(true);
+      expectType<TypeEqual<ButtonProps["ref"], Element["ref"]>>(true);
+      expectType<TypeEqual<ComponentProps<typeof Panel>["title"], string>>(true);
+      const Forward = (props: ButtonProps) => <Button {...props} $size="sm" />;
+      expect(Forward).toBeDefined();
+    });
+
+    it("switches the element props with $as", () => {
+      const View = (props: { as: ValidComponent }) => (
+        <>
+          <Button $as="a" href="/" target="_blank" $size="sm" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Button $as="a" href="/" $size="xl" />
+          {/* @ts-expect-error a link has no formAction */}
+          <Button $as="a" formAction="/" />
+          {/* @ts-expect-error not an element */}
+          <Button $as="nope" />
+          <Panel $as="a" href="/" $size="sm" />
+          <Button $as={props.as} title="t" $size="sm" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Button $as={props.as} $size="xl" />
+        </>
+      );
+      expect(View).toBeDefined();
+    });
+
+    it("checks the props of a custom $as component", () => {
+      const Loose: Component<any> = () => null;
+      const View = () => (
+        <>
+          {/* @ts-expect-error Link requires `to` */}
+          <Button $as={Link} />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Button $as={Link} to="/a" $size="xl" />
+          <Button $as={Loose} foo={1} $size="sm" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <Button $as={Loose} $size="xl" />
+          <Button $as={Panel} title="t" />
+          {/* @ts-expect-error Panel requires `title` */}
+          <Button $as={Panel} />
+        </>
+      );
+      expect(View).toBeDefined();
+      const { container } = render(() => <Button $as={Link} to="/a" $size="sm" />);
+      expect(container.firstElementChild).toHaveAttribute("href", "/a");
+    });
+
+    // An untyped parameter (TS7006) fails the spec typecheck.
+    it("types refs and inline handlers", () => {
+      const View = () => (
+        <>
+          <Button ref={(el) => el.disabled} onClick={(event) => event.currentTarget.disabled} />
+          <Button $as="a" ref={(el) => el.href} onClick={(event) => event.currentTarget.href} />
+          {/* @ts-expect-error a button has no href */}
+          <Button ref={(el) => el.href} />
+          {/* @ts-expect-error a link has no disabled */}
+          <Button $as="a" onClick={(event) => event.currentTarget.disabled} />
+        </>
+      );
+      expect(View).toBeDefined();
+    });
+
+    it("takes each prop of a component with loose props", () => {
+      const Any: Component<any> = () => null;
+      const Indexed: Component<Record<string, any>> = () => null;
+      const FromAny = tw(Any)("p-1", config);
+      const FromIndexed = tw(Indexed)("p-1", config);
+      const Outer = tw(FromAny, "p-2", { variants: { $on: "ring-2" } });
+      const View = () => (
+        <>
+          <FromAny foo={1} $size="sm" />
+          <FromIndexed foo={1} $size="sm" />
+          <Outer foo={1} $size="sm" $on />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <FromAny $size="xl" />
+          {/* @ts-expect-error "xl" is not a $size */}
+          <FromIndexed $size="xl" />
+          {/* @ts-expect-error "xl" is not a $size of the wrapped component */}
+          <Outer $size="xl" />
+        </>
+      );
+      expect(View).toBeDefined();
+      expect(FromIndexed.withProps({ title: "t", $size: "sm" })).toBeDefined();
+    });
+
+    it("is an AnyTailwindComponent", () => {
+      expectType<AnyTailwindComponent>(Button);
+      expectType<AnyTailwindComponent>(Panel);
+      expectType<TypeEqual<TailwindComponentInnerProps<typeof Panel>["title"], string>>(true);
     });
   });
 

@@ -6,6 +6,11 @@
     "access": "public"
   },
   "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alanrsoares/styled-cva.git",
+    "directory": "packages/prettier-plugin"
+  },
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",

@@ -6,6 +6,11 @@
     "access": "public"
   },
   "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alanrsoares/styled-cva.git",
+    "directory": "packages/biome-plugin"
+  },
   "description": "Biome GritQL plugin: safe auto-fixes and diagnostics for styled-cva tw`...` templates and cva() class strings.",
   "files": [
     "rules"

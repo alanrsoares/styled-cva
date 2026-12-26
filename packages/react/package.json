@@ -6,6 +6,11 @@
     "access": "public"
   },
   "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alanrsoares/styled-cva.git",
+    "directory": "packages/react"
+  },
   "keywords": [
     "styled-components",
     "class-variance-authority",

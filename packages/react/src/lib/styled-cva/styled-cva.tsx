@@ -1,28 +1,26 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import {
+  type ClassValue,
   capitalize,
   cn,
   createTemplateClassResolver,
   cva,
   isTaggedTemplateArg,
   omitTransientProps,
-  type ClassValue,
   type VariantProps,
 } from "@styled-cva/core";
 import {
   createScope,
-  scopeKey,
-  scopeWithProps,
   type PartSchema,
   type StyledConfig,
+  scopeKey,
+  scopeWithProps,
 } from "@styled-cva/core/scope";
 import {
-  forwardRef,
   type ComponentType,
   type CSSProperties,
   type ElementType,
   type ForwardRefExoticComponent,
+  forwardRef,
   type JSX,
   type PropsWithoutRef,
   type ReactElement,
@@ -33,9 +31,9 @@ import {
 import domElements from "../../domElements";
 import { createVariantsContext, withRoot } from "./root";
 import {
-  isTwElement,
   type AnyTailwindComponent,
   type ElementKey,
+  isTwElement,
   type TailwindComponent,
   type TailwindComponentAllInnerProps,
   type TailwindComponentInnerOtherProps,
@@ -52,10 +50,7 @@ const isTw = (c: any): c is AnyTailwindComponent => c[isTwElement] === true;
  * Wraps a template component so `defaultProps` apply unless the call site
  * passes the same prop. The result keeps `withStyle` and `withProps`.
  */
-const withDefaultProps = (
-  Component: any,
-  defaultProps: Record<string, unknown>,
-): any => {
+const withDefaultProps = (Component: any, defaultProps: Record<string, unknown>): any => {
   const WithDefaults: any = forwardRef((userProps: any, ref: any) => (
     <Component {...defaultProps} {...userProps} ref={ref} />
   ));
@@ -69,85 +64,67 @@ const withDefaultProps = (
   return WithDefaults;
 };
 
-const templateFunctionFactory: TailwindInterface = (<C extends ElementType>(
-    Element: C,
-  ) =>
+const templateFunctionFactory: TailwindInterface = (<C extends ElementType>(Element: C) =>
   (
     template: TemplateStringsArray,
     ...templateElements: ((props: any) => string | undefined | null)[]
   ) => {
-    const resolveClassName = createTemplateClassResolver(
-      template,
-      templateElements,
-    );
+    const resolveClassName = createTemplateClassResolver(template, templateElements);
     const TwComponentConstructor = (
       styleArray: (CSSProperties | ((p: any) => CSSProperties))[] = [],
     ) => {
-      const TwComponent = forwardRef(
-        (baseProps: any, ref: any): JSX.Element => {
-          const { $as, style = {}, ...props } = baseProps;
+      const TwComponent = forwardRef((baseProps: any, ref: any): JSX.Element => {
+        const { $as, style = {}, ...props } = baseProps;
 
-          // set FinalElement based on if Element is a TailwindComponent, $as defaults to Element if undefined
-          const FinalElement = isTw(Element) ? Element : ($as ?? Element);
+        // set FinalElement based on if Element is a TailwindComponent, $as defaults to Element if undefined
+        const FinalElement = isTw(Element) ? Element : ($as ?? Element);
 
-          const withStyles: CSSProperties = styleArray
-            ? styleArray.reduce<CSSProperties>(
-                (acc, intStyle) =>
-                  Object.assign(
-                    acc,
-                    typeof intStyle === "function"
-                      ? intStyle(baseProps)
-                      : intStyle,
-                  ),
-                {} as CSSProperties,
-              )
-            : {};
+        const withStyles: CSSProperties = styleArray
+          ? styleArray.reduce<CSSProperties>(
+              (acc, intStyle) =>
+                Object.assign(acc, typeof intStyle === "function" ? intStyle(baseProps) : intStyle),
+              {} as CSSProperties,
+            )
+          : {};
 
-          // filter out props that starts with "$" props except when styling a tailwind-styled-component
-          const filteredProps = isTw(FinalElement)
-            ? props
-            : omitTransientProps(props);
+        // filter out props that starts with "$" props except when styling a tailwind-styled-component
+        const filteredProps = isTw(FinalElement) ? props : omitTransientProps(props);
 
-          const getProps = () => ({ ...props, $as });
-          const { className } = props;
+        const getProps = () => ({ ...props, $as });
+        const { className } = props;
 
-          return (
-            <FinalElement
-              // forward props
-              {...filteredProps}
-              style={{ ...withStyles, ...style }}
-              // forward ref
-              ref={ref}
-              // set class names; a function `className` (Base UI) gets the
-              // state and any other arguments from the wrapped component, so wrap
-              // it, do not call it
-              className={
-                typeof className === "function"
-                  ? (...args: unknown[]) =>
-                      resolveClassName(getProps, className(...args))
-                  : resolveClassName(getProps, className)
-              }
-              // forward $as prop when styling a tailwind-styled-component
-              {...(isTw(Element) && $as ? { $as } : {})}
-            />
-          );
-        },
-      ) as any;
+        return (
+          <FinalElement
+            // forward props
+            {...filteredProps}
+            style={{ ...withStyles, ...style }}
+            // forward ref
+            ref={ref}
+            // set class names; a function `className` (Base UI) gets the
+            // state and any other arguments from the wrapped component, so wrap
+            // it, do not call it
+            className={
+              typeof className === "function"
+                ? (...args: unknown[]) => resolveClassName(getProps, className(...args))
+                : resolveClassName(getProps, className)
+            }
+            // forward $as prop when styling a tailwind-styled-component
+            {...(isTw(Element) && $as ? { $as } : {})}
+          />
+        );
+      }) as any;
       // symbol identifier for detecting tailwind-styled-components
       TwComponent[isTwElement] = true;
       TwComponent[scopeKey] = (Element as any)[scopeKey];
       // This enables the react tree to show a name in devtools, much better debugging experience Note: Far from perfect, better implementations welcome
       if (typeof Element !== "string") {
         TwComponent.displayName =
-          (Element as any).displayName ||
-          (Element as any).name ||
-          "tw.Component";
+          (Element as any).displayName || (Element as any).name || "tw.Component";
       } else {
-        TwComponent.displayName = "tw." + Element;
+        TwComponent.displayName = `tw.${Element}`;
       }
-      TwComponent.withStyle = (
-        styles: ((p: any) => CSSProperties) | CSSProperties,
-      ) => TwComponentConstructor(styleArray.concat(styles)) as any;
+      TwComponent.withStyle = (styles: ((p: any) => CSSProperties) | CSSProperties) =>
+        TwComponentConstructor(styleArray.concat(styles)) as any;
 
       TwComponent.withProps = (defaultProps: Record<string, unknown>) =>
         withDefaultProps(TwComponent, defaultProps);
@@ -176,9 +153,7 @@ type ValidWithProps<P, T> = ValidElementProps<P> & {
 } & Partial<VariantProps<ReturnType<CVA<T>>>>;
 
 // Shared CVA component prop shape (element + variants + $as)
-type CVAComponentProps<P, T> = P &
-  VariantProps<ReturnType<CVA<T>>> &
-  StyledExtension;
+type CVAComponentProps<P, T> = P & VariantProps<ReturnType<CVA<T>>> & StyledExtension;
 
 // Cached forward-ref shape so base + withProps return type share one instantiation
 type CVAComponent<P, T> = ForwardRefExoticComponent<
@@ -215,9 +190,7 @@ type StyledPropsOf<C> = C extends AnyTailwindComponent
  * ```
  */
 export type VariantsOf<C, P = StyledPropsOf<C>> = {
-  [
-    K in keyof P as K extends "$as" ? never : K extends `$${string}` ? K : never
-  ]?: P[K];
+  [K in keyof P as K extends "$as" ? never : K extends `$${string}` ? K : never]?: P[K];
 };
 
 /**
@@ -229,17 +202,12 @@ export type VariantsOf<C, P = StyledPropsOf<C>> = {
  * type Tone = VariantOf<typeof Callout, "$tone">; // "info" | "tip"
  * ```
  */
-export type VariantOf<C, K extends keyof VariantsOf<C>> = NonNullable<
-  VariantsOf<C>[K]
->;
+export type VariantOf<C, K extends keyof VariantsOf<C>> = NonNullable<VariantsOf<C>[K]>;
 
 // `true` for a root, or the root of a part.
 type RootOption = true | ComponentType<any>;
 
-type StyledCVAArgs<P, T, R> = [
-  base?: ClassValue,
-  config?: StyledConfig<P, T, R, VariantsOf<R>>,
-];
+type StyledCVAArgs<P, T, R> = [base?: ClassValue, config?: StyledConfig<P, T, R, VariantsOf<R>>];
 
 type StyledSchema<T, R> = PartSchema<T, R, VariantsOf<R>>;
 
@@ -279,9 +247,9 @@ export type PolymorphicComponentProps<
   $As extends ComponentType<any>,
 > = PropsWithoutRef<
   ($As extends ComponentType<infer P> ? P : never) &
-    (Component extends ForwardRefExoticComponent<infer P>
-      ? ExtractTransientProps<P>
-      : object) & { $as?: $As }
+    (Component extends ForwardRefExoticComponent<infer P> ? ExtractTransientProps<P> : object) & {
+      $as?: $As;
+    }
 > &
   RefAttributes<HTMLElement>;
 
@@ -293,15 +261,10 @@ type CVAAs = ElementKey | ComponentType<any> | undefined;
 // - `ComponentProps` and `Parameters` read `$As` at its constraint. To check
 //   that result, TS infers `$As` again from it, and drops `undefined` from
 //   the optional `$as`. That leaves every tag.
-type IsOwnAs<$As> = undefined extends $As
-  ? true
-  : ElementKey extends $As
-    ? true
-    : false;
+type IsOwnAs<$As> = undefined extends $As ? true : ElementKey extends $As ? true : false;
 
 // The element's own props, for an own-element call.
-type CVAOwnProps<P, $As> =
-  IsOwnAs<$As> extends true ? PropsWithoutRef<P> : unknown;
+type CVAOwnProps<P, $As> = IsOwnAs<$As> extends true ? PropsWithoutRef<P> : unknown;
 
 // The props of the `$as` target. This part does not depend on `P` or `T`, so
 // two components in a union share one copy of it.
@@ -317,9 +280,7 @@ type CVAAsProps<$As> =
       : $As extends ComponentType<infer AP>
         ? 0 extends 1 & AP
           ? never
-          : PropsWithoutRef<
-              AP extends { $as?: unknown } ? Omit<AP, "$as"> : AP
-            > & { $as: $As }
+          : PropsWithoutRef<AP extends { $as?: unknown } ? Omit<AP, "$as"> : AP> & { $as: $As }
         : never;
 
 // One generic call signature, not overloads (issue #33). TS calls a union of
@@ -375,25 +336,19 @@ export type ComponentCVAWithPropsReturn<P, T> = Pick<
   ) => CVAComponent<P, T>;
 };
 
-export type CVAWithPropsReturn<
-  K extends ElementKey,
-  T,
-> = ComponentCVAWithPropsReturn<JSX.IntrinsicElements[K], T>;
+export type CVAWithPropsReturn<K extends ElementKey, T> = ComponentCVAWithPropsReturn<
+  JSX.IntrinsicElements[K],
+  T
+>;
 
 // The CVA forms of `tw(C)`: `(base, config)` and `.cva(base, config)`.
-export interface ComponentCVAFunction<
-  in out P extends object,
-  in out O extends object = object,
-> {
+export interface ComponentCVAFunction<in out P extends object, in out O extends object = object> {
   <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
   ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
   cva: <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
-  ) => ComponentCVAWithPropsReturn<
-    TailwindPropHelper<P, O>,
-    StyledSchema<T, R>
-  >;
+  ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
 }
 
 // Template signatures first: a tagged template must not match the CVA call,
@@ -405,10 +360,7 @@ export type ComponentTemplateFunction<
 > = TemplateFunction<P, O> & ComponentCVAFunction<P, O>;
 
 /** Intrinsic CVA: `tw.button(base, config)` — preferred over `.cva(base, config)`. */
-type IntrinsicCVAShorthand<K extends ElementKey> = <
-  T,
-  R extends RootOption = true,
->(
+type IntrinsicCVAShorthand<K extends ElementKey> = <T, R extends RootOption = true>(
   ...args: StyledCVAArgs<unknown, T, R>
 ) => CVAWithPropsReturn<K, StyledSchema<T, R>>;
 
@@ -437,18 +389,12 @@ type StyledCVAElements = {
 export type StyledCVA = StyledCVAElements & {
   <C extends TailwindComponent<any, any>>(
     component: C,
-  ): ComponentTemplateFunction<
-    TailwindComponentInnerProps<C>,
-    TailwindComponentInnerOtherProps<C>
-  >;
+  ): ComponentTemplateFunction<TailwindComponentInnerProps<C>, TailwindComponentInnerOtherProps<C>>;
 
   <C extends TailwindComponent<any, any>, T, R extends RootOption = true>(
     component: C,
     ...args: StyledCVAArgs<TailwindComponentAllInnerProps<C>, T, R>
-  ): ComponentCVAWithPropsReturn<
-    TailwindComponentAllInnerProps<C>,
-    StyledSchema<T, R>
-  >;
+  ): ComponentCVAWithPropsReturn<TailwindComponentAllInnerProps<C>, StyledSchema<T, R>>;
 
   <C extends React.ComponentType<any>>(
     component: C,
@@ -510,8 +456,7 @@ const createCvaImpl =
           : `Styled${(Element as any).displayName || (Element as any).name || "Component"}`;
 
     Styled.displayName = displayName;
-    const WithRef: typeof Styled =
-      root === undefined ? Styled : withRoot(Styled, root, scope);
+    const WithRef: typeof Styled = root === undefined ? Styled : withRoot(Styled, root, scope);
     (WithRef as any)[isTwElement] = true;
     (WithRef as any)[scopeKey] = scope;
 
@@ -521,20 +466,15 @@ const createCvaImpl =
     };
 
     ComponentWithProps.withProps = ((defaultProps: any) => {
-      const ComponentWithDefaultProps = forwardRef<HTMLElement, Props>(
-        (userProps, ref) => {
-          // Merge default props with user props (user props take precedence)
-          const mergedProps = { ...defaultProps, ...userProps } as Props;
-          return <WithRef {...mergedProps} ref={ref} />;
-        },
-      );
+      const ComponentWithDefaultProps = forwardRef<HTMLElement, Props>((userProps, ref) => {
+        // Merge default props with user props (user props take precedence)
+        const mergedProps = { ...defaultProps, ...userProps } as Props;
+        return <WithRef {...mergedProps} ref={ref} />;
+      });
 
       ComponentWithDefaultProps.displayName = `${displayName}.withProps`;
       (ComponentWithDefaultProps as any)[isTwElement] = true;
-      (ComponentWithDefaultProps as any)[scopeKey] = scopeWithProps(
-        WithRef,
-        defaultProps,
-      );
+      (ComponentWithDefaultProps as any)[scopeKey] = scopeWithProps(WithRef, defaultProps);
 
       return ComponentWithDefaultProps;
     }) as typeof ComponentWithProps.withProps;
@@ -567,9 +507,7 @@ export function createStyledCVA(): StyledCVA {
     return callArgs.length > 0 ? (wrapped as any)(...callArgs) : wrapped;
   }) as any;
 
-  const twCVA = Object.fromEntries(
-    domElements.map((key) => [key, styledFnFactory(key)]),
-  );
+  const twCVA = Object.fromEntries(domElements.map((key) => [key, styledFnFactory(key)]));
 
   return Object.assign(styledFnFactory, twCVA) as unknown as StyledCVA;
 }

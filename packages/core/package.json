@@ -6,6 +6,11 @@
     "access": "public"
   },
   "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alanrsoares/styled-cva.git",
+    "directory": "packages/core"
+  },
   "types": "dist/index.d.ts",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -14,34 +19,48 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
     },
     "./formatting": {
-      "types": "./dist/formatting/index.d.ts",
-      "import": "./dist/formatting/index.mjs",
-      "require": "./dist/formatting/index.js"
+      "import": {
+        "types": "./dist/formatting/index.d.mts",
+        "default": "./dist/formatting/index.mjs"
+      },
+      "require": {
+        "types": "./dist/formatting/index.d.ts",
+        "default": "./dist/formatting/index.js"
+      }
     },
     "./scope": {
-      "types": "./dist/scope/index.d.ts",
-      "import": "./dist/scope/index.mjs",
-      "require": "./dist/scope/index.js"
+      "import": {
+        "types": "./dist/scope/index.d.mts",
+        "default": "./dist/scope/index.mjs"
+      },
+      "require": {
+        "types": "./dist/scope/index.d.ts",
+        "default": "./dist/scope/index.js"
+      }
     }
   },
   "scripts": {
     "build": "tsup",
     "clean": "rm -rf dist",
-    "lint": "bun check",
     "test": "bun test",
-    "compile": "bun check"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "cn": "^0.5.2"
   },
   "devDependencies": {
-    "tsup": "^9.0.0",
-    "typescript": "^6.0.3"
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   },
   "peerDependencies": {
     "typescript": ">=5.7.0"

@@ -15,17 +15,12 @@ export default function App() {
     <Root>
       <Header>
         <LogoRow>
-          <LogoLink
-            href="https://github.com/alanrsoares/styled-cva"
-            target="_blank"
-          >
+          <LogoLink href="https://github.com/alanrsoares/styled-cva" target="_blank">
             <LogoImg src="/styled-cva.svg" alt="styled-cva" />
           </LogoLink>
         </LogoRow>
         <Title>styled-cva + Solid</Title>
-        <Subtitle>
-          Type-safe, CVA-based styled components for Solid with Tailwind
-        </Subtitle>
+        <Subtitle>Type-safe, CVA-based styled components for Solid with Tailwind</Subtitle>
       </Header>
       <Showcase />
     </Root>

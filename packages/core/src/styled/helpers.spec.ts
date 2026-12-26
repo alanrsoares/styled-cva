@@ -33,17 +33,14 @@ describe("createTemplateClassResolver", () => {
     ["conflicting inherited classes", "p-2 text-blue-500"],
   ] as const;
 
-  it.each(staticCases)(
-    "matches cleanTemplate for a static template with %s",
-    (_, inherited) => {
-      const t = tag`
+  it.each(staticCases)("matches cleanTemplate for a static template with %s", (_, inherited) => {
+    const t = tag`
         p-4 rounded-lg
         text-red-500   border
       `;
-      const resolve = createTemplateClassResolver(t.strings, t.fns);
-      expect(resolve(() => ({}), inherited)).toBe(legacy(t, {}, inherited));
-    },
-  );
+    const resolve = createTemplateClassResolver(t.strings, t.fns);
+    expect(resolve(() => ({}), inherited)).toBe(legacy(t, {}, inherited));
+  });
 
   it("returns the same static string on each call", () => {
     const t = tag`p-4 p-2 border`;
@@ -88,15 +85,12 @@ describe("createTemplateClassResolver", () => {
     [{ $on: true }, undefined],
     [{ $on: false }, undefined],
     [{ $on: true }, "p-8"],
-  ])(
-    "keeps interpolation order for props %p and inherited %p",
-    (props, inherited) => {
-      // the static `p-1` after the interpolation must win over `p-4`
-      const t = tag`border ${(p) => (p.$on ? "p-4" : undefined)} p-1`;
-      const resolve = createTemplateClassResolver(t.strings, t.fns);
-      expect(resolve(() => props, inherited)).toBe(legacy(t, props, inherited));
-    },
-  );
+  ])("keeps interpolation order for props %p and inherited %p", (props, inherited) => {
+    // the static `p-1` after the interpolation must win over `p-4`
+    const t = tag`border ${(p) => (p.$on ? "p-4" : undefined)} p-1`;
+    const resolve = createTemplateClassResolver(t.strings, t.fns);
+    expect(resolve(() => props, inherited)).toBe(legacy(t, props, inherited));
+  });
 });
 
 describe("omitTransientProps", () => {

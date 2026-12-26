@@ -6,6 +6,11 @@
     "access": "public"
   },
   "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alanrsoares/styled-cva.git",
+    "directory": "packages/rescript"
+  },
   "keywords": [
     "styled-components",
     "class-variance-authority",
@@ -17,7 +22,6 @@
   "scripts": {
     "build": "bun run scripts/generate.ts && rescript build",
     "clean": "rescript clean",
-    "lint": "rescript build",
     "test": "rescript build && bun test ./src/StyledCvaSpec.res.js"
   },
   "files": [
@@ -26,7 +30,7 @@
     "!src/*Spec.res"
   ],
   "dependencies": {
-    "@styled-cva/react": "^0.10.0"
+    "@styled-cva/react": "workspace:^"
   },
   "peerDependencies": {
     "@rescript/react": "^0.14.0 || ^0.15.0",

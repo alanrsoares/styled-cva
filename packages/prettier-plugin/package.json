@@ -6,14 +6,24 @@
     "access": "public"
   },
   "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alanrsoares/styled-cva.git",
+    "directory": "packages/prettier-plugin"
+  },
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [
@@ -23,22 +33,18 @@
     "build": "tsup",
     "clean": "rm -rf dist",
     "test": "bun test",
-    "lint": "eslint \"src/**/*.ts\"",
-    "format": "prettier --write ."
+    "typecheck": "bun check"
   },
   "dependencies": {
-    "@styled-cva/core": "^0.10.0"
+    "@styled-cva/core": "workspace:^"
   },
   "peerDependencies": {
     "prettier": "^3"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
-    "@eslint/js": "^10.0.1",
-    "eslint": "^10.14.0",
+    "@types/bun": "catalog:",
     "prettier": "^3.9.10",
-    "tsup": "^9.0.0",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   }
 }

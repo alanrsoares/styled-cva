@@ -1,20 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["DOM", "DOM.Iterable", "ESNext"],
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "allowJs": false,
-    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "preserve",
     "jsxImportSource": "solid-js"
   },
   "include": ["src"],
-  "exclude": [
-    "src/**/*.spec.tsx",
-    "src/**/*.spec.ts",
-    "src/**/*.test.tsx",
-    "src/**/*.test.ts"
-  ],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "exclude": ["src/**/*.spec.ts", "src/**/*.spec.tsx"]
 }

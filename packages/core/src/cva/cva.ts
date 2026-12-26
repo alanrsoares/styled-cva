@@ -1,13 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { clsx } from "cn";
 
-import type {
-  ClassProp,
-  ClassValue,
-  OmitUndefined,
-  StringToBoolean,
-} from "./types";
+import type { ClassProp, ClassValue, OmitUndefined, StringToBoolean } from "./types";
 
 export type VariantProps<Component extends (...args: any) => any> = Omit<
   OmitUndefined<Parameters<Component>[0]>,
@@ -40,16 +33,13 @@ type VariantShape = Record<string, ClassValue> | BooleanShorthand;
 
 type ConfigSchema = Record<string, VariantShape>;
 
-type VariantValue<V> = V extends BooleanShorthand
-  ? boolean
-  : StringToBoolean<keyof V>;
+type VariantValue<V> = V extends BooleanShorthand ? boolean : StringToBoolean<keyof V>;
 
 type ConfigVariants<T extends ConfigSchema> = {
   [Variant in keyof T]?: VariantValue<T[Variant]> | null | undefined;
 };
 type ConfigVariantsMulti<T extends ConfigSchema> = {
-  [Variant in keyof T]?:
-    VariantValue<T[Variant]> | VariantValue<T[Variant]>[] | undefined;
+  [Variant in keyof T]?: VariantValue<T[Variant]> | VariantValue<T[Variant]>[] | undefined;
 };
 
 type NormalizedVariants = Record<string, Record<string, ClassValue>>;
@@ -76,18 +66,13 @@ type Config<T> = T extends ConfigSchema
     }
   : never;
 
-type Props<T> = T extends ConfigSchema
-  ? ConfigVariants<T> & ClassProp
-  : ClassProp;
+type Props<T> = T extends ConfigSchema ? ConfigVariants<T> & ClassProp : ClassProp;
 
 export const cva = <T>(base?: ClassValue, config?: Config<T>) => {
   const variants =
-    config?.variants == null
-      ? undefined
-      : normalizeVariants(config.variants as ConfigSchema);
+    config?.variants == null ? undefined : normalizeVariants(config.variants as ConfigSchema);
   const variantNames = variants ? Object.keys(variants) : [];
-  const defaults = config?.defaultVariants as
-    Record<string, unknown> | undefined;
+  const defaults = config?.defaultVariants as Record<string, unknown> | undefined;
   const compounds = config?.compoundVariants?.map(
     ({ class: cvClass, className: cvClassName, ...conditions }) => ({
       conditions: Object.entries(conditions),
@@ -115,20 +100,12 @@ export const cva = <T>(base?: ClassValue, config?: Config<T>) => {
       conditions.every(([name, expected]) => {
         const value = values?.[name];
         const actual = value === undefined ? defaults?.[name] : value;
-        return Array.isArray(expected)
-          ? expected.includes(actual)
-          : actual === expected;
+        return Array.isArray(expected) ? expected.includes(actual) : actual === expected;
       })
         ? classes
         : null,
     );
 
-    return cx(
-      base,
-      variantClasses,
-      compoundClasses,
-      props?.class,
-      props?.className,
-    );
+    return cx(base, variantClasses, compoundClasses, props?.class, props?.className);
   };
 };

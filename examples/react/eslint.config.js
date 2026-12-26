@@ -1,30 +1,13 @@
-import js from "@eslint/js";
 import styledCvaPlugin from "@styled-cva/eslint-plugin";
-import reactHooks from "eslint-plugin-react-hooks";
-import reactRefresh from "eslint-plugin-react-refresh";
-import { defineConfig, globalIgnores } from "eslint/config";
-import globals from "globals";
 import tseslint from "typescript-eslint";
 
-export default defineConfig([
-  globalIgnores(["dist"]),
+// Biome lints this repo. ESLint runs here to use the published plugin as a consumer does.
+export default [
+  { ignores: ["dist"] },
   {
     files: ["**/*.{ts,tsx}"],
-    extends: [
-      js.configs.recommended,
-      tseslint.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
-    languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
-    },
-    plugins: {
-      "@styled-cva": styledCvaPlugin,
-    },
-    rules: {
-      "@styled-cva/prefer-styled-cva": ["warn", { threshold: 5 }],
-    },
+    languageOptions: { parser: tseslint.parser },
+    plugins: { "@styled-cva": styledCvaPlugin },
+    rules: { "@styled-cva/prefer-styled-cva": ["error", { threshold: 5 }] },
   },
-]);
+];

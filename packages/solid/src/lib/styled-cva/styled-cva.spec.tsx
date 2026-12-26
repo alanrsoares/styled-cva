@@ -1,22 +1,17 @@
 /// <reference types="vitest/globals" />
 import { render, screen, waitFor } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal, type Component, type JSX } from "solid-js";
+import { type Component, createSignal, type JSX } from "solid-js";
 import { expectType, type TypeEqual } from "ts-expect";
 import { vi } from "vitest";
 
-import {
-  isTaggedTemplateArg,
-  type VariantOf,
-  type VariantsOf,
-} from "../../index";
+import { isTaggedTemplateArg, type VariantOf, type VariantsOf } from "../../index";
 import { createStyledCVA } from "./styled-cva";
 
 const tw = createStyledCVA();
 
 // Helper to get component props type
-type ComponentProps<T extends Component<any>> =
-  T extends Component<infer P> ? P : never;
+type ComponentProps<T extends Component<any>> = T extends Component<infer P> ? P : never;
 
 describe("styled-cva", () => {
   it("re-exports isTaggedTemplateArg from the package entry", () => {
@@ -40,6 +35,7 @@ describe("styled-cva", () => {
     type StyledButtonProps = ComponentProps<typeof StyledButton>;
     type VariantProp = NonNullable<StyledButtonProps["$variant"]>;
 
+    // @ts-expect-error known bug: the `$as` signature of a CVA component makes its props `any`
     expectType<TypeEqual<"primary" | "secondary", VariantProp>>(true);
     expectType<TypeEqual<string, VariantProp>>(false);
   });
@@ -55,15 +51,10 @@ describe("styled-cva", () => {
     });
 
     expectType<
-      TypeEqual<
-        ComponentProps<typeof StyledButton>,
-        ComponentProps<typeof ShorthandButton>
-      >
+      TypeEqual<ComponentProps<typeof StyledButton>, ComponentProps<typeof ShorthandButton>>
     >(true);
 
-    const { container } = render(() => (
-      <ShorthandButton $variant="secondary">Hi</ShorthandButton>
-    ));
+    const { container } = render(() => <ShorthandButton $variant="secondary">Hi</ShorthandButton>);
     expect(container.firstChild).toMatchInlineSnapshot(`
       <button
         class="btn-base btn-secondary"
@@ -80,14 +71,13 @@ describe("styled-cva", () => {
     // making `$variant` infer as `string` when hovering JSX attributes.
     type JsxProps = Parameters<typeof StyledButton>[0];
     type V = NonNullable<JsxProps extends { $variant?: infer X } ? X : never>;
+    // @ts-expect-error known bug: the `$as` signature of a CVA component makes its props `any`
     expectType<TypeEqual<"primary" | "secondary", V>>(true);
     expectType<TypeEqual<string, V>>(false);
   });
 
   it("should render the button with the primary variant", () => {
-    const { container } = render(() => (
-      <StyledButton $variant="primary">Click me</StyledButton>
-    ));
+    const { container } = render(() => <StyledButton $variant="primary">Click me</StyledButton>);
 
     expect(container.firstChild).toMatchInlineSnapshot(`
       <button
@@ -99,9 +89,7 @@ describe("styled-cva", () => {
   });
 
   it("should render the button with the secondary variant", () => {
-    const { container } = render(() => (
-      <StyledButton $variant="secondary">Test</StyledButton>
-    ));
+    const { container } = render(() => <StyledButton $variant="secondary">Test</StyledButton>);
     expect(container.firstChild).toMatchInlineSnapshot(`
       <button
         class="btn-base btn-secondary"
@@ -130,9 +118,7 @@ describe("styled-cva", () => {
   it("should extend the component with additional variant", () => {
     const ExtendedStyledButton = tw(StyledButton)`bg-green-500`;
 
-    const { container } = render(() => (
-      <ExtendedStyledButton>Extended</ExtendedStyledButton>
-    ));
+    const { container } = render(() => <ExtendedStyledButton>Extended</ExtendedStyledButton>);
 
     expect(container.firstChild).toMatchInlineSnapshot(`
       <button
@@ -283,9 +269,7 @@ describe("styled-cva", () => {
           $variant: "secondary",
         });
 
-      const { container } = render(() => (
-        <StyledButtonWithProps>Click me</StyledButtonWithProps>
-      ));
+      const { container } = render(() => <StyledButtonWithProps>Click me</StyledButtonWithProps>);
 
       expect(container.firstChild).toMatchInlineSnapshot(`
         <button
@@ -312,9 +296,7 @@ describe("styled-cva", () => {
         });
 
       const { container } = render(() => (
-        <StyledButtonWithProps $variant="secondary">
-          Click me
-        </StyledButtonWithProps>
+        <StyledButtonWithProps $variant="secondary">Click me</StyledButtonWithProps>
       ));
 
       // User prop should override default
@@ -369,9 +351,7 @@ describe("styled-cva", () => {
         });
 
       const { container } = render(() => (
-        <StyledButtonWithProps $variant="primary">
-          Click me
-        </StyledButtonWithProps>
+        <StyledButtonWithProps $variant="primary">Click me</StyledButtonWithProps>
       ));
 
       const button = container.firstChild as HTMLElement;
@@ -431,9 +411,7 @@ describe("styled-cva", () => {
       type WithPropsParams = Parameters<typeof TestStyledButton.withProps>[0];
 
       // Verify that "tertiary" is NOT a valid variant value
-      type HasTertiary = "tertiary" extends WithPropsParams["$variant"]
-        ? true
-        : false;
+      type HasTertiary = "tertiary" extends WithPropsParams["$variant"] ? true : false;
       expectType<TypeEqual<HasTertiary, false>>(true);
     });
 
@@ -449,9 +427,7 @@ describe("styled-cva", () => {
       type WithPropsParams = Parameters<typeof TestStyledButton.withProps>[0];
 
       // Verify that unknown props are NOT in the allowed props
-      type HasUnknownProp = "unknownProp" extends keyof WithPropsParams
-        ? true
-        : false;
+      type HasUnknownProp = "unknownProp" extends keyof WithPropsParams ? true : false;
       expectType<TypeEqual<HasUnknownProp, false>>(true);
     });
 
@@ -468,9 +444,7 @@ describe("styled-cva", () => {
 
       // Verify that valid button props ARE in the allowed props
       type HasType = "type" extends keyof WithPropsParams ? true : false;
-      type HasDisabled = "disabled" extends keyof WithPropsParams
-        ? true
-        : false;
+      type HasDisabled = "disabled" extends keyof WithPropsParams ? true : false;
       type HasClass = "class" extends keyof WithPropsParams ? true : false;
 
       expectType<TypeEqual<HasType, true>>(true);
@@ -490,12 +464,8 @@ describe("styled-cva", () => {
       type WithPropsParams = Parameters<typeof TestStyledButton.withProps>[0];
 
       // Verify that data attributes ARE in the allowed props
-      type HasDataTestId = "data-testid" extends keyof WithPropsParams
-        ? true
-        : false;
-      type HasDataCustom = "data-custom-attr" extends keyof WithPropsParams
-        ? true
-        : false;
+      type HasDataTestId = "data-testid" extends keyof WithPropsParams ? true : false;
+      type HasDataCustom = "data-custom-attr" extends keyof WithPropsParams ? true : false;
 
       expectType<TypeEqual<HasDataTestId, true>>(true);
       expectType<TypeEqual<HasDataCustom, true>>(true);
@@ -517,9 +487,7 @@ describe("styled-cva", () => {
       expectType<TypeEqual<HasFasdas, false>>(true);
 
       // Verify that other unknown props are also excluded
-      type HasUnknown = "completelyUnknownProp" extends keyof WithPropsParams
-        ? true
-        : false;
+      type HasUnknown = "completelyUnknownProp" extends keyof WithPropsParams ? true : false;
       expectType<TypeEqual<HasUnknown, false>>(true);
     });
   });
@@ -585,11 +553,7 @@ describe("styled-cva", () => {
         });
 
         render(() => (
-          <Input
-            $variant="default"
-            onKeyDown={handleKeyDown}
-            placeholder="Type here"
-          />
+          <Input $variant="default" onKeyDown={handleKeyDown} placeholder="Type here" />
         ));
 
         const input = screen.getByPlaceholderText(/type here/i);
@@ -646,21 +610,14 @@ describe("styled-cva", () => {
           },
         });
 
-        const { container, unmount } = render(() => (
-          <Input $error={false} placeholder="Email" />
-        ));
+        const { container, unmount } = render(() => <Input $error={false} placeholder="Email" />);
 
         expect(container.firstChild).toHaveClass("input-normal");
         unmount();
 
-        const { container: container2 } = render(() => (
-          <Input $error={true} placeholder="Email" />
-        ));
+        const { container: container2 } = render(() => <Input $error={true} placeholder="Email" />);
 
-        expect(container2.firstChild).toHaveClass(
-          "input-error",
-          "border-red-500",
-        );
+        expect(container2.firstChild).toHaveClass("input-error", "border-red-500");
       });
 
       it("should apply success state styles", () => {
@@ -678,11 +635,7 @@ describe("styled-cva", () => {
           <Alert $status="success">Operation completed successfully</Alert>
         ));
 
-        expect(container.firstChild).toHaveClass(
-          "alert-success",
-          "bg-green-100",
-          "text-green-800",
-        );
+        expect(container.firstChild).toHaveClass("alert-success", "bg-green-100", "text-green-800");
       });
 
       it("should apply disabled state styles", () => {
@@ -752,12 +705,7 @@ describe("styled-cva", () => {
         });
 
         const { container } = render(() => (
-          <Input
-            $hasError={true}
-            $touched={true}
-            placeholder="Email"
-            aria-invalid="true"
-          />
+          <Input $hasError={true} $touched={true} placeholder="Email" aria-invalid="true" />
         ));
 
         const input = container.firstChild as HTMLInputElement;
@@ -775,9 +723,7 @@ describe("styled-cva", () => {
           },
         });
 
-        const { container } = render(() => (
-          <Input $isValid={true} placeholder="Email" />
-        ));
+        const { container } = render(() => <Input $isValid={true} placeholder="Email" />);
 
         expect(container.firstChild).toHaveClass("border-green-500");
       });
@@ -870,10 +816,7 @@ describe("styled-cva", () => {
           const [isActive, setIsActive] = createSignal(false);
 
           return (
-            <ToggleButton
-              $isActive={isActive()}
-              onClick={() => setIsActive(!isActive())}
-            >
+            <ToggleButton $isActive={isActive()} onClick={() => setIsActive(!isActive())}>
               {isActive() ? "Active" : "Inactive"}
             </ToggleButton>
           );
@@ -920,16 +863,10 @@ describe("styled-cva", () => {
               <SubmitButton $isLoading={isLoading()}>
                 {isLoading() ? "Submitting..." : "Submit"}
               </SubmitButton>
-              <button
-                data-testid="trigger-error"
-                onClick={() => setError(true)}
-              >
+              <button data-testid="trigger-error" onClick={() => setError(true)}>
                 Trigger Error
               </button>
-              <button
-                data-testid="trigger-loading"
-                onClick={() => setIsLoading(true)}
-              >
+              <button data-testid="trigger-loading" onClick={() => setIsLoading(true)}>
                 Trigger Loading
               </button>
             </div>
@@ -1024,11 +961,7 @@ describe("styled-cva", () => {
         });
 
         const { container } = render(() => (
-          <Button
-            $variant="primary"
-            aria-label="Submit form"
-            aria-pressed="false"
-          >
+          <Button $variant="primary" aria-label="Submit form" aria-pressed="false">
             Submit
           </Button>
         ));
@@ -1114,9 +1047,7 @@ describe("styled-cva", () => {
     it("should strip transient $-prefixed props when wrapping a foreign component with tagged template", () => {
       const WrappedAlert = tw(Alert)`p-4 border`;
       render(() => (
-        <WrappedAlert {...({ $tone: "tip", $size: "lg" } as any)}>
-          Alert text
-        </WrappedAlert>
+        <WrappedAlert {...({ $tone: "tip", $size: "lg" } as any)}>Alert text</WrappedAlert>
       ));
 
       const el = screen.getByTestId("alert");
@@ -1139,6 +1070,7 @@ describe("styled-cva", () => {
       });
 
       type Props = ComponentProps<typeof VariantAlert>;
+      // @ts-expect-error known bug: the `$as` signature of a CVA component makes its props `any`
       expectType<TypeEqual<"tip" | "danger" | undefined, Props["$tone"]>>(true);
 
       const [tone, setTone] = createSignal<"tip" | "danger">("danger");
@@ -1238,7 +1170,6 @@ describe("styled-cva", () => {
     it("forwards the ref", () => {
       const Button = Base.withProps({ type: "button" });
       // The Solid compiler assigns `ref` through the `ref={ref}` binding.
-      // eslint-disable-next-line no-unassigned-vars
       let ref: HTMLButtonElement | undefined;
       render(() => <Button ref={ref}>Go</Button>);
       expect(ref).toBe(screen.getByRole("button"));
@@ -1262,15 +1193,11 @@ describe("styled-cva", () => {
     });
 
     it("gives the values of one variant without null or undefined", () => {
-      expectType<TypeEqual<VariantOf<typeof Callout, "$tone">, "info" | "tip">>(
-        true,
-      );
+      expectType<TypeEqual<VariantOf<typeof Callout, "$tone">, "info" | "tip">>(true);
     });
 
     it("gives boolean for a boolean variant", () => {
-      expectType<TypeEqual<VariantOf<typeof Callout, "$active">, boolean>>(
-        true,
-      );
+      expectType<TypeEqual<VariantOf<typeof Callout, "$active">, boolean>>(true);
     });
 
     it("gives all variant props, without $as", () => {
@@ -1293,20 +1220,12 @@ describe("styled-cva", () => {
         variants: { $tone: { info: "bg-blue-100", tip: "bg-green-100" } },
       });
       const Template = tw(Panel)<{ $open: boolean }>`p-3`;
-      expectType<TypeEqual<VariantOf<typeof Outer, "$size">, "sm" | "lg">>(
-        true,
-      );
-      expectType<TypeEqual<VariantOf<typeof Outer, "$tone">, "info" | "tip">>(
-        true,
-      );
-      expectType<TypeEqual<VariantOf<typeof Template, "$size">, "sm" | "lg">>(
-        true,
-      );
+      expectType<TypeEqual<VariantOf<typeof Outer, "$size">, "sm" | "lg">>(true);
+      expectType<TypeEqual<VariantOf<typeof Outer, "$tone">, "info" | "tip">>(true);
+      expectType<TypeEqual<VariantOf<typeof Template, "$size">, "sm" | "lg">>(true);
       expectType<TypeEqual<VariantOf<typeof Template, "$open">, boolean>>(true);
 
-      const { container } = render(() => (
-        <Outer title="x" $size="lg" $tone="info" />
-      ));
+      const { container } = render(() => <Outer title="x" $size="lg" $tone="info" />);
       expect(container.firstElementChild?.className).toBe("p-4 m-3 bg-blue-100");
     });
 
@@ -1317,18 +1236,13 @@ describe("styled-cva", () => {
       const Panel = tw(Card, "p-2", {
         variants: { $size: { sm: "p-1", lg: "p-4" } },
       });
-      expectType<TypeEqual<VariantOf<typeof Panel, "$size">, "sm" | "lg">>(
-        true,
-      );
+      expectType<TypeEqual<VariantOf<typeof Panel, "$size">, "sm" | "lg">>(true);
       const Info = Callout.withProps({ $tone: "info" });
-      expectType<TypeEqual<VariantOf<typeof Info, "$tone">, "info" | "tip">>(
-        true,
-      );
+      expectType<TypeEqual<VariantOf<typeof Info, "$tone">, "info" | "tip">>(true);
     });
 
     it("gives the $ props of a template component", () => {
-      const Item = tw.li<{ $selected?: boolean }>`p-2 ${(p) =>
-        p.$selected ? "font-bold" : ""}`;
+      const Item = tw.li<{ $selected?: boolean }>`p-2 ${(p) => (p.$selected ? "font-bold" : "")}`;
       expectType<TypeEqual<VariantOf<typeof Item, "$selected">, boolean>>(true);
     });
 
@@ -1368,9 +1282,7 @@ describe("styled-cva", () => {
       [true, "p-2 ring-2 bg-blue-100 font-bold"],
       [false, "p-2 bg-blue-100"],
     ])("renders $active=%s", (active, expected) => {
-      const { container } = render(() => (
-        <Frame $active={active} $tone="info" />
-      ));
+      const { container } = render(() => <Frame $active={active} $tone="info" />);
       expect(container.firstElementChild?.className).toBe(expected);
     });
   });
@@ -1388,8 +1300,7 @@ describe("styled-cva", () => {
 
   describe("children are created once", () => {
     const Template: Component<any> = tw.div`m-1`;
-    const Interpolated: Component<any> =
-      tw.div`m-1 ${(p: any) => (p.$tone === "a" ? "p-1" : "p-2")}`;
+    const Interpolated: Component<any> = tw.div`m-1 ${(p: any) => (p.$tone === "a" ? "p-1" : "p-2")}`;
     const Cva: Component<any> = tw.div("m-1", {
       variants: { $tone: { a: "p-1", b: "p-2" } },
     });

@@ -18,7 +18,7 @@ Warns when a **native HTML element** (e.g. `button`, `div`) has a `className` wi
 ```tsx
 <button className="rounded bg-blue-500 px-4 py-2 font-bold text-white hover:bg-blue-600">
   Submit
-</button>
+</button>;
 ```
 
 **After (auto-fix):**

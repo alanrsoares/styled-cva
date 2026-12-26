@@ -100,9 +100,7 @@ describe("root", () => {
   });
 
   it("does not give $as to the parts", () => {
-    const { container } = mount(() =>
-      h(Panel, { $as: "form", $size: "sm" }, () => h(Heading)),
-    );
+    const { container } = mount(() => h(Panel, { $as: "form", $size: "sm" }, () => h(Heading)));
     expect(container.innerHTML).toBe(
       '<form class="panel panel-sm"><div class="heading heading-sm"></div></form>',
     );
@@ -111,20 +109,13 @@ describe("root", () => {
   it("works with withProps on the root and on a part", () => {
     const Small = Panel.withProps({ $size: "sm" });
     const Pinned = Heading.withProps({ $size: "lg" });
-    const { classesOf } = mount(() =>
-      h(Small, null, () => [h(Heading), h(Pinned)]),
-    );
-    expect(classesOf(".heading")).toEqual([
-      "heading heading-sm",
-      "heading heading-lg",
-    ]);
+    const { classesOf } = mount(() => h(Small, null, () => [h(Heading), h(Pinned)]));
+    expect(classesOf(".heading")).toEqual(["heading heading-sm", "heading heading-lg"]);
   });
 
   it("updates a part without a new DOM node", async () => {
     const size = ref<"sm" | "lg" | undefined>("sm");
-    const { container } = mount(() =>
-      h(Panel, { $size: size.value }, () => h(Heading)),
-    );
+    const { container } = mount(() => h(Panel, { $size: size.value }, () => h(Heading)));
     const heading = container.querySelector(".heading");
     expect(heading?.className).toBe("heading heading-sm");
     size.value = "lg";
@@ -152,9 +143,7 @@ describe("root", () => {
     expect(classesOf(".heading")).toEqual(["heading heading-lg"]);
     attrs.value = { $size: "sm", $centered: true };
     await nextTick();
-    expect(classesOf(".heading")).toEqual([
-      "heading heading-centered heading-sm",
-    ]);
+    expect(classesOf(".heading")).toEqual(["heading heading-centered heading-sm"]);
     expect(renders).toBe(1);
   });
 
@@ -164,10 +153,7 @@ describe("root", () => {
       variants: { $size: { sm: "sub-sm", lg: "sub-lg" } },
     });
     const { classesOf } = mount(() =>
-      h(Panel, { $size: "sm" }, () => [
-        h(Sub),
-        h(Heading, { $size: "lg" }, () => h(Sub)),
-      ]),
+      h(Panel, { $size: "sm" }, () => [h(Sub), h(Heading, { $size: "lg" }, () => h(Sub))]),
     );
     expect(classesOf("i")).toEqual(["sub sub-lg", "sub sub-lg"]);
   });
@@ -175,13 +161,9 @@ describe("root", () => {
   it("matches compound variants on variants that only the root has", () => {
     const Part = tw.i("part", {
       root: Panel,
-      compoundVariants: [
-        { $size: ["sm", "lg"], $centered: true, class: "both" },
-      ],
+      compoundVariants: [{ $size: ["sm", "lg"], $centered: true, class: "both" }],
     });
-    const { classesOf } = mount(() =>
-      h(Panel, { $centered: true }, () => h(Part)),
-    );
+    const { classesOf } = mount(() => h(Panel, { $centered: true }, () => h(Part)));
     expect(classesOf("i")).toEqual(["part both"]);
   });
 
@@ -217,9 +199,7 @@ describe("root", () => {
       variants: { $size: { lg: "gap-lg" } },
     });
     expectType<TypeEqual<VariantOf<typeof Gap, "$size">, "sm" | "lg">>(true);
-    expectType<TypeEqual<VariantsOf<typeof Heading>, VariantsOf<typeof Panel>>>(
-      true,
-    );
+    expectType<TypeEqual<VariantsOf<typeof Heading>, VariantsOf<typeof Panel>>>(true);
     tw.div("x", {
       root: Panel,
       // @ts-expect-error a wrong default value

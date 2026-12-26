@@ -1,7 +1,7 @@
+import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, test } from "bun:test";
 
 const PKG_DIR = resolve(import.meta.dirname, "..");
 
@@ -74,17 +74,14 @@ function writeAndFix(name: string, source: string) {
 describe("normalize-tw-classes", () => {
   test("flags whitespace runs in tw.div template", () => {
     expect(
-      countMatching(
-        "fixtures/invalid/whitespace-run.ts",
-        "irregular whitespace",
-      ),
+      countMatching("fixtures/invalid/whitespace-run.ts", "irregular whitespace"),
     ).toBeGreaterThan(0);
   });
 
   test("flags whitespace runs in tw(Component) wrapper", () => {
-    expect(
-      countMatching("fixtures/invalid/tw-wrapper.ts", "irregular whitespace"),
-    ).toBeGreaterThan(0);
+    expect(countMatching("fixtures/invalid/tw-wrapper.ts", "irregular whitespace")).toBeGreaterThan(
+      0,
+    );
   });
 
   test("autofixes irregular whitespace with --write", () => {
@@ -109,9 +106,7 @@ describe("normalize-tw-classes", () => {
 
 describe("multiline-long-tw", () => {
   test("flags single-line tw.div template longer than 80 chars", () => {
-    expect(
-      countMatching("fixtures/invalid/long-inline.ts", "exceeds 80 chars"),
-    ).toBeGreaterThan(0);
+    expect(countMatching("fixtures/invalid/long-inline.ts", "exceeds 80 chars")).toBeGreaterThan(0);
   });
 
   test("wraps a long class list to lines within the budget", () => {
@@ -129,17 +124,14 @@ describe("multiline-long-tw", () => {
   });
 
   test("leaves a template already inside the budget alone", () => {
-    const source =
-      "const A = tw.div`flex items-center justify-between gap-2 rounded-lg`;\n";
+    const source = "const A = tw.div`flex items-center justify-between gap-2 rounded-lg`;\n";
     expect(writeAndFix("temp-short.ts", source).text).toBe(source);
   });
 });
 
 describe("prefer-size-class", () => {
   test("flags identical w-n and h-n classes", () => {
-    expect(
-      countMatching("fixtures/invalid/size-class.ts", "Use size-n instead"),
-    ).toBe(3);
+    expect(countMatching("fixtures/invalid/size-class.ts", "Use size-n instead")).toBe(3);
   });
 
   test("autofixes w-n h-n classes into size-n with --write", () => {
@@ -154,10 +146,7 @@ describe("prefer-size-class", () => {
   });
 
   test("collapses every pair in one --write, not just the first", () => {
-    const { text } = writeAndFix(
-      "temp-size-many.ts",
-      "const A = tw.div`w-4 h-4 gap-2 w-8 h-8`;\n",
-    );
+    const { text } = writeAndFix("temp-size-many.ts", "const A = tw.div`w-4 h-4 gap-2 w-8 h-8`;\n");
     expect(text).toBe("const A = tw.div`size-4 gap-2 size-8`;\n");
   });
 
@@ -166,23 +155,18 @@ describe("prefer-size-class", () => {
       "temp-size-multiline.ts",
       "const A = tw.div`\n  flex items-center\n  w-10 h-10 rounded-full\n`;\n",
     );
-    expect(text).toBe(
-      "const A = tw.div`\n  flex items-center\n  size-10 rounded-full\n`;\n",
-    );
+    expect(text).toBe("const A = tw.div`\n  flex items-center\n  size-10 rounded-full\n`;\n");
   });
 
   test("leaves mismatched sizes and mismatched modifiers alone", () => {
-    const source =
-      "const A = tw.div`w-4 h-6`;\nconst B = tw.div`md:w-4 lg:h-4`;\n";
+    const source = "const A = tw.div`w-4 h-6`;\nconst B = tw.div`md:w-4 lg:h-4`;\n";
     expect(writeAndFix("temp-size-mismatch.ts", source).text).toBe(source);
   });
 });
 
 describe("prefer-boolean-shorthand", () => {
   test("flags a variant with only a true arm", () => {
-    expect(
-      countMatching("fixtures/invalid/boolean-shorthand.ts", "only a true arm"),
-    ).toBe(3);
+    expect(countMatching("fixtures/invalid/boolean-shorthand.ts", "only a true arm")).toBe(3);
   });
 
   test("rewrites a true-only arm to its value, in every cva call shape", () => {
@@ -244,9 +228,7 @@ describe("normalize-cva-classes", () => {
       "temp-cva-no-config.ts",
       'import tw from "@styled-cva/react";\nconst A = tw.div("flex   gap-2");\n',
     );
-    expect(text).toBe(
-      'import tw from "@styled-cva/react";\nconst A = tw.div("flex gap-2");\n',
-    );
+    expect(text).toBe('import tw from "@styled-cva/react";\nconst A = tw.div("flex gap-2");\n');
   });
 
   test("flags class strings in a cva config", () => {
@@ -285,12 +267,7 @@ describe("normalize-cva-classes", () => {
   });
 
   test("flags every call shape, once per call", () => {
-    expect(
-      countMatching(
-        "fixtures/invalid/cva-call-form.ts",
-        "irregular whitespace",
-      ),
-    ).toBe(3);
+    expect(countMatching("fixtures/invalid/cva-call-form.ts", "irregular whitespace")).toBe(3);
   });
 
   test("normalizes tw.tag(base, config) and tw(Component, base, config)", () => {
@@ -351,9 +328,9 @@ describe("multiline-long-variant", () => {
     "w-(--rail-width) [&_[data-slot=sidebar-group-label]]:px-4 [&_[data-slot=sidebar-group-label]]:delay-300 [&_[data-sidebar=menu-button]>span:last-child]:animate-in";
 
   test("flags a long variant option", () => {
-    expect(
-      countMatching("fixtures/invalid/long-variant.ts", "exceeds 80 chars"),
-    ).toBeGreaterThan(0);
+    expect(countMatching("fixtures/invalid/long-variant.ts", "exceeds 80 chars")).toBeGreaterThan(
+      0,
+    );
   });
 
   test("wraps a long variant option into an array, one chunk per line", () => {
@@ -418,13 +395,8 @@ describe("multiline-long-variant", () => {
   });
 
   test("keeps single quotes", () => {
-    const { text } = writeAndFix(
-      "temp-long-single.ts",
-      `const A = tw.div('${LONG}', {});\n`,
-    );
-    expect(text).toContain(
-      "'w-(--rail-width) [&_[data-slot=sidebar-group-label]]:px-4',",
-    );
+    const { text } = writeAndFix("temp-long-single.ts", `const A = tw.div('${LONG}', {});\n`);
+    expect(text).toContain("'w-(--rail-width) [&_[data-slot=sidebar-group-label]]:px-4',");
     expect(text).not.toContain('"');
   });
 
@@ -451,12 +423,7 @@ describe("multiline-long-variant", () => {
 
 describe("prefer-cva-variants", () => {
   test("flags every state-picking className shape", () => {
-    expect(
-      countMatching(
-        "fixtures/invalid/cva-variants.tsx",
-        "picks classes by state",
-      ),
-    ).toBe(9);
+    expect(countMatching("fixtures/invalid/cva-variants.tsx", "picks classes by state")).toBe(9);
   });
 
   test("flags a state pick inside parentheses", () => {
@@ -467,17 +434,12 @@ describe("prefer-cva-variants", () => {
       'const D = <p className={((on ? "a" : "b"))} />;',
       "",
     ].join("\n");
-    expect(countIn("temp-parens.tsx", source, "picks classes by state")).toBe(
-      4,
-    );
+    expect(countIn("temp-parens.tsx", source, "picks classes by state")).toBe(4);
   });
 
   test("leaves the site to no-class-interpolation when nothing branches", () => {
     expect(
-      countMatching(
-        "fixtures/invalid/class-interpolation.tsx",
-        "picks classes by state",
-      ),
+      countMatching("fixtures/invalid/class-interpolation.tsx", "picks classes by state"),
     ).toBe(0);
   });
 });
@@ -494,21 +456,13 @@ describe("no-class-interpolation", () => {
   });
 
   test("flags each interpolated template in a cva base or variant", () => {
-    expect(
-      countMatching(
-        FIXTURE,
-        "Interpolated or concatenated class string in a cva slot",
-      ),
-    ).toBe(3);
+    expect(countMatching(FIXTURE, "Interpolated or concatenated class string in a cva slot")).toBe(
+      3,
+    );
   });
 
   test("gives a state-picking template one diagnostic, not two", () => {
-    expect(
-      countMatching(
-        "fixtures/invalid/cva-variants.tsx",
-        "Class string built by",
-      ),
-    ).toBe(0);
+    expect(countMatching("fixtures/invalid/cva-variants.tsx", "Class string built by")).toBe(0);
   });
 
   test("honours a biome-ignore comment for the rule", () => {
@@ -566,12 +520,8 @@ describe("no-class-interpolation", () => {
 describe("binding resolution", () => {
   test("matches an aliased default import from a @styled-cva adapter", () => {
     const diags = diagnosticsFor("fixtures/invalid/aliased-import.ts");
-    expect(
-      diags.some((d) => messageOf(d).includes("irregular whitespace")),
-    ).toBe(true);
-    expect(diags.some((d) => messageOf(d).includes("Use size-n instead"))).toBe(
-      true,
-    );
+    expect(diags.some((d) => messageOf(d).includes("irregular whitespace"))).toBe(true);
+    expect(diags.some((d) => messageOf(d).includes("Use size-n instead"))).toBe(true);
   });
 
   test("ignores a tw imported from another library", () => {
@@ -611,18 +561,11 @@ describe("binding resolution", () => {
 
   test("matches a single-quoted or combined adapter import", () => {
     const fix = (name: string, importLine: string, root: string) =>
-      writeAndFix(name, `${importLine}\nconst S = ${root}.div\`w-4 h-4\`;\n`)
-        .text;
-    expect(
-      fix("temp-quote.ts", "import tw from '@styled-cva/react';", "tw"),
-    ).toBe("import tw from '@styled-cva/react';\nconst S = tw.div`size-4`;\n");
-    expect(
-      fix(
-        "temp-combined.ts",
-        'import sc, { cn } from "@styled-cva/react";',
-        "sc",
-      ),
-    ).toBe(
+      writeAndFix(name, `${importLine}\nconst S = ${root}.div\`w-4 h-4\`;\n`).text;
+    expect(fix("temp-quote.ts", "import tw from '@styled-cva/react';", "tw")).toBe(
+      "import tw from '@styled-cva/react';\nconst S = tw.div`size-4`;\n",
+    );
+    expect(fix("temp-combined.ts", 'import sc, { cn } from "@styled-cva/react";', "sc")).toBe(
       'import sc, { cn } from "@styled-cva/react";\nconst S = sc.div`size-4`;\n',
     );
   });
@@ -674,16 +617,12 @@ describe("binding resolution", () => {
     'import /* root */ sc from "@styled-cva/react";',
   ])("matches the default import in %s", (importLine) => {
     expect(
-      writeAndFix(
-        "temp-binding-form.ts",
-        `${importLine}\nconst S = sc.div\`w-4 h-4\`;\n`,
-      ).text,
+      writeAndFix("temp-binding-form.ts", `${importLine}\nconst S = sc.div\`w-4 h-4\`;\n`).text,
     ).toBe(`${importLine}\nconst S = sc.div\`size-4\`;\n`);
   });
 
   test("rewrites a true-only array arm when no argument is a string", () => {
-    const head =
-      'import sc from "@styled-cva/react";\nconst base = "a";\nconst shared = "b";\n';
+    const head = 'import sc from "@styled-cva/react";\nconst base = "a";\nconst shared = "b";\n';
     expect(
       writeAndFix(
         "temp-binding-array.ts",

@@ -3,12 +3,12 @@ import { join } from "node:path";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {
   CallToolRequestSchema,
-  ListResourcesRequestSchema,
-  ListToolsRequestSchema,
-  ReadResourceRequestSchema,
   type CallToolResult,
+  ListResourcesRequestSchema,
   type ListResourcesResult,
+  ListToolsRequestSchema,
   type ListToolsResult,
+  ReadResourceRequestSchema,
   type ReadResourceResult,
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
@@ -81,10 +81,7 @@ export const DOCS_PAGES = [
 
 // Zod schemas for tool inputs
 const SearchDocsInputSchema = z.object({
-  query: z
-    .string()
-    .min(1)
-    .describe("Search query to find relevant documentation"),
+  query: z.string().min(1).describe("Search query to find relevant documentation"),
 });
 
 const ListDocsInputSchema = z.object({});
@@ -163,10 +160,8 @@ export const listTools = async (): Promise<ListToolsResult> => ({
   ],
 });
 
-export async function callTool(
-  name: string,
-  args: unknown,
-): Promise<CallToolResult> {
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: most lines are the shape of the reply
+export async function callTool(name: string, args: unknown): Promise<CallToolResult> {
   if (!(name in TOOL_INPUT_SCHEMAS)) {
     throw new Error(`Unknown tool: ${name}`);
   }

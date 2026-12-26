@@ -1,12 +1,12 @@
 import { act, render } from "@testing-library/react";
 import {
+  type ComponentProps,
   createRef,
   forwardRef,
-  memo,
-  useState,
-  type ComponentProps,
   type MouseEvent,
+  memo,
   type ReactNode,
+  useState,
 } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { expectType, type TypeEqual } from "ts-expect";
@@ -52,11 +52,7 @@ describe("root", () => {
   it.each([
     ["a value", { $centered: false, $size: "lg" }, "heading heading-lg"],
     ["null", { $size: null }, "heading heading-centered"],
-    [
-      "undefined, which inherits",
-      { $size: undefined },
-      "heading heading-centered heading-sm",
-    ],
+    ["undefined, which inherits", { $size: undefined }, "heading heading-centered heading-sm"],
   ] as const)("lets a part override with %s", (_, props, expected) => {
     expect(
       headingClass(
@@ -152,11 +148,7 @@ describe("root", () => {
         <button
           ref={ref}
           data-keys={Object.keys(props).join()}
-          className={
-            typeof className === "function"
-              ? className({ pressed: true })
-              : className
-          }
+          className={typeof className === "function" ? className({ pressed: true }) : className}
         />
       );
     });
@@ -173,7 +165,7 @@ describe("root", () => {
     );
     expect(rootRef.current?.tagName).toBe("SECTION");
     expect(ref.current?.className).toBe("item item-sm on");
-    expect(ref.current?.dataset["keys"]).toBe("title,style");
+    expect(ref.current?.dataset.keys).toBe("title,style");
   });
 
   it("updates a memoized part only when a variant changes", () => {
@@ -239,9 +231,7 @@ describe("root", () => {
     const Part = tw.i("part", {
       root: Panel,
       variants: { $on: "on" },
-      compoundVariants: [
-        { $size: ["sm", "lg"], $on: true, class: "on-any-size" },
-      ],
+      compoundVariants: [{ $size: ["sm", "lg"], $on: true, class: "on-any-size" }],
     });
     expect(
       html(
@@ -350,9 +340,7 @@ describe("root composition", () => {
           <Part />
         </Wide>,
       ),
-    ).toBe(
-      '<section class="panel panel-sm wide"><i class="part part-sm"></i></section>',
-    );
+    ).toBe('<section class="panel panel-sm wide"><i class="part part-sm"></i></section>');
   });
 
   it("gives the variants of the component that a new root wraps", () => {
@@ -370,9 +358,7 @@ describe("root composition", () => {
           <Part />
         </Root>,
       ),
-    ).toBe(
-      '<div class="box box-sm root root-on"><i class="part part-sm part-on"></i></div>',
-    );
+    ).toBe('<div class="box box-sm root root-on"><i class="part part-sm part-on"></i></div>');
   });
 
   it("gives its defaults to the component that it wraps, and to its parts", () => {
@@ -455,9 +441,7 @@ describe("types of root", () => {
       variants: { $size: { lg: "gap-lg" } },
     });
     expectType<TypeEqual<VariantOf<typeof Gap, "$size">, "sm" | "lg">>(true);
-    expectType<TypeEqual<VariantsOf<typeof Heading>, VariantsOf<typeof Panel>>>(
-      true,
-    );
+    expectType<TypeEqual<VariantsOf<typeof Heading>, VariantsOf<typeof Panel>>>(true);
     type Size = "sm" | "lg" | null | undefined;
     expectType<TypeEqual<Parameters<typeof Heading>[0]["$size"], Size>>(true);
     expectType<TypeEqual<ComponentProps<typeof Heading>["$size"], Size>>(true);
@@ -488,12 +472,7 @@ describe("types of root", () => {
       <>
         <Panel
           onClick={(e) =>
-            expectType<
-              TypeEqual<
-                typeof e,
-                MouseEvent<HTMLElement, globalThis.MouseEvent>
-              >
-            >(true)
+            expectType<TypeEqual<typeof e, MouseEvent<HTMLElement, globalThis.MouseEvent>>>(true)
           }
         />
         <Heading $as="a" href="/x" onClick={(e) => e.currentTarget.href} />

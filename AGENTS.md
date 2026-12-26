@@ -1,70 +1,76 @@
 # AGENTS.md
 
-Guide for AI coding agents working in this repo. Human-facing docs are in
-[`README.md`](./README.md) and [`RELEASING.md`](./RELEASING.md); read those
-too if you need user-context.
+Operating rules for human and AI contributors. Repo-local: they override external skill defaults.
 
-## Layout
+## What this repo is
 
-Bun workspace. Each package is independently published except where noted.
+Typed, styled-components-like libraries for Tailwind CSS, built on class-variance-authority, and the lint and format plugins that go with them. For users: [`README.md`](./README.md). For releases: [`RELEASING.md`](./RELEASING.md).
 
-| Path                         | Package                       | Notes                                                                                                                           |
-| ---------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/core`              | `@styled-cva/core`            | Shared `cva`, `cn`, helpers; no UI deps. Subpath `@styled-cva/core/formatting` exports pure class-string utilities for tooling. |
-| `packages/react`             | `@styled-cva/react`           | Primary published package                                                                                                       |
-| `packages/solid`             | `@styled-cva/solid`           | Solid port                                                                                                                      |
-| `packages/vue`               | `@styled-cva/vue`             | Vue port                                                                                                                        |
-| `packages/rescript`          | `@styled-cva/rescript`        | ReScript v12 bindings                                                                                                           |
-| `packages/eslint-plugin`     | `@styled-cva/eslint-plugin`   | Rule that extracts classes to `tw…`                                                                                             |
-| `packages/prettier-plugin`   | `@styled-cva/prettier-plugin` | Prettier preprocess that normalizes / multilines `tw\`…\``and`cva()` strings                                                    |
-| `packages/biome-plugin`      | `@styled-cva/biome-plugin`    | Biome GritQL plugin for `tw\`…\``and`cva()`class strings; four safe auto-fixes (normalize, wrap,`size-n`)                       |
-| `examples/{react,solid,vue}` | `@styled-cva/examples-*`      | Private; consumer smoke tests                                                                                                   |
-| `docs`                       | `@styled-cva/docs`            | Private; Nextra site                                                                                                            |
+| Path                                      | What it holds                                                               |
+| ----------------------------------------- | --------------------------------------------------------------------------- |
+| `packages/core`                           | `cva`, `cn` and the scope of a component with parts. No UI dependency       |
+| `packages/{react,solid,vue}`              | The framework adapters                                                      |
+| `packages/rescript`                       | ReScript v12 bindings for the React adapter                                 |
+| `packages/{eslint,prettier,biome}-plugin` | The plugins. The Biome one ships `.grit` files and has no build             |
+| `examples/{react,solid,vue}`              | Private. Each one builds against the packages as a consumer does            |
+| `docs`                                    | Private. Fumadocs site, with an MCP server at `/api/mcp`. Vercel deploys it |
 
-The three framework packages share a near-identical type architecture
-(`types.ts` + `styled-cva.{ts,tsx}`). When you change one, mirror to the
-others — discrepancies in this layer are bugs.
+- The three adapters have almost the same types (`types.ts` and `styled-cva.{ts,tsx}`). When you change one, change the others: a difference in this layer is a bug.
+- `prettier-plugin` and `biome-plugin` share class-string logic through `@styled-cva/core/formatting`. Put new shared helpers there. `eslint-plugin` is older and keeps its own `countClasses` and `normalizeClasses`.
+- The Claude Code skill in `.claude/skills/styled-cva/` goes to users straight from `main`, through `.claude-plugin/marketplace.json`. Keep it in sync when the public API changes.
 
-The tooling packages (`prettier-plugin`, `biome-plugin`) share class-string
-formatting logic via `@styled-cva/core/formatting`. When extending that
-logic, put pure helpers in core and re-export from the consumers; do not
-duplicate. `eslint-plugin` predates this hoist and still keeps its own
-`countClasses` / `normalizeClasses` helpers — fine, but new shared logic
-goes in `core/formatting`.
+## Toolchain
 
-A Claude Code skill lives at `.claude/skills/styled-cva/` — committed and
-versioned with the library. It loads automatically when working in this
-repo. `.claude-plugin/marketplace.json` publishes it as the `styled-cva`
-plugin straight from `main`, so there is no build or release step. Keep SKILL.md in sync when consumer-facing API changes — that
-includes the intrinsic CVA shorthand surface, plugin recipes, and Preact
-compat instructions.
+- **Bun** only, at the version in `packageManager`. No npm, yarn or pnpm. The one exception is `npm publish`, in `scripts/publish.ts`.
+- **Biome** for lint and format: `biome.base.json` is the shared base, `biome.json` holds the overrides of this repo.
+- **TypeScript** strict, from `tsconfig.base.json`. Name each flag that a package turns off, and why. No package turns one off.
+- **TypeScript 6 and 7** both read the source. `bun check` (TypeScript 7.1) does the typecheck, and tsup emits the declarations with TypeScript 6. Stay on 6 until tsup can emit with 7.
+- **ESLint** lints two places. `packages/solid` uses `eslint-plugin-solid`: its `solid/reactivity` rule finds a prop read outside a tracked scope, and Biome has no such rule. `examples/react` uses our plugin as a consumer does.
+- **Lefthook** installs the hooks on `bun install`: `pre-commit` formats and lints staged files, `commit-msg` removes AI co-author trailers and runs commitlint, `pre-push` runs `bun run check`.
 
 ## Commands
 
-From repo root:
+- `bun run check`: the only gate. CI and the pre-push hook run it. It covers build, lint, typecheck, tests and packaging.
+- `bun run lint:fix`, `bun run typecheck`, `bun run test`, `bun run build`: one part at a time.
+- `bun run check:packaging`: needs a build. It packs each package as a release does, then loads every entry point in Node.
+- `bun run docs`: the docs site, in dev mode.
+- `bun run build:examples`, `bun run check:eslint`, `bun run docs:build`: the other parts of the gate. The docs build also typechecks the code samples on the home page.
+- One test file: `bun test src/x.spec.ts` or, in an adapter, `bunx vitest --run src/x.spec.tsx`, from the package directory.
+- At the repo root, `bun check` runs the `check` script. For the type checker, use `bun check --no-script -p packages/solid`.
 
-| Command          | What it does                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `bun install`    | Install workspace deps                                                                                                          |
-| `bun run build`  | Build all publishable packages + docs                                                                                           |
-| `bun run test`   | All packages' test suites (vitest for framework adapters, `bun:test` for core / eslint-plugin / prettier-plugin / biome-plugin) |
-| `bun run lint`   | All packages' eslint                                                                                                            |
-| `bun run format` | Prettier across the repo                                                                                                        |
+## Quality bar
 
-Per-package (run from the package directory):
+- No `any` outside specs. No non-null assertion.
+- No `@ts-expect-error` and no `as unknown as` without a comment that names the reason.
+- Never skip a hook, and never weaken a test, a lint rule or a check to get green.
+- No new runtime dependency without discussion.
 
-| Command           | What it does                                                 |
-| ----------------- | ------------------------------------------------------------ |
-| `bun run compile` | Typecheck only — uses `tsconfig.build.json` (excludes specs) |
-| `bun run test`    | Vitest                                                       |
-| `bun run lint`    | ESLint                                                       |
-| `bun run bundle`  | tsup → `dist/`                                               |
-| `bun run build`   | `compile && bundle`                                          |
+- The adapters and `core/src/{cva,scope}` may use `any`, and the three `types.ts` files may use `{}`. The overrides are in `biome.json`.
+- A change to the types must not change the emitted declarations by accident: compare `dist/*.d.ts` before and after.
 
-`compile` is the fast path used by CI/build; it skips specs. Vitest does
-not typecheck. In `react`, `test` runs `typecheck` (`tsconfig.json`, with
-specs) first, so type tests fail CI. `solid` and `vue` specs are
-typechecked only in the IDE.
+## Commits
+
+Conventional Commits, and the scope is required: a folder name in `packages/`, or `repo`, `deps`, `ci`, `docs`, `release`. Imperative subject, 50 characters or less. No AI attribution, no emoji.
+
+## Tests
+
+- `bun:test`: core, the plugins and `scripts/`. Vitest with happy-dom: the adapters. ReScript runs its own spec on `bun:test`.
+- Tests are next to the code, as `*.spec.{ts,tsx}`. A package that uses `bun:test` needs `"types": ["bun"]` in its tsconfig. The jest-dom matchers come from `vitest.setup`.
+- Type tests use `expectType<TypeEqual<…>>(true)` from `ts-expect`. `bun run typecheck` checks them: each adapter has `tsconfig.json` (with specs) and `tsconfig.build.json` (without them, so the source cannot use test types).
+- When you fix an inference bug, test the exact path that broke. `Parameters<typeof X>[0]` is the JSX call site, and `ComponentProps<typeof X>` goes through a different overload.
+
+## PRs
+
+- A change to a published package needs a changeset: `bun run changeset`. If it needs no release, run `bunx changeset --empty`.
+- CI must be green before a merge. Its check is "Typecheck, lint, test". GitHub does not enforce it here: `main` has no branch protection.
+- Do not commit a change to `docs/next-env.d.ts`: Next.js writes it, and `dev` and `build` write different paths.
+
+## Releases
+
+- When a changeset that names a package reaches `main`, `release.yml` opens or updates the pull request "chore(release): version packages". An empty changeset waits for the next one. GitHub can hold CI on that pull request: approve the run by hand.
+- When it merges, `release.yml` publishes every version that is not on npm, with OIDC and provenance, then makes the tags and the GitHub releases. It uses no npm token.
+- Retry a failed publish with a manual run of the Release workflow. It skips what is on npm.
+- Publish the first version of a new package from a clean `main` with `bun run release`. Then add its trusted publisher on npmjs.com (workflow `release.yml`).
 
 ## Type-system landmines
 
@@ -79,11 +85,11 @@ widens to `string | number` and the `Pick` collapses to the index
 signature only — silently dropping every literal-union variant prop
 (`$variant: "primary" | "secondary"` → `string`) at JSX call sites.
 
-If a lint rule complains about empty `{}`, use `object` (no index
-signature, satisfies `no-empty-object-type`). Do **not** "fix" with
-`Record<…>`. Locked in by the regression test in
-`packages/solid/src/lib/styled-cva/styled-cva.spec.tsx` —
-`should preserve $variant union at the JSX call site`.
+`biome.json` turns `noBannedTypes` off for the three `types.ts` files. If
+you must replace `{}` elsewhere, use `object` (no index signature). Do
+**not** "fix" with `Record<…>`. The regression test is
+`should preserve $variant union at the JSX call site` in
+`packages/solid/src/lib/styled-cva/styled-cva.spec.tsx`.
 
 ### Variance markers go on interfaces, not the `TailwindComponent` alias
 
@@ -120,89 +126,36 @@ If you need to optimize, cache `M = MergeProps<O, P>` in a default type
 parameter so `keyof` and `Pick` share one instantiation — don't remove
 the wrapper.
 
-## Conventions
+### Known type bugs
 
-- **Commits**: Conventional Commits with optional scope. Common scopes:
-  `(react)`, `(solid)`, `(vue)`, `(core)`, `(eslint-plugin)`,
-  `(prettier-plugin)`, `(biome-plugin)`, `(types)`,
-  `(docs)`. Use `feat`, `fix`, `perf`, `refactor`, `chore`, `docs`,
-  `test`. One commit ≈ one logical change; per-package fixes get their
-  own commit.
-- **Tests** live next to the code as `*.spec.{ts,tsx}` — never in a
-  separate `__tests__` directory.
-- **Type tests** use `ts-expect`'s `expectType<TypeEqual<…>>(true)`
-  pattern. When fixing an inference bug, add a test that exercises the
-  _exact_ path that broke (e.g. `Parameters<typeof X>[0]` for the JSX
-  call-site path, distinct from `ComponentProps<typeof X>` which routes
-  through a different overload).
-- **Don't commit** `docs/next-env.d.ts` — autogenerated by Next.js,
-  flips between paths depending on `next dev`/`build`.
-- **Lint configs**: every package uses an ESLint 10 flat config. The
-  framework adapters (`react`, `solid`, `vue`) use `eslint.config.mjs`
-  (they are CommonJS packages); the tooling packages (`eslint-plugin`,
-  `prettier-plugin`) use `eslint.config.js`. `biome-plugin` ships no
-  source-language code. Mirror the closest neighbor when adding a new
-  package.
+Two specs name a bug in the published types with `@ts-expect-error`. When you
+fix the type, TypeScript reports the comment as unused: remove it then.
 
-## Tooling
+- Solid: the props of a CVA component (`ComponentProps<typeof X>`) are `any`, so
+  a wrong variant value gives no error.
+- Vue: `.withProps()` of `tw(C)(base, config)` and `tw(C).cva(base, config)` accepts the variants and `data-*`,
+  but rejects the props of `C`. `tw(C, base, config)` does not have the bug.
 
-- TypeScript: `^6.0.3`, project tsconfigs extend `tsconfig.base.json`
-  which uses `@tsconfig/strictest`. Hold at 6 until `typescript-eslint`
-  supports TS 7; the tsconfigs already use TS 7-safe options
-  (`moduleResolution: "Bundler"`, explicit `types`).
-- `compile` and `typecheck` run `bun check` (Bun 1.5+), which checks as
-  TypeScript 7.1. tsup builds the declarations with TypeScript 6, so the
-  source must be valid in both. At the repo root, `bun check` runs the
-  `check` script; use `bun check --no-script` there.
-- TS 6+ no longer auto-loads `@types/*`: a package that uses `bun:test`
-  needs `"types": ["bun"]` in its tsconfig.
-- Vitest with `happy-dom` (react), `@solidjs/testing-library` (solid),
-  Vue Test Utils (vue); jest-dom matchers come from
-  `import "@testing-library/jest-dom/vitest"` in each `vitest.setup`.
-  `bun:test` for `core`, `eslint-plugin`, `prettier-plugin`,
-  `biome-plugin`.
-- `eslint-plugin-react` 7.x predates ESLint 10, so the react config wraps
-  it in `fixupConfigRules` from `@eslint/compat`.
-- tsup for bundling (framework adapters + prettier-plugin; `biome-plugin`
-  ships `.grit` source directly with no build).
-- GritQL rules in `biome-plugin` rely on two non-obvious Biome behaviours.
-  **Safe plugin fixes are re-applied until no rule rewrites**, so each rule
-  is written as one small rewrite plus recursion — do not hand-unroll a
-  loop into repeated arms, it converges anyway. And **`<: r"…"` is a full
-  match, not a search**, so seeing past a newline needs explicit
-  `[\s\S]*` bookends; `(?m)` is not honoured. Both are load-bearing and
-  covered by `src/rules.spec.ts`. Three more traps: **`bubble($x)` does
-  not carry `$x`'s binding**, so it is a fresh variable inside (check the
-  styled-cva root at the match site with `within JsModule()`, as
-  `styled_cva_root` does); **a named pattern as the rule root matches
-  nothing**, so root on a node type and test the named pattern
-  in its `where`; and **`or` does not backtrack** into a later arm when
-  a following `where` fails, so put arm-specific checks inside the arm.
-  Two more: **a helper that runs per candidate must not walk the whole
-  file** (`within JsModule() … contains …` made every rule quadratic, #35;
-  use a regex over the file text or scan `JsModule(items = …)`), and
-  **`register_diagnostic` is not rolled back** when a later condition fails,
-  so put all pure filters before any rewrite or diagnostic.
-- Bun is the package manager (`packageManager` field). Don't switch to
-  npm/pnpm/yarn.
+## GritQL rules in `biome-plugin`
 
-## Releases
-
-Changesets-driven. See [`RELEASING.md`](./RELEASING.md). One-liner:
-
-```bash
-bun run changeset      # add a changeset
-bun run release:all    # or, step by step:
-bun run version        # consume changesets, bump versions, write CHANGELOGs
-git add -A && git commit -m "chore(release): version packages"
-bun run release        # build + publish to npm
-bunx changeset git-tag # create per-package @scope/pkg@version git tags
-git push && git push --tags
-```
-
-`release:react`, `release:solid`, `release:vue`, `release:rescript`, `release:eslint-plugin`,
-`release:prettier-plugin`, `release:biome-plugin`
-are also available for single-package publishes (manual flow).
+GritQL rules in `biome-plugin` rely on two non-obvious Biome behaviours.
+**Safe plugin fixes are re-applied until no rule rewrites**, so each rule
+is written as one small rewrite plus recursion — do not hand-unroll a
+loop into repeated arms, it converges anyway. And **`<: r"…"` is a full
+match, not a search**, so seeing past a newline needs explicit
+`[\s\S]*` bookends; `(?m)` is not honoured. Both are load-bearing and
+covered by `src/rules.spec.ts`. Three more traps: **`bubble($x)` does
+not carry `$x`'s binding**, so it is a fresh variable inside (check the
+styled-cva root at the match site with `within JsModule()`, as
+`styled_cva_root` does); **a named pattern as the rule root matches
+nothing**, so root on a node type and test the named pattern
+in its `where`; and **`or` does not backtrack** into a later arm when
+a following `where` fails, so put arm-specific checks inside the arm.
+Two more: **a helper that runs per candidate must not walk the whole
+file** (`within JsModule() … contains …` made every rule quadratic, #35;
+use a regex over the file text or scan `JsModule(items = …)`), and
+**`register_diagnostic` is not rolled back** when a later condition fails,
+so put all pure filters before any rewrite or diagnostic.
 
 ## When you're unsure
 

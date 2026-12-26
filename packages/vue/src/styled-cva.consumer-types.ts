@@ -5,4 +5,4 @@ type Assert<T extends true> = T;
 /** Compile-time check: `tw.button` carries `.cva` (see `StyledCVA`). */
 declare const tw: StyledCVA;
 type BtnFromDot = typeof tw.button;
-type _ = Assert<BtnFromDot extends { cva: unknown } ? true : false>;
+export type HasCva = Assert<BtnFromDot extends { cva: unknown } ? true : false>;

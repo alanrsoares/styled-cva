@@ -136,8 +136,8 @@ export default function HomePage() {
           styled-cva
         </h1>
         <p className="mt-5 max-w-2xl text-balance text-lg text-fd-muted-foreground sm:text-xl">
-          A typesafe, class-variance-authority-based, styled-components-like
-          library for authoring React, Solid, Vue, and ReScript components.
+          A typesafe, class-variance-authority-based, styled-components-like library for authoring
+          React, Solid, Vue, and ReScript components.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
@@ -165,9 +165,7 @@ export default function HomePage() {
 
       {/* code sample with Shiki + Twoslash */}
       <section className="w-full max-w-3xl pb-20 text-left">
-        <CodeTabs
-          tabs={examples.map(({ id, filename }) => ({ label: id, filename }))}
-        >
+        <CodeTabs tabs={examples.map(({ id, filename }) => ({ label: id, filename }))}>
           {examples.map(({ id, code }) => (
             <TwoslashSnippet key={id} code={code} lang="tsx" />
           ))}
@@ -185,9 +183,7 @@ export default function HomePage() {
               <Icon className="size-5" />
             </div>
             <h2 className="mb-1.5 font-semibold tracking-tight">{title}</h2>
-            <p className="text-sm leading-relaxed text-fd-muted-foreground">
-              {body}
-            </p>
+            <p className="text-sm leading-relaxed text-fd-muted-foreground">{body}</p>
           </div>
         ))}
       </section>

@@ -22,8 +22,7 @@ const buttonCvaConfig = {
     $variant: {
       primary: "bg-[#646cff] text-white hover:bg-[#535bf2] border-[#646cff]",
       secondary: "bg-[#333] text-white hover:bg-[#444] border-[#444]",
-      ghost:
-        "bg-transparent text-[#888] hover:bg-[#222] hover:text-white border-transparent",
+      ghost: "bg-transparent text-[#888] hover:bg-[#222] hover:text-white border-transparent",
     },
     $size: {
       sm: "text-sm px-3 py-1.5",
@@ -39,8 +38,7 @@ const buttonCvaConfig = {
     {
       $variant: "primary",
       $size: "lg",
-      class:
-        "ring-2 ring-[#646cff]/60 ring-offset-2 ring-offset-[#1a1a1a]",
+      class: "ring-2 ring-[#646cff]/60 ring-offset-2 ring-offset-[#1a1a1a]",
     } as const,
   ],
 };
@@ -68,8 +66,7 @@ const Link = tw.a`font-medium text-[#646cff] no-underline hover:text-[#535bf2] h
 type Variant = "primary" | "secondary" | "ghost";
 
 export default function Showcase() {
-  const [selectedVariant, setSelectedVariant] =
-    createSignal<Variant>("primary");
+  const [selectedVariant, setSelectedVariant] = createSignal<Variant>("primary");
 
   return (
     <Main>
@@ -77,13 +74,11 @@ export default function Showcase() {
       <Section>
         <SectionTitle>1. Basic styled components</SectionTitle>
         <SectionDesc>
-          Use <Code>tw.element`classes`</Code> for simple styled elements. Same
-          API as styled-components.
+          Use <Code>tw.element`classes`</Code> for simple styled elements. Same API as
+          styled-components.
         </SectionDesc>
         <Row>
-          <SectionTitle class="text-base!">
-            This section is built with
-          </SectionTitle>
+          <SectionTitle class="text-base!">This section is built with</SectionTitle>
           <Code>tw.section`...`</Code>
           <Code>tw.h2`...`</Code>
           <Code>tw.p`...`</Code>
@@ -98,11 +93,9 @@ export default function Showcase() {
       <Section>
         <SectionTitle>2. CVA variants</SectionTitle>
         <SectionDesc>
-          <Code>
-            {"tw.button.cva(base, { variants: { $variant, $size } })"}
-          </Code>{" "}
-          or shorthand <Code>{"tw.button(base, { variants: { … } })"}</Code>.
-          Use <Code>$</Code> prefix so props aren't forwarded to the DOM.
+          <Code>{"tw.button.cva(base, { variants: { $variant, $size } })"}</Code> or shorthand{" "}
+          <Code>{"tw.button(base, { variants: { … } })"}</Code>. Use <Code>$</Code> prefix so props
+          aren't forwarded to the DOM.
         </SectionDesc>
         <Row>
           <Label>Variant:</Label>
@@ -161,8 +154,8 @@ export default function Showcase() {
       <Section>
         <SectionTitle>3. withProps</SectionTitle>
         <SectionDesc>
-          <Code>{".withProps({ type: 'button', $variant: 'primary' })"}</Code> —
-          lock in default props so callers don't repeat them.
+          <Code>{".withProps({ type: 'button', $variant: 'primary' })"}</Code> — lock in default
+          props so callers don't repeat them.
         </SectionDesc>
         <Row>
           <PrimaryButton>Primary (defaults)</PrimaryButton>
@@ -174,8 +167,8 @@ export default function Showcase() {
       <Section>
         <SectionTitle>4. Polymorphic $as</SectionTitle>
         <SectionDesc>
-          Same Button component, render as <Code>&lt;a&gt;</Code> with{" "}
-          <Code>$as="a"</Code> and <Code>href</Code>.
+          Same Button component, render as <Code>&lt;a&gt;</Code> with <Code>$as="a"</Code> and{" "}
+          <Code>href</Code>.
         </SectionDesc>
         <Row>
           <Button
@@ -195,8 +188,8 @@ export default function Showcase() {
       <Section>
         <SectionTitle>5. Extend CVA — tw(Button)</SectionTitle>
         <SectionDesc>
-          <Code>tw(Button)`text-red-400`</Code> — extend the CVA Button with
-          extra classes (React/Vue same idea).
+          <Code>tw(Button)`text-red-400`</Code> — extend the CVA Button with extra classes
+          (React/Vue same idea).
         </SectionDesc>
         <Row>
           <CustomButton $variant="primary" $size="md">
@@ -212,17 +205,12 @@ export default function Showcase() {
       <Section>
         <SectionTitle>6. Utilities — cn()</SectionTitle>
         <SectionDesc>
-          Re-exports from <Code>@styled-cva/solid</Code> include{" "}
-          <Code>cn</Code>, <Code>cva</Code>, <Code>isTaggedTemplateArg</Code>.
+          Re-exports from <Code>@styled-cva/solid</Code> include <Code>cn</Code>, <Code>cva</Code>,{" "}
+          <Code>isTaggedTemplateArg</Code>.
         </SectionDesc>
         <Row>
           <Label>cn():</Label>
-          <span
-            class={cn(
-              "rounded px-2 py-1 text-xs",
-              "bg-[#333] text-[#a5d6ff]",
-            )}
-          >
+          <span class={cn("rounded px-2 py-1 text-xs", "bg-[#333] text-[#a5d6ff]")}>
             cn (Tailwind v4)
           </span>
         </Row>
@@ -232,11 +220,7 @@ export default function Showcase() {
       <Section>
         <SectionTitle>Learn more</SectionTitle>
         <SectionDesc>
-          <Link
-            href="https://github.com/alanrsoares/styled-cva"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <Link href="https://github.com/alanrsoares/styled-cva" target="_blank" rel="noreferrer">
             GitHub
           </Link>
           {" · "}

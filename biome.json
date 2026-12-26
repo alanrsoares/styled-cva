@@ -1,0 +1,110 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": ["./biome.base.json"],
+  "files": {
+    "includes": [
+      "!**/*.svg",
+      "!docs/.cursor",
+      "!docs/CLAUDE.md",
+      "!packages/biome-plugin/fixtures",
+      "!packages/biome-plugin/rules",
+      "!!packages/biome-plugin/biome.json"
+    ]
+  },
+  "linter": {
+    "rules": {
+      "nursery": { "noUselessAssignment": "error" },
+      "suspicious": { "noUnusedExpressions": "error" }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "packages/{react,solid,vue}/src/lib/styled-cva/**",
+        "packages/core/src/cva/cva.ts",
+        "packages/core/src/scope/scope.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": { "noExplicitAny": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["packages/{react,solid,vue}/src/lib/styled-cva/types.ts"],
+      "linter": {
+        "rules": {
+          "complexity": { "noBannedTypes": "off" },
+          "style": { "useShorthandFunctionType": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["packages/{react,solid,vue}/src/lib/styled-cva/styled-cva.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "complexity": { "noExcessiveLinesPerFunction": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["packages/react/src/**"],
+      "linter": {
+        "rules": {
+          "correctness": { "noComponentHookFactories": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["packages/vue/src/**"],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noVueAsyncComputed": "error",
+            "noVueLifecycleAfterAwait": "error",
+            "noVueMutatingProps": "error",
+            "noVueSideEffectsInComputed": "error",
+            "noVueWatchAfterAwait": "error",
+            "useVueComputedPropertyReturn": "error",
+            "useVueDefaultProp": "error",
+            "useVueValidDefaultProp": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.spec.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "a11y": { "useButtonType": "off", "useValidAnchor": "off" },
+          "complexity": { "noExcessiveLinesPerFunction": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["packages/{biome,prettier}-plugin/src/*.spec.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": { "noTemplateCurlyInString": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.vue"],
+      "linter": {
+        "rules": {
+          "correctness": { "noUnusedImports": "off", "noUnusedVariables": "off" },
+          "style": { "useVueMultiWordComponentNames": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["docs/**"],
+      "linter": {
+        "rules": {
+          "performance": { "noImgElement": "off" }
+        }
+      }
+    }
+  ]
+}

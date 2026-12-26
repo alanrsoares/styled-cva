@@ -1,17 +1,10 @@
-import { scopeOf, type Scope, type Variants } from "@styled-cva/core/scope";
-import {
-  createContext,
-  mergeProps,
-  splitProps,
-  useContext,
-  type Context,
-} from "solid-js";
+import { type Scope, scopeOf, type Variants } from "@styled-cva/core/scope";
+import { type Context, createContext, mergeProps, splitProps, useContext } from "solid-js";
 
 export type VariantsContext = Context<Variants>;
 
 // No defaults here: `.withProps()` on a root changes them and keeps the context.
-export const createVariantsContext = (): VariantsContext =>
-  createContext<Variants>({});
+export const createVariantsContext = (): VariantsContext => createContext<Variants>({});
 
 /** Gives `Styled` the variants of its root, and gives its own to its parts. */
 export const withRoot = (
@@ -19,6 +12,7 @@ export const withRoot = (
   root: any,
   { names, defaults, context }: Scope<VariantsContext>,
 ): any => {
+  // biome-ignore lint/style/noNonNullAssertion: only a component with a `root` option gets here, and its scope has a context
   const Own = context!;
   const Outer: VariantsContext | undefined = scopeOf(root).context;
 

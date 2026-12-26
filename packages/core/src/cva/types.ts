@@ -6,9 +6,9 @@ export type ClassValue = CNClassValue;
 
 export type ClassProp =
   | {
-    class: ClassValue;
-    className?: never;
-  }
+      class: ClassValue;
+      className?: never;
+    }
   | { class?: never; className: ClassValue }
   | { class?: never; className?: never };
 

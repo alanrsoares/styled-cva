@@ -46,10 +46,7 @@ describe("getIndentBefore", () => {
 
 describe("wrapClassesToWidth", () => {
   test("packs greedily under width", () => {
-    expect(wrapClassesToWidth(["aaa", "bbb", "ccc", "ddd"], 7)).toEqual([
-      "aaa bbb",
-      "ccc ddd",
-    ]);
+    expect(wrapClassesToWidth(["aaa", "bbb", "ccc", "ddd"], 7)).toEqual(["aaa bbb", "ccc ddd"]);
   });
 
   test("single class per line when wider than width", () => {

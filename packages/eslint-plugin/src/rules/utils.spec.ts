@@ -1,11 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  capitalize,
-  countClasses,
-  generateName,
-  normalizeClasses,
-} from "./utils.js";
+import { capitalize, countClasses, generateName, normalizeClasses } from "./utils.js";
 
 describe("capitalize", () => {
   test("capitalizes first character", () => {

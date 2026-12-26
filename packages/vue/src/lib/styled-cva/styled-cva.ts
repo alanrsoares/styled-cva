@@ -1,36 +1,36 @@
 import {
+  type ClassValue,
   capitalize,
   cn,
   createTemplateClassResolver,
   cva,
   isTaggedTemplateArg,
   omitTransientProps,
-  type ClassValue,
   type VariantProps,
 } from "@styled-cva/core";
 import {
   createScope,
-  scopeKey,
-  scopeWithProps,
   type PartSchema,
   type StyledConfig,
+  scopeKey,
+  scopeWithProps,
 } from "@styled-cva/core/scope";
 import {
+  type Component,
+  type DefineComponent,
   defineComponent,
   h,
   mergeProps,
-  type Component,
-  type DefineComponent,
   type SetupContext,
 } from "vue";
 
 import domElements from "../../domElements";
 import { createVariantsContext, withRoot } from "./root";
 import {
-  isTwElement,
   type AnyTailwindComponent,
   type ElementKey,
   type IsTwElement,
+  isTwElement,
   type JSX,
   type TailwindComponent,
   type TailwindComponentAllInnerProps,
@@ -47,10 +47,7 @@ const isTw = (c: any): c is AnyTailwindComponent => c?.[isTwElement] === true;
  * Wraps a template component so `defaultProps` apply unless the call site
  * passes the same prop. The result keeps `withStyle` and `withProps`.
  */
-const withDefaultProps = (
-  Component: any,
-  defaultProps: Record<string, unknown>,
-): any => {
+const withDefaultProps = (Component: any, defaultProps: Record<string, unknown>): any => {
   const WithDefaults: any = defineComponent({
     name: `${Component.name}.withProps`,
     inheritAttrs: false,
@@ -72,29 +69,17 @@ const withDefaultProps = (
   return WithDefaults;
 };
 
-const templateFunctionFactory: TailwindInterface = (<
-    C extends string | Component,
-  >(
-    Element: C,
-  ) =>
+const templateFunctionFactory: TailwindInterface = (<C extends string | Component>(Element: C) =>
   (
     template: TemplateStringsArray,
     ...templateElements: ((props: any) => string | undefined | null)[]
   ) => {
-    const resolveClassName = createTemplateClassResolver(
-      template,
-      templateElements,
-    );
+    const resolveClassName = createTemplateClassResolver(template, templateElements);
     const TwComponentConstructor = (
-      styleArray: (
-        Record<string, any> | ((p: any) => Record<string, any>)
-      )[] = [],
+      styleArray: (Record<string, any> | ((p: any) => Record<string, any>))[] = [],
     ) => {
       const TwComponent = defineComponent({
-        name:
-          typeof Element === "string"
-            ? `Tw${capitalize(Element)}`
-            : "TwComponent",
+        name: typeof Element === "string" ? `Tw${capitalize(Element)}` : "TwComponent",
         inheritAttrs: false,
         setup(_, { slots, attrs }: SetupContext) {
           // `attrs` has one dependency for all keys, so a computed per value
@@ -136,9 +121,8 @@ const templateFunctionFactory: TailwindInterface = (<
         styles: ((p: any) => Record<string, any>) | Record<string, any>,
       ) => TwComponentConstructor(styleArray.concat(styles)) as any;
 
-      (TwComponent as any).withProps = (
-        defaultProps: Record<string, unknown>,
-      ) => withDefaultProps(TwComponent, defaultProps);
+      (TwComponent as any).withProps = (defaultProps: Record<string, unknown>) =>
+        withDefaultProps(TwComponent, defaultProps);
 
       return TwComponent;
     };
@@ -164,9 +148,7 @@ type ValidWithProps<P, T> = ValidElementProps<P> & {
 } & Partial<VariantProps<ReturnType<CVA<T>>>>;
 
 // The brand separates a styled component from other components in `tw(C)`.
-type CVAComponent<P, T> = DefineComponent<
-  P & VariantProps<ReturnType<CVA<T>>> & StyledExtension
-> &
+type CVAComponent<P, T> = DefineComponent<P & VariantProps<ReturnType<CVA<T>>> & StyledExtension> &
   IsTwElement;
 
 export type ComponentCVAWithPropsReturn<P, T> = CVAComponent<P, T> & {
@@ -204,10 +186,10 @@ export type ComponentCVAWithPropsReturn<P, T> = CVAComponent<P, T> & {
   ) => CVAComponent<P, T>;
 };
 
-export type CVAWithPropsReturn<
-  K extends ElementKey,
-  T,
-> = ComponentCVAWithPropsReturn<JSX.IntrinsicElements[K], T>;
+export type CVAWithPropsReturn<K extends ElementKey, T> = ComponentCVAWithPropsReturn<
+  JSX.IntrinsicElements[K],
+  T
+>;
 
 // Template components are `TailwindComponent`s. CVA components and their
 // `.withProps()` results are `DefineComponent`s.
@@ -218,9 +200,7 @@ type StyledPropsOf<C> = C extends AnyTailwindComponent
     : never;
 
 // Vue passes unknown attributes on, so other components take each prop.
-type WrappedComponentProps<C> = C extends IsTwElement
-  ? StyledPropsOf<C>
-  : Record<string, any>;
+type WrappedComponentProps<C> = C extends IsTwElement ? StyledPropsOf<C> : Record<string, any>;
 
 /**
  * The variant props of a styled component: its `$`-prefixed props, without `$as`.
@@ -232,9 +212,7 @@ type WrappedComponentProps<C> = C extends IsTwElement
  * ```
  */
 export type VariantsOf<C, P = StyledPropsOf<C>> = {
-  [
-    K in keyof P as K extends "$as" ? never : K extends `$${string}` ? K : never
-  ]?: P[K];
+  [K in keyof P as K extends "$as" ? never : K extends `$${string}` ? K : never]?: P[K];
 };
 
 /**
@@ -246,34 +224,23 @@ export type VariantsOf<C, P = StyledPropsOf<C>> = {
  * type Tone = VariantOf<typeof Callout, "$tone">; // "info" | "tip"
  * ```
  */
-export type VariantOf<C, K extends keyof VariantsOf<C>> = NonNullable<
-  VariantsOf<C>[K]
->;
+export type VariantOf<C, K extends keyof VariantsOf<C>> = NonNullable<VariantsOf<C>[K]>;
 
 // `true` for a root, or the root of a part.
 type RootOption = true | Component;
 
-type StyledCVAArgs<P, T, R> = [
-  base?: ClassValue,
-  config?: StyledConfig<P, T, R, VariantsOf<R>>,
-];
+type StyledCVAArgs<P, T, R> = [base?: ClassValue, config?: StyledConfig<P, T, R, VariantsOf<R>>];
 
 type StyledSchema<T, R> = PartSchema<T, R, VariantsOf<R>>;
 
 // The CVA forms of `tw(C)`: `(base, config)` and `.cva(base, config)`.
-export interface ComponentCVAFunction<
-  in out P extends object,
-  in out O extends object = object,
-> {
+export interface ComponentCVAFunction<in out P extends object, in out O extends object = object> {
   <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
   ): ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
   cva: <T, R extends RootOption = true>(
     ...args: StyledCVAArgs<P & O, T, R>
-  ) => ComponentCVAWithPropsReturn<
-    TailwindPropHelper<P, O>,
-    StyledSchema<T, R>
-  >;
+  ) => ComponentCVAWithPropsReturn<TailwindPropHelper<P, O>, StyledSchema<T, R>>;
 }
 
 // Template signatures first: a tagged template must not match the CVA call,
@@ -285,10 +252,7 @@ export type ComponentTemplateFunction<
 > = TemplateFunction<P, O> & ComponentCVAFunction<P, O>;
 
 /** Intrinsic CVA: `tw.button(base, config)` — preferred over `.cva(base, config)`. */
-type IntrinsicCVAShorthand<K extends ElementKey> = <
-  T,
-  R extends RootOption = true,
->(
+type IntrinsicCVAShorthand<K extends ElementKey> = <T, R extends RootOption = true>(
   ...args: StyledCVAArgs<unknown, T, R>
 ) => CVAWithPropsReturn<K, StyledSchema<T, R>>;
 
@@ -320,22 +284,14 @@ type StyledCVAElements = {
 export type StyledCVA = StyledCVAElements & {
   <C extends TailwindComponent<any, any>>(
     component: C,
-  ): ComponentTemplateFunction<
-    TailwindComponentInnerProps<C>,
-    TailwindComponentInnerOtherProps<C>
-  >;
+  ): ComponentTemplateFunction<TailwindComponentInnerProps<C>, TailwindComponentInnerOtherProps<C>>;
 
   <C extends TailwindComponent<any, any>, T, R extends RootOption = true>(
     component: C,
     ...args: StyledCVAArgs<TailwindComponentAllInnerProps<C>, T, R>
-  ): ComponentCVAWithPropsReturn<
-    TailwindComponentAllInnerProps<C>,
-    StyledSchema<T, R>
-  >;
+  ): ComponentCVAWithPropsReturn<TailwindComponentAllInnerProps<C>, StyledSchema<T, R>>;
 
-  <C extends Component>(
-    component: C,
-  ): ComponentTemplateFunction<WrappedComponentProps<C>>;
+  <C extends Component>(component: C): ComponentTemplateFunction<WrappedComponentProps<C>>;
 
   <C extends Component, T, R extends RootOption = true>(
     component: C,
@@ -390,8 +346,7 @@ const createCvaImpl =
       },
     });
 
-    const WithVariants: typeof Styled =
-      root === undefined ? Styled : withRoot(Styled, root, scope);
+    const WithVariants: typeof Styled = root === undefined ? Styled : withRoot(Styled, root, scope);
 
     (WithVariants as any)[isTwElement] = true;
     (WithVariants as any)[scopeKey] = scope;
@@ -405,6 +360,7 @@ const createCvaImpl =
       ) => DefineComponent<Props>;
     };
 
+    // `unknown`: TypeScript cannot relate the inner component to `DefineComponent<Props>`.
     ComponentWithProps.withProps = ((defaultProps: any) => {
       const ComponentWithDefaultProps = defineComponent({
         name: `${WithVariants.name}.withProps`,
@@ -421,13 +377,10 @@ const createCvaImpl =
       });
 
       (ComponentWithDefaultProps as any)[isTwElement] = true;
-      (ComponentWithDefaultProps as any)[scopeKey] = scopeWithProps(
-        WithVariants,
-        defaultProps,
-      );
+      (ComponentWithDefaultProps as any)[scopeKey] = scopeWithProps(WithVariants, defaultProps);
 
       return ComponentWithDefaultProps;
-    }) as typeof ComponentWithProps.withProps;
+    }) as unknown as typeof ComponentWithProps.withProps;
 
     return ComponentWithProps;
   };
@@ -457,9 +410,7 @@ export function createStyledCVA(): StyledCVA {
     return callArgs.length > 0 ? (wrapped as any)(...callArgs) : wrapped;
   }) as any;
 
-  const twCVA = Object.fromEntries(
-    domElements.map((key) => [key, styledFnFactory(key)]),
-  );
+  const twCVA = Object.fromEntries(domElements.map((key) => [key, styledFnFactory(key)]));
 
   return Object.assign(styledFnFactory, twCVA) as unknown as StyledCVA;
 }

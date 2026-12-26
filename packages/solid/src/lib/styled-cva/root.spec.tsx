@@ -22,9 +22,7 @@ const Heading = tw.div("heading", {
 });
 
 const classesOf = (view: () => JSX.Element, selector: string) =>
-  [...render(view).container.querySelectorAll(selector)].map(
-    (element) => element.className,
-  );
+  [...render(view).container.querySelectorAll(selector)].map((element) => element.className);
 
 // Solid gives the classes of a wrapper to the wrapped component two times.
 const unique = (classes: string) => [...new Set(classes.split(" "))].join(" ");
@@ -217,9 +215,7 @@ describe("root", () => {
   it("matches compound variants on variants that only the root has", () => {
     const Part = tw.i("part", {
       root: Panel,
-      compoundVariants: [
-        { $size: ["sm", "lg"], $centered: true, class: "both" },
-      ],
+      compoundVariants: [{ $size: ["sm", "lg"], $centered: true, class: "both" }],
     });
     expect(
       classesOf(
@@ -237,9 +233,7 @@ describe("root", () => {
     const NotRoot = tw.div("x", { variants: { $size: { sm: "" } } });
     expect(() => {
       tw.i("y", { root: NotRoot });
-    }).toThrow(
-      "styled-cva: StyledDiv is not a root. Add `root: true` to its config.",
-    );
+    }).toThrow("styled-cva: StyledDiv is not a root. Add `root: true` to its config.");
   });
 
   it("takes the same config in .cva()", () => {

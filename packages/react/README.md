@@ -177,12 +177,9 @@ const Button = tw.button.cva("btn", {
   },
 });
 
-type ButtonLinkProps = PolymorphicComponentProps<typeof Button, typeof Link> &
-  LinkProps;
+type ButtonLinkProps = PolymorphicComponentProps<typeof Button, typeof Link> & LinkProps;
 
-export const ButtonLink = (props: ButtonLinkProps) => (
-  <Button {...props} $as={Link} />
-);
+export const ButtonLink = (props: ButtonLinkProps) => <Button {...props} $as={Link} />;
 
 // <ButtonLink href="/about" $variant="primary">About</ButtonLink>
 ```
@@ -194,13 +191,7 @@ Create a styled component from a custom component that accepts a `className` pro
 ```tsx
 import tw from "@styled-cva/react";
 
-const MyButton = ({
-  className,
-  children,
-}: {
-  className?: string;
-  children?: React.ReactNode;
-}) => {
+const MyButton = ({ className, children }: { className?: string; children?: React.ReactNode }) => {
   return <button className={className}>{children}</button>;
 };
 

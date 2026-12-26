@@ -1,17 +1,5 @@
-import {
-  scopeOf,
-  setVariants,
-  type Scope,
-  type Variants,
-} from "@styled-cva/core/scope";
-import {
-  computed,
-  defineComponent,
-  h,
-  inject,
-  provide,
-  type InjectionKey,
-} from "vue";
+import { type Scope, scopeOf, setVariants, type Variants } from "@styled-cva/core/scope";
+import { computed, defineComponent, h, type InjectionKey, inject, provide } from "vue";
 
 export type VariantsContext = InjectionKey<{ readonly value: Variants }>;
 
@@ -38,6 +26,7 @@ export const withRoot = (
         ...inherited?.value,
         ...setVariants(names, attrs),
       }));
+      // biome-ignore lint/style/noNonNullAssertion: only a component with a `root` option gets here, and its scope has a context
       provide(context!, variants);
       return () => h(Styled, { ...attrs, ...variants.value }, slots);
     },

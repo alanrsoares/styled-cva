@@ -9,7 +9,29 @@ import { createStyledCVA } from "./styled-cva";
 
 const tw = createStyledCVA();
 
+// A Base UI style component: `style` may be a function of its state, as `className` may.
+type SpyState = { open: boolean };
+const StyleSpy = (props: {
+  className?: string;
+  style?: CSSProperties | ((state: SpyState) => CSSProperties);
+}) => (
+  <div
+    data-testid="style-spy"
+    className={props.className}
+    style={typeof props.style === "function" ? props.style({ open: true }) : props.style}
+  />
+);
+
 describe("styled-cva", () => {
+  it.each([
+    ["a variant call", () => createStyledCVA()(StyleSpy)("p-2")],
+    ["a template", () => createStyledCVA()(StyleSpy)`p-2`],
+  ])("keeps a style that is a function of the state, in %s", (_, make) => {
+    const Styled = make();
+    render(<Styled style={(state) => ({ opacity: state.open ? 1 : 0.5 })} />);
+    expect(screen.getByTestId("style-spy").style.opacity).toBe("1");
+  });
+
   it("re-exports isTaggedTemplateArg from the package entry", () => {
     const tag = ((strings: TemplateStringsArray) => strings)`x`;
     expect(isTaggedTemplateArg(tag)).toBe(true);

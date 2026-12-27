@@ -1175,6 +1175,15 @@ describe("styled-cva", () => {
       expect(styled?.style.color).toBe("red");
     });
 
+    it("leaves an undefined style out of a style string", () => {
+      const style = "opacity: 0.5";
+      const Styled = tw.button`p-2`.withStyle({ "--accent": undefined, "z-index": 0 });
+      const { container } = render(() => <Styled style={style} />);
+      const el = container.querySelector("button");
+      expect(el?.style.getPropertyValue("--accent")).toBe("");
+      expect(el?.style.zIndex).toBe("0");
+    });
+
     it("chains withProps and withStyle", () => {
       const Button = Base.withProps({ type: "button" })
         .withProps({ title: "t" })

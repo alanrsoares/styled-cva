@@ -1,5 +1,15 @@
 # @styled-cva/react
 
+## 0.11.0
+
+### Minor Changes
+
+- b701cdc: Add `@styled-cva/react/native`: `tw.View`, `tw.Text`, `tw.Pressable` and the other components of React Native, with the same variants as on the web. Uniwind turns the classes into styles.
+
+### Patch Changes
+
+- 0a15a51: Hand on a `style` that is a function (Base UI) or an array. Before, a styled component dropped the function and broke the array.
+
 ## 0.10.2
 
 ### Patch Changes

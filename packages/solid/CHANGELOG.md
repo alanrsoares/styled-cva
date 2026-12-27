@@ -1,5 +1,11 @@
 # @styled-cva/solid
 
+## 0.10.1
+
+### Patch Changes
+
+- 4a2ad85: Keep a `style` that is a string. Before, a styled component dropped it.
+
 ## 0.10.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @styled-cva/vue
 
+## 0.9.2
+
+### Patch Changes
+
+- 4a2ad85: Keep a `style` that is a string. Before, a styled component dropped it.
+
 ## 0.9.1
 
 ### Patch Changes

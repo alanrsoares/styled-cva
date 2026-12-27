@@ -124,4 +124,23 @@ describe("@styled-cva/react/native", () => {
     // @ts-expect-error: a View has no `href`
     expectType(<Box href="/" />);
   });
+
+  it("keeps each branch of a component's props", () => {
+    type MarkProps = { kind: "icon"; icon: string } | { kind: "text"; text: string };
+    const Mark = tw((_: MarkProps) => null)`p-2`;
+    expectType(<Mark kind="icon" icon="star" className="p-4" />);
+    // @ts-expect-error: an icon has no `text`
+    expectType(<Mark kind="icon" text="star" />);
+    // @ts-expect-error: an icon needs its `icon`
+    expectType(<Mark kind="icon" />);
+  });
+
+  it("chains withProps on a template, and ends the chain on a variant config", () => {
+    const Template = tw.View`p-2`.withProps({ accessible: true }).withProps({ testID: "box" });
+    render(<Template />);
+    expect(got.props).toMatchObject({ accessible: true, testID: "box" });
+    const Config = tw.View("p-2").withProps({ accessible: true });
+    expectType<TypeEqual<"withProps" extends keyof typeof Config ? true : false, false>>(true);
+    expect("withProps" in Config).toBe(false);
+  });
 });

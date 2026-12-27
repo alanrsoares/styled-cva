@@ -39,19 +39,27 @@ type NativeElements = {
   View: typeof View;
 };
 
+// `P extends unknown` goes through a union branch by branch; `Omit` alone keeps only common props.
+type WithClassName<P> = P extends unknown ? Omit<P, "className"> & { className?: string } : never;
+
 /** A component's props with its own `ref`, and a `className` whether or not its types name one. */
-type NativeProps<C extends ComponentType<any>> = Omit<ComponentPropsWithRef<C>, "className"> & {
-  className?: string;
-};
+type NativeProps<C extends ComponentType<any>> = WithClassName<ComponentPropsWithRef<C>>;
+
+type NativeComponent<P> = ForwardRefExoticComponent<P & { $as?: ComponentType<any> }>;
 
 /** A styled component of React Native: `withProps` sets defaults that the call can override. */
-export type NativeStyled<P> = ForwardRefExoticComponent<P & { $as?: ComponentType<any> }> & {
+export type NativeStyled<P> = NativeComponent<P> & {
   withProps: (defaults: Partial<P>) => NativeStyled<P>;
+};
+
+/** The same from a variant config, where `withProps` ends the chain, as on the web. */
+export type NativeVariantStyled<P> = NativeComponent<P> & {
+  withProps: (defaults: Partial<P>) => NativeComponent<P>;
 };
 
 type RootOption = true | ComponentType<any>;
 
-type NativeVariants<P, T, R extends RootOption> = NativeStyled<
+type NativeVariants<P, T, R extends RootOption> = NativeVariantStyled<
   P & VariantProps<ReturnType<typeof cva<PartSchema<T, R, VariantsOf<R>>>>>
 >;
 

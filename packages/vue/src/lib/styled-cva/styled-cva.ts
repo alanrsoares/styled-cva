@@ -91,7 +91,6 @@ const templateFunctionFactory: TailwindInterface = (<C extends string | Componen
             for (const s of styleArray) {
               Object.assign(styles, typeof s === "function" ? s(attrs) : s);
             }
-            if (typeof style === "object") Object.assign(styles, style);
 
             const children = slots.default
               ? typeof el === "string"
@@ -102,7 +101,8 @@ const templateFunctionFactory: TailwindInterface = (<C extends string | Componen
               el as any,
               {
                 ...(isTw(el) ? rest : omitTransientProps(rest)),
-                style: styles,
+                // Vue merges a list, and parses the strings in it.
+                style: [styles, style],
                 class: resolveClassName(() => attrs as any, classAttr ?? ""),
                 ...(isTw(Element) && $as ? { $as } : {}),
               },

@@ -47,6 +47,17 @@ import {
 const isTw = (c: any): c is AnyTailwindComponent => c[isTwElement] === true;
 
 /**
+ * The `style` to hand on. With nothing to add it is the caller's own value: a function of the
+ * state (Base UI, a React Native `Pressable`), an array, or an animated style, which React
+ * Native knows by its identity.
+ */
+const mergeStyle = (base: CSSProperties, style: any): any => {
+  if (Object.keys(base).length === 0) return style;
+  if (typeof style === "function") return (...args: unknown[]) => mergeStyle(base, style(...args));
+  return Array.isArray(style) ? [base, ...style] : { ...base, ...style };
+};
+
+/**
  * Wraps a template component so `defaultProps` apply unless the call site
  * passes the same prop. The result keeps `withStyle` and `withProps`.
  */
@@ -74,7 +85,7 @@ const templateFunctionFactory: TailwindInterface = (<C extends ElementType>(Elem
       styleArray: (CSSProperties | ((p: any) => CSSProperties))[] = [],
     ) => {
       const TwComponent = forwardRef((baseProps: any, ref: any): JSX.Element => {
-        const { $as, style = {}, ...props } = baseProps;
+        const { $as, style, ...props } = baseProps;
 
         // set FinalElement based on if Element is a TailwindComponent, $as defaults to Element if undefined
         const FinalElement = isTw(Element) ? Element : ($as ?? Element);
@@ -97,7 +108,7 @@ const templateFunctionFactory: TailwindInterface = (<C extends ElementType>(Elem
           <FinalElement
             // forward props
             {...filteredProps}
-            style={{ ...withStyles, ...style }}
+            style={mergeStyle(withStyles, style)}
             // forward ref
             ref={ref}
             // set class names; a function `className` (Base UI) gets the
@@ -442,7 +453,7 @@ const createCvaImpl =
         return (
           <FinalElement
             {...(isTw(Element) ? props : omitTransientProps(props))}
-            style={{ ...style }}
+            style={style}
             ref={ref}
             className={classNames}
             {...(isTw(Element) && $as ? { $as } : {})}

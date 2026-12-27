@@ -125,9 +125,14 @@ const templateFunctionFactory: TailwindInterface = (<C extends ValidComponent>(E
         );
 
         // Merge styles - reactive
-        const mergedStyle = createMemo(() =>
-          typeof local.style === "object" ? { ...withStyles(), ...local.style } : withStyles(),
-        );
+        const mergedStyle = createMemo(() => {
+          if (typeof local.style !== "string") return { ...withStyles(), ...local.style };
+          // Solid's style objects have the names of CSS, so they join a style string as they are.
+          const base = Object.entries(withStyles())
+            .filter(([, value]) => value != null)
+            .map(([name, value]) => `${name}:${value}`);
+          return [...base, local.style].join(";");
+        });
 
         return (
           <Dynamic

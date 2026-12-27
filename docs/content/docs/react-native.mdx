@@ -1,0 +1,76 @@
+---
+title: React Native
+description: Use styled-cva in React Native and Expo apps, with Uniwind.
+---
+
+`@styled-cva/react/native` has the same `tw` as the web, on the components of React Native. [Uniwind](https://uniwind.dev) gives `className` to those components, and turns the classes into styles. NativeWind is not tested.
+
+## Installation
+
+Set up Uniwind first, as [its guide](https://docs.uniwind.dev/quickstart) says. Then add styled-cva:
+
+```bash
+bun add @styled-cva/react
+```
+
+The entry is for iOS and Android. Metro finds it through the `react-native` export condition, so no configuration is necessary.
+
+## Usage
+
+```tsx
+import tw from "@styled-cva/react/native";
+
+const Card = tw.View`rounded-xl border border-border bg-card p-4`;
+
+const Label = tw.Text("text-base text-foreground", {
+  variants: {
+    $size: { sm: "text-sm", lg: "text-2xl font-bold" },
+    $quiet: "text-muted-foreground",
+  },
+});
+
+const Button = tw
+  .Pressable("min-h-12 items-center justify-center rounded-lg px-4", {
+    variants: {
+      $variant: { primary: "bg-primary", outline: "border border-input" },
+    },
+    defaultVariants: { $variant: "primary" },
+  })
+  .withProps({ accessibilityRole: "button" });
+
+<Card>
+  <Label $size="lg">Hello</Label>
+  <Button $variant="outline" onPress={save}>
+    <Label>Save</Label>
+  </Button>
+</Card>;
+```
+
+`tw` has `Image`, `KeyboardAvoidingView`, `Pressable`, `ScrollView`, `Text`, `TextInput` and `View`. There are no HTML tags.
+
+## Other components
+
+Any component that takes a `className` works with `tw(Component)`, as on the web:
+
+```tsx
+const Title = tw(Label)`text-primary`;
+
+const Badge = tw(MyBadge)("rounded-full px-2", {
+  variants: { $tone: { quiet: "bg-muted", loud: "bg-primary" } },
+});
+```
+
+A component from another library does not read `className` by itself. Wrap it with `withUniwind` from Uniwind first.
+
+## `style`
+
+A styled component hands on `style` as it is: an object, an array, an animated style, or the function of a `Pressable`:
+
+```tsx
+<Button style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })} />
+```
+
+## Differences from the web
+
+- `.cva()` and `.withStyle()` are not in the types. Use `tw.View(base, config)` and `style`.
+- Text does not inherit its color or size from a `View`. Use [`root`](/docs/api#root) to give one variant to a `View` and to the `Text` in it.

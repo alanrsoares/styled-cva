@@ -36,6 +36,7 @@
 - ✅ Polymorphic `as` prop to change the rendered element.
 - ✅ Smart prop filtering to avoid extraneous props on the DOM.
 - ✅ Works with custom React components.
+- ✅ React Native, with [Uniwind](https://uniwind.dev): `@styled-cva/react/native`. See the [guide](https://github.com/alanrsoares/styled-cva/blob/main/docs/content/docs/react-native.mdx).
 
 ## Installation
 

@@ -1,6 +1,6 @@
 ---
 name: styled-cva
-description: Type-safe styled components with CVA variants for React, Solid, Vue, and ReScript. Use when authoring components with Tailwind CSS, implementing variant-based styling, using `tw` template literals or the intrinsic CVA shorthand (`tw.tag(base, config)`), refactoring `className`/`cn()` logic into named components, or configuring the companion lint/format tooling. Triggers on `@styled-cva/react`, `@styled-cva/solid`, `@styled-cva/vue`, `@styled-cva/rescript`, `@styled-cva/eslint-plugin`, `@styled-cva/prettier-plugin`, `@styled-cva/biome-plugin`, `tw.div`, `tw.button`, `tw(Component)`, `.cva(`, `.withProps(`, `$variant`, `$size`, `$as` props, `root: true` (multi-part components, slots), `PolymorphicComponentProps`, `VariantProps`, `VariantOf`, and `VariantsOf`. Also applies under Preact via the `preact/compat` alias.
+description: Type-safe styled components with CVA variants for React, Solid, Vue, and ReScript. Use when authoring components with Tailwind CSS, implementing variant-based styling, using `tw` template literals or the intrinsic CVA shorthand (`tw.tag(base, config)`), refactoring `className`/`cn()` logic into named components, or configuring the companion lint/format tooling. Triggers on `@styled-cva/react`, `@styled-cva/solid`, `@styled-cva/vue`, `@styled-cva/rescript`, `@styled-cva/eslint-plugin`, `@styled-cva/prettier-plugin`, `@styled-cva/biome-plugin`, `tw.div`, `tw.button`, `tw(Component)`, `.cva(`, `.withProps(`, `$variant`, `$size`, `$as` props, `root: true` (multi-part components, slots), `PolymorphicComponentProps`, `VariantProps`, `VariantOf`, and `VariantsOf`. Also applies to React Native and Expo (`@styled-cva/react/native`, `tw.View`, `tw.Text`, `tw.Pressable`), and under Preact via the `preact/compat` alias.
 ---
 
 # styled-cva
@@ -12,6 +12,7 @@ Adapters and current major:
 - **Solid** — `@styled-cva/solid`
 - **Vue** — `@styled-cva/vue`
 - **ReScript** — `@styled-cva/rescript` (ReScript v12+)
+- **React Native** — `@styled-cva/react/native`, with Uniwind. See [references/react-native.md](references/react-native.md).
 - **Preact** — use `@styled-cva/react` with the `preact/compat` bundler alias. See [references/preact.md](references/preact.md).
 
 Everything below uses the React import path; the API and triggers are identical across all adapters unless called out.
@@ -43,7 +44,7 @@ const Button = tw.button("px-4 py-2 rounded", {
 const Old = tw.button.cva("px-4 py-2 rounded", { variants: { … } });
 ```
 
-Custom components (anything that accepts `className`) use the tagged-template form `` tw(Component)`…` `` or the CVA form `tw(Component, base, config)`. `tw(Component)` returns a template function only, so `tw(Component)(base, config)` does not compile.
+Custom components (anything that accepts `className`) use the tagged-template form `` tw(Component)`…` `` or the CVA form `tw(Component)(base, config)`, which is the same as `tw(Component, base, config)`.
 
 In React, a component whose `className` can be a function (Base UI: `(state) => string | undefined`) keeps that type when styled. The styled component passes a function on, and that function adds the styled classes to the result for each state.
 

@@ -9,6 +9,7 @@
     "eslint-plugin",
     "prettier-plugin",
     "biome-plugin",
+    "react-native",
     "rescript",
     "mcp"
   ]

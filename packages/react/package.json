@@ -34,6 +34,13 @@
     ".": {
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
+    },
+    "./native": {
+      "types": "./dist/native.d.ts",
+      "react-native": {
+        "import": "./dist/native.mjs",
+        "require": "./dist/native.js"
+      }
     }
   },
   "devDependencies": {
@@ -47,6 +54,7 @@
     "happy-dom": "catalog:",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-native": "^0.89.1",
     "ts-expect": "catalog:",
     "tsup": "catalog:",
     "typescript": "catalog:",
@@ -54,7 +62,13 @@
   },
   "peerDependencies": {
     "react": ">=19.0.0",
+    "react-native": ">=0.81.0",
     "typescript": ">=5.7.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@styled-cva/core": "workspace:^"

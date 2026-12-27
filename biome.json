@@ -19,6 +19,7 @@
     {
       "includes": [
         "packages/{react,solid,vue}/src/lib/styled-cva/**",
+        "packages/react/src/native.ts",
         "packages/core/src/cva/cva.ts",
         "packages/core/src/scope/scope.ts"
       ],
@@ -49,7 +50,7 @@
       "includes": ["packages/react/src/**"],
       "linter": {
         "rules": {
-          "correctness": { "noComponentHookFactories": "off" }
+          "correctness": { "noComponentHookFactories": "off", "noReactNativeRawText": "off" }
         }
       }
     },

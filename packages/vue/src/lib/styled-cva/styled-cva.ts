@@ -101,8 +101,9 @@ const templateFunctionFactory: TailwindInterface = (<C extends string | Componen
               el as any,
               {
                 ...(isTw(el) ? rest : omitTransientProps(rest)),
-                // Vue merges a list, and parses the strings in it.
-                style: [styles, style],
+                // Vue merges a list, but its parser cuts a string at a quoted semicolon: no list
+                // when there is nothing to merge.
+                style: Object.keys(styles).length > 0 ? [styles, style] : style,
                 class: resolveClassName(() => attrs as any, classAttr ?? ""),
                 ...(isTw(Element) && $as ? { $as } : {}),
               },

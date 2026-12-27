@@ -1204,6 +1204,18 @@ describe("styled-cva", () => {
       expect(styled.container.querySelector("button")?.style.color).toBe("red");
     });
 
+    it("hands on a style string as it is without withStyle", () => {
+      const style = `--label: "save; close"; opacity: 0.5`;
+      let got: unknown;
+      // Read from a component: happy-dom cuts the string at the quoted semicolon by itself.
+      const Probe = (_: object, { attrs }: { attrs: Record<string, unknown> }) => {
+        got = attrs.style;
+        return null;
+      };
+      render(tw(Probe)`p-2`, { attrs: { style } });
+      expect(got).toBe(style);
+    });
+
     it("chains withProps and withStyle", () => {
       const Button = Base.withProps({ type: "button" })
         .withProps({ title: "t" })

@@ -1159,6 +1159,22 @@ describe("styled-cva", () => {
       expect(el).toHaveClass("underline");
     });
 
+    it("keeps a style string, with and without withStyle", () => {
+      const style = "opacity: 0.5";
+      const Plain = tw.button`p-2`;
+      const Styled = Plain.withStyle({ color: "red" });
+      const { container } = render(() => (
+        <>
+          <Plain style={style} />
+          <Styled style={style} />
+        </>
+      ));
+      const [plain, styled] = container.querySelectorAll("button");
+      expect(plain?.style.opacity).toBe("0.5");
+      expect(styled?.style.opacity).toBe("0.5");
+      expect(styled?.style.color).toBe("red");
+    });
+
     it("chains withProps and withStyle", () => {
       const Button = Base.withProps({ type: "button" })
         .withProps({ title: "t" })
